@@ -4,6 +4,14 @@
 
 目前可用 [Designer](tools/designer/) 离线编辑设计概要、绘制带标注的草图并导出设计资料。已接入 `game-framework-lite` 1.0.0，可在浏览器中试玩官方示例[云芽跳跳](examples/sprout/)并在 Node.js 中验证固定输入回放。Tester 尚未实现。
 
+## 打开工作台
+
+Windows 安装 Node.js 24+ 和 npm 11+ 后，双击根目录的 [Workbench.cmd](Workbench.cmd)。首次缺少工作区依赖时会自动安装，可能需要联网。工作台会在默认浏览器打开，使用期间请保留启动窗口。其他系统在根目录执行 `npm ci` 后运行 `npm start` 或 `npm run workbench`。
+
+- 「新建设计」打开空白 Designer。保存后回到工作台，在「我的项目」中重新打开。项目库列出 `games/` 和 `examples/` 下一级目录中含 `game.json` 的项目，可按名称或目录搜索。打开示例后保存会修改示例本身。
+- 「云芽跳跳」支持「试玩」和「构建预览」。前者启动开发服务；后者校验素材、构建到 `examples/sprout/dist/` 并预览。其他项目目前只开放设计入口。
+- 重复启动会复用服务。浏览器拦截新标签页时，可在「运行中的服务」点击「打开」。要重新构建，请先停止预览再启动。关闭浏览器标签页不会停止服务；保存设计后，可单独停止服务，或在启动窗口按 `Ctrl+C` 全部退出。
+
 ## 开始开发
 
 使用 Node.js 24+ 和 npm 11+，在仓库根目录运行：
@@ -13,7 +21,7 @@ npm ci
 npm run check
 ```
 
-`npm run check` 执行类型检查、工作区编译、集成测试、Designer 和示例游戏构建。`npm test` 只编译工作区并运行测试。读写测试使用临时副本，不需要外部 AI 服务。框架安装包已随仓库提供；首次安装其他 npm 依赖可能需要联网。
+`npm run check` 执行类型检查、工作区编译、集成测试、Workbench、Designer 和示例游戏构建。`npm test` 只编译工作区并运行测试。读写测试使用临时副本，不需要外部 AI 服务。框架安装包已随仓库提供；首次安装其他 npm 依赖可能需要联网。
 
 ## 用 Designer 绘制玩法草图
 
@@ -30,7 +38,7 @@ npm run check
 
 ### 可选：AI 设计助手
 
-在启动 Designer 的进程环境中设置 `OPENAI_API_KEY` 后重新启动。不要把密钥写入设计文件、前端环境变量或仓库。默认通过 OpenAI Responses API 调用 `gpt-5.2`；`GSL_AI_MODEL` 可改为账户支持的多模态模型。视觉稿还要求该模型支持 `image_generation`，可用 `GSL_IMAGE_MODEL` 指定图像模型，默认由服务提供方选择。
+在启动 Designer 或工作台的进程环境中设置 `OPENAI_API_KEY` 后重新启动。不要把密钥写入设计文件、前端环境变量或仓库。默认通过 OpenAI Responses API 调用 `gpt-5.2`；`GSL_AI_MODEL` 可改为账户支持的多模态模型。视觉稿还要求该模型支持 `image_generation`，可用 `GSL_IMAGE_MODEL` 指定图像模型，默认由服务提供方选择。
 
 - 「完善策划」：根据当前草图、说明和本次要求给出建议。确认后点击「追加到设计说明」。
 - 「生成视觉稿」：预览 PNG，下载或放入画布作为新参考图。可修改要求后重新生成。未采纳的结果和本次要求不会随项目保存。
@@ -69,7 +77,7 @@ console.log(directory, project.assetDiagnostics);
 
 ## 导航
 
-- [tools/](tools/README.md)：Designer 与后续工具。
+- [tools/](tools/README.md)：Workbench、Designer 与后续工具。
 - [packages/core/](packages/core/src/index.ts)：本地项目读写和素材定位。
 - [packages/protocol/](packages/protocol/src/index.ts)：校验[项目清单](docs/specifications/game-manifest.md)、[设计说明和素材路径](docs/specifications/design-brief.md)。
 - [架构与模块边界](docs/architecture/README.md) · [开发路线](docs/roadmap/README.md) · [仓库分层决策](docs/decisions/0001-workspaces.md)

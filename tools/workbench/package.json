@@ -1,0 +1,21 @@
+{
+  "name": "@game-studio-lite/workbench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./dist/server.js"
+  },
+  "dependencies": {
+    "@game-studio-lite/core": "0.0.0",
+    "@game-studio-lite/designer": "0.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "8.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7"
+  }
+}

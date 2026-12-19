@@ -15,6 +15,7 @@
     { "path": "./packages/ai" },
     { "path": "./packages/protocol" },
     { "path": "./packages/core" },
-    { "path": "./tools/designer" }
+    { "path": "./tools/designer" },
+    { "path": "./tools/workbench" }
   ]
 }

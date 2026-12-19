@@ -11,6 +11,9 @@
     "tools/*"
   ],
   "scripts": {
+    "start": "npm run workbench",
+    "workbench": "npm run build:workbench && node tools/workbench/dist/server.js",
+    "build:workbench": "npm run build:designer && tsc -b tools/workbench && vite build tools/workbench --outDir dist/web",
     "dev": "vite examples/sprout",
     "designer": "npm run build:designer && node tools/designer/dist/server.js",
     "build:designer": "tsc -b tools/designer && vite build tools/designer --outDir dist/web",
@@ -19,7 +22,7 @@
     "preview": "vite preview examples/sprout",
     "typecheck": "tsc -b --emitDeclarationOnly && tsc -p examples/sprout",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "check": "npm run typecheck && npm test && npm run build:designer && npm run build:game"
+    "check": "npm run typecheck && npm test && npm run build:workbench && npm run build:game"
   },
   "devDependencies": {
     "game-framework-lite": "file:vendor/game-framework-lite-1.0.0.tgz",
