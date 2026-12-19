@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#276ec1">
+    <title>云芽跳跳 · Cloud Hop</title>
+    <link rel="icon" href="./assets/sprout.svg">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <main id="board" data-mode="intro" aria-label="云芽跳跳">
+      <div class="valley"></div>
+      <canvas aria-label="按住画面左侧或右侧控制云芽，在浮岛间自动跳跃"></canvas>
+      <header>
+        <div class="pill" id="record">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#ffdb80" d="M7 3h14v2h6q0 11-9 12l-2 2v3l5 1v2H7v-2l5-1v-3l-2-2Q1 16 1 5h6Zm0 5H4q0 4 4 6Zm14 0-1 6q4-2 4-6Z"/><path fill="#fff" d="m14 6 1.5 3 3.5.5-2.5 2.4.5 3.5-3-1.6-3 1.6.5-3.5L9 9.5l3.5-.5Z"/></svg>
+          最佳 <strong id="best">0</strong> m
+        </div>
+        <div class="pill" id="score" hidden>
+          <strong id="meters">0</strong> m
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#ffce54" stroke="#fff6b3" stroke-width="2" d="m14 2 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z"/></svg>
+          <strong id="stars">0</strong>
+        </div>
+        <button id="pause" class="round" aria-label="暂停游戏" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+        </button>
+        <button id="sound" class="round" aria-label="音效" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M2 8h4l6-5v18l-6-5H2Z"/>
+            <path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="off" d="m15 9 6 6m-6 0 6-6" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+      </header>
+      <div id="cover">
+        <h1 aria-label="云芽跳跳"><span>云</span><span>芽</span><span>跳</span><span>跳</span></h1>
+        <div class="subtitle" lang="en">CLOUD HOP</div>
+      </div>
+      <div id="guide" class="pill" hidden></div>
+      <div id="directions" hidden aria-hidden="true"><span>‹</span><span>›</span></div>
+      <div id="panel" role="status" hidden>
+        <h2 id="title"></h2>
+        <p id="detail"></p>
+      </div>
+      <div id="actions">
+        <button id="start" disabled>准备中…</button>
+        <button id="replay" hidden>回放本局</button>
+        <p id="hint">左右移动 · 自动跳跃 · 踩中岛心摘星</p>
+      </div>
+    </main>
+  </body>
+</html>

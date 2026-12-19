@@ -17,9 +17,9 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 ## Runtime 接入
 
-[云端漫步](../../examples/cloud-walk/) 使用[仓库内的框架安装包](../../vendor/README.md)和根锁文件，不依赖相邻仓库。`src/model.ts` 只推进一帧玩法；`src/main.ts` 用 `game-framework-lite/web` 的 `attachCanvas` 连接输入与显示，用 `FixedStep` 以 60 Hz 推进逻辑；`src/scene.ts` 根据状态绘制画面。装饰动画不影响玩法。
+[云芽跳跳](../../examples/sprout/) 沿用 `game-framework-lite` 的 `examples/sprout` 示例玩法，使用[仓库内的框架安装包](../../vendor/README.md)和根锁文件，不依赖相邻仓库。`src/model.ts` 只推进一帧玩法；`src/session.ts` 用 `FixedStep` 以 60 Hz 推进逻辑、记录方向变化并重放；`src/main.ts` 连接输入和 `attachCanvas`；`src/scene.ts` 根据状态绘制角色和浮岛。装饰动画不影响玩法。
 
-`core` 只在游戏构建前检查项目和素材。浏览器运行时不加载设计概要、编辑工具、Vite 或 Node.js 模块。[固定输入测试](../../tests/cloud-walk.test.mjs)使用框架的 `InputTape` 和 `playback` 逐帧比对同一版本的玩法状态，不承诺不同版本的录像兼容。
+`core` 只在游戏构建前检查项目和素材。浏览器运行时不加载设计概要、编辑工具、Vite 或 Node.js 模块。[固定输入测试](../../tests/sprout.test.mjs)使用框架的 `InputTape` 和 `playback` 比对同一版本的玩法状态，不承诺不同版本的录像兼容。
 
 ## 游戏项目与仓库
 

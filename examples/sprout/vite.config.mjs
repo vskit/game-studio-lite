@@ -7,8 +7,9 @@ export default async function config({ command }) {
     const project = await openProject(fileURLToPath(new URL(".", import.meta.url)));
     await project.assertAssets();
     // 设计概要不是运行时素材清单，游戏自身使用的文件也必须存在。
-    await project.resolveAsset("assets/platforms/cloud.svg");
-    await project.resolveAsset("assets/sky.svg");
+    for (const file of ["platforms/island.svg", "sprout.svg", "valley.svg"]) {
+      await project.resolveAsset(`assets/${file}`);
+    }
   }
   return { base: "./" };
 }

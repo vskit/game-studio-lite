@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="fur" x2=".35" y2="1">
+      <stop stop-color="#fff"/><stop offset=".74" stop-color="#fffdf2"/><stop offset="1" stop-color="#fae4c6"/>
+    </linearGradient>
+    <linearGradient id="iris" x2="0" y2="1">
+      <stop stop-color="#152343"/><stop offset=".45" stop-color="#17475e"/><stop offset="1" stop-color="#25c7ad"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".3" y2="1">
+      <stop stop-color="#f5ff98"/><stop offset=".48" stop-color="#b3ed4a"/><stop offset="1" stop-color="#26b26d"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse rx="10" ry="14" fill="url(#iris)" stroke="#253050" stroke-width="2"/>
+      <ellipse cy="-2" rx="5.2" ry="8" fill="#1a2645"/>
+      <circle cx="-3" cy="-6" r="4.2" fill="#fff"/>
+      <circle cx="4" cy="5" r="2.2" fill="#ffffcb"/>
+      <path d="M-11-7Q-8-16 2-14" stroke="#263250" stroke-width="3" fill="none"/>
+    </g>
+    <g id="ear">
+      <path d="M0 0Q-12-26-7-55Q-3-63 6-55Q27-39 36-13" stroke="#343357" stroke-width="4" fill="url(#fur)"/>
+      <path d="M4-12Q-2-23 0-46Q17-38 24-16" fill="#f8a393"/>
+      <path d="M5-11 1-29 11-24 9-32 25-15" fill="#ffd4b4"/>
+    </g>
+  </defs>
+  <!-- 尾巴与风中飘动的斗篷 -->
+  <g stroke="#343357" stroke-width="4">
+    <path fill="url(#fur)" d="M80 158Q63 120 38 127Q21 130 8 109Q-2 146 24 163L16 164Q38 184 76 173Z"/>
+    <path stroke="none" fill="#d6cbda" d="M9 135Q23 156 42 149L36 144Q54 147 68 137L76 172Q41 180 23 166L32 164Q14 155 9 135"/>
+    <path fill="#127775" d="M89 132Q65 117 29 140L42 143 28 161Q60 151 76 164Z"/>
+    <path stroke="#ffce63" stroke-width="3" fill="none" d="M74 155Q58 149 39 155L48 142"/>
+    <path fill="#277f78" d="M71 127Q72 155 47 171Q103 193 163 163Q144 145 144 123Z"/>
+    <path fill="url(#fur)" d="M82 156Q64 156 64 175Q66 191 82 190Q98 189 94 170L103 171Q103 191 122 190Q137 189 135 171L140 154Z"/>
+    <path fill="url(#fur)" d="M84 127Q69 132 60 150Q51 168 70 164L78 159Q98 185 132 164L139 157Q156 163 154 150L128 127Z"/>
+    <path fill="#20b291" d="M59 120Q62 148 98 165L109 150 124 163Q145 150 149 119Z"/>
+    <path stroke="#ffe490" stroke-width="3" fill="none" d="M65 134Q79 151 97 158L108 144 124 156 140 141"/>
+  </g>
+  <use href="#ear" transform="translate(53 94) rotate(-14)"/>
+  <use href="#ear" transform="translate(159 89) scale(-1 1) rotate(-13)"/>
+  <path fill="url(#fur)" stroke="#343357" stroke-width="4" d="M42 87Q54 56 86 55L80 47Q103 46 114 55Q146 52 163 81L171 76 169 91 180 90 172 106 180 110Q160 143 108 142Q55 145 29 114L36 110 26 99 40 98 33 86Z"/>
+  <path fill="#dcd9ec" d="M35 115Q70 132 89 128L82 124Q121 137 169 113Q147 143 97 140Q54 139 35 115"/>
+  <path fill="#f4d2a9" d="M60 71Q86 53 112 59L103 63 113 68 99 66 88 79 82 69Z"/>
+  <ellipse cx="66" cy="116" rx="11" ry="5" fill="#ffa78d" opacity=".83"/>
+  <ellipse cx="151" cy="113" rx="10" ry="5" fill="#ffa78d" opacity=".83"/>
+  <use href="#eye" x="80" y="99"/>
+  <use href="#eye" x="138" y="97"/>
+  <path d="M101 112Q111 126 120 111Q114 132 108 127Z" fill="#ed7d6d"/>
+  <path d="M100 111Q104 116 110 110Q116 116 121 110" stroke="#493957" stroke-width="2.6" fill="none"/>
+  <path d="M110 70 113 77 120 80 113 83 110 90 107 83 100 80 107 77Z" fill="#ffc251"/>
+  <path d="M111 135 122 146 111 160 100 146Z" fill="#ffd35b" stroke="#734a3e" stroke-width="2.8"/>
+  <path d="M111 139 116 146 111 154 106 146Z" fill="#fefcdc"/>
+  <g stroke="#205553" stroke-width="3.5" fill="url(#leaf)">
+    <path d="M104 57Q108 22 156 10Q157 45 104 57Z"/>
+    <path d="M104 57Q96 19 48 17Q58 51 104 57Z"/>
+    <path d="M103 57Q94 40 75 32M104 55Q119 39 133 28" stroke="#2a9b65" fill="none"/>
+  </g>
+  <path fill="#fffacc" d="M116 36Q129 18 151 14L143 17Q134 20 116 36M58 21Q78 23 86 33Z"/>
+</svg>

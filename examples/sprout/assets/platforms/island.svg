@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 162" width="600" height="324">
+  <defs>
+    <linearGradient id="grass" x2=".2" y2="1">
+      <stop stop-color="#fff78b"/><stop offset=".46" stop-color="#bded4d"/><stop offset="1" stop-color="#51c664"/>
+    </linearGradient>
+    <linearGradient id="stone" x2=".4" y2="1">
+      <stop stop-color="#b87c61"/><stop offset=".6" stop-color="#634f6c"/><stop offset="1" stop-color="#303c68"/>
+    </linearGradient>
+    <g id="flower">
+      <path fill="white" d="M0-3C-12-18-15 2-5 2Q-14 16 0 7Q15 15 7 2C21-3 7-17 4-5Q1-22-4-9Z"/>
+      <circle r="4" fill="#ffbc29"/>
+    </g>
+    <path id="blade" fill="#59ae56" d="M0 0Q-9-16-14-18L-4-12 1-27 5-9 16-14 6 0Z"/>
+  </defs>
+  <path fill="url(#stone)" stroke="#353d60" stroke-width="4" stroke-linejoin="round" d="M17 47 41 87 69 94 83 116 108 111 123 135 154 145 180 121 212 116 233 89 267 80 282 45Z"/>
+  <path fill="#df9a65" d="M24 51 43 85 68 91 63 74 88 87 84 109 114 96 130 123 150 123 170 81Z"/>
+  <path fill="#8b6468" d="M52 68 83 88 84 110 96 85 126 88 105 103 135 122 155 141 142 104 170 89 182 114 206 80 219 99 233 77 260 76 273 54Z"/>
+  <path fill="#484265" d="M27 59 62 74 78 66 119 86 147 76 155 111 178 85 203 81 190 108 214 84 229 86 257 57Z"/>
+  <path fill="#269371" d="M18 40 26 60 45 61 48 81 58 69 76 74 77 85 84 77 98 79 110 69 130 81 137 98 156 72 199 73 207 94 219 78 243 76 247 103 257 76 273 66 284 43Z"/>
+  <path fill="#41854d" d="M30 49Q21 21 60 28L46 12 71 20 70 5 90 24 218 25 240 9 238 21 259 16 255 32Z"/>
+  <path fill="url(#grass)" stroke="#286b60" stroke-width="3.5" stroke-linejoin="round" d="M9 49 21 34 41 33Q61 17 153 19Q219 18 252 31L268 30 289 46 277 48 285 57 261 53 247 68 235 57 207 64 197 77 178 67 151 73 121 67 99 71 86 62 70 68 57 59 30 64 34 55Z"/>
+  <path fill="#fff698" d="M17 46Q57 12 193 23L212 28 136 26 110 30 62 32 42 42 53 40 37 50 36 43Z"/>
+  <path fill="#6bc348" d="M42 49 86 40 73 47 111 48 139 44 135 51 186 46 176 54 210 47 244 50 228 55 208 54 197 65 179 60 151 67 127 59 103 63 91 56 62 60Z"/>
+  <use href="#blade" x="43" y="41"/><use href="#blade" x="256" y="40"/>
+  <use href="#flower" transform="translate(54 30) scale(.9)"/>
+  <use href="#flower" transform="translate(36 42) scale(.54)"/>
+  <use href="#flower" transform="translate(251 34) scale(.8)"/>
+  <use href="#flower" transform="translate(229 42) scale(.54)"/>
+  <path fill="#78dece" d="M157 88 165 102 156 123 149 100ZM223 94 228 106 220 117 218 105Z"/>
+  <path fill="#90d74c" d="M68 61Q63 89 84 93L76 75 86 80ZM239 58Q211 67 227 82L236 71 237 91 247 73Z"/>
+  <path fill="#695e86" d="M70 116 83 125 75 136 68 130ZM194 133 201 141 190 151 184 145ZM48 98 56 105 45 108Z"/>
+</svg>

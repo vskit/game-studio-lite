@@ -5,7 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { openProject } from "@game-studio-lite/core";
 
-async function copyExample(t, name = "cloud-walk") {
+async function copyExample(t, name = "sprout") {
   const parent = await mkdtemp(join(tmpdir(), "game-studio-lite-"));
   t.after(() => rm(parent, { recursive: true, force: true }));
   const root = join(parent, "项目 副本");
@@ -19,8 +19,8 @@ test("保存、移动并重开项目：保留扩展字段，按新目录查找�
   const asset = project.design.assets[0];
   const bytes = await readFile(await project.resolveAsset(asset));
   const expected = structuredClone({ manifest: project.manifest, design: project.design });
-  expected.manifest.name = project.manifest.name = "云端漫步 第二关";
-  expected.design.notes = project.design.notes = "从左侧平台起跳。\n在右侧落地。";
+  expected.manifest.name = project.manifest.name = "云芽跳跳 试玩版";
+  expected.design.notes = project.design.notes = "从出生岛起跳。\n在右侧浮岛中心落地。";
   await project.save();
 
   const moved = `${root} 已移动`;
@@ -123,7 +123,7 @@ test("素材目录和文件名都区分大小写，编辑时保留原引用，�
   const root = await copyExample(t);
   const project = await openProject(root);
   const original = project.design.assets[0];
-  const paths = ["assets/Platforms/cloud.svg", "assets/platforms/Cloud.svg"];
+  const paths = ["assets/Platforms/island.svg", "assets/platforms/Island.svg"];
   project.design.assets = paths;
   await project.save();
   const reopened = await openProject(root);

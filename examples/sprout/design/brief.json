@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "notes": "云芽落在浮岛上会自动弹起。左右移动，瞄准下一座岛的中心摘星，在浮岛散开前不断向上攀升。",
+  "assets": [
+    "assets/platforms/island.svg"
+  ],
+  "review": {
+    "questions": ["第一次跳跃的距离是否合适？"]
+  }
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertAssetPath, assertDesignBrief } from "@game-studio-lite/protocol";
-import example from "../examples/cloud-walk/design/brief.json" with { type: "json" };
+import example from "../examples/sprout/design/brief.json" with { type: "json" };
 
 test("设计说明保留工具扩展，允许空草稿", () => {
   const before = structuredClone(example);

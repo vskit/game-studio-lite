@@ -2,7 +2,7 @@
 
 面向轻量级 2D 游戏的本地工具链。目标是让创作者用文字和草图描述玩法，AI 根据可审阅的设计资料实现游戏，再通过可重复的试玩验证结果。
 
-目前可离线读写项目、编辑设计概要和检查素材引用。已接入 `game-framework-lite` 1.0.0，可在浏览器中试玩[云端漫步](examples/cloud-walk/)并在 Node.js 中验证固定输入回放。Designer 和 Tester 尚未实现。
+目前可离线读写项目、编辑设计概要和检查素材引用。已接入 `game-framework-lite` 1.0.0，可在浏览器中试玩官方示例[云芽跳跳](examples/sprout/)并在 Node.js 中验证固定输入回放。Designer 和 Tester 尚未实现。
 
 ## 开始开发
 
@@ -15,12 +15,14 @@ npm run check
 
 `npm run check` 执行类型检查、公共包构建、集成测试和示例游戏构建。`npm test` 只构建公共包并运行测试。读写测试使用临时副本，不需要外部 AI 服务。框架安装包已随仓库提供；首次安装其他 npm 依赖可能需要联网。
 
-## 试玩云端漫步
+## 试玩云芽跳跳
 
-在根目录运行 `npm run dev`，打开终端显示的本地地址。按住 `←` / `→` 移动，按空格跳跃，落到红旗所在的云上即可通关。途中可收集三颗星星。`P` 暂停或继续，`R` 重新开始。触屏可同时长按方向和点按跳跃。
+在根目录运行 `npm run dev`，打开终端显示的本地地址。点击「开始跳跃」后，按住 `→` 或画面右半边起跳，移到第一颗星上方时松开。落地自动弹起，踩中岛心可摘星。用 `←` / `→`、`A` / `D` 或按住画面左右两侧移动，穿过侧边会从另一侧出现。
 
-- `npm run build:game`：检查项目和素材，构建到 `examples/cloud-walk/dist/`。用 `npm run preview` 预览，部署时只需这个目录的内容。
-- `node --test tests/cloud-walk.test.mjs`：无需浏览器，使用同一份[玩法代码](examples/cloud-walk/src/model.ts)，比较固定输入在不同显示刷新率下的逐帧状态。
+空格或 `Esc` 暂停和继续。跌落后可回放本局或重新开始。前两座目标岛位置固定，之后随每局种子变化。最佳高度保存在本机，回放不更新纪录。
+
+- `npm run build:game`：检查项目和素材，构建到 `examples/sprout/dist/`。用 `npm run preview` 预览，部署时只需这个目录的内容。
+- `node --test tests/sprout.test.mjs`：无需浏览器，验证框架原示例的[玩法](examples/sprout/src/model.ts)与回放基准。种子 `2026` 连续 24 跳，1,154 帧达到 248 米，收集 24 颗星。
 
 ## 读写本地项目
 
@@ -32,10 +34,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openProject } from "@game-studio-lite/core";
 
-const directory = await mkdtemp(join(tmpdir(), "cloud-walk-"));
-await cp("examples/cloud-walk", directory, { recursive: true });
+const directory = await mkdtemp(join(tmpdir(), "sprout-"));
+await cp("examples/sprout", directory, { recursive: true });
 const project = await openProject(directory);
-project.design.notes += "\n第二关增加一朵移动的云。";
+project.design.notes += "\n观察玩家能否在第一跳学会对准岛心。";
 await project.save();
 console.log(directory, project.assetDiagnostics);
 ```
