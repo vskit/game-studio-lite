@@ -2,6 +2,8 @@
 
 Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/*` 和 `packages/*`，游戏项目不需要成为工作区成员。
 
+各角色为什么分开、如何交接，见 [Studio 产品总纲](../product/README.md)。本文描述代码边界；规划中的工具和包不要求提前建立。
+
 ## 依赖方向
 
 `tools/` 中的[生产工具](../../tools/README.md)通过包的公开入口使用 `packages/`，不跨目录引用另一个工具的内部代码。工具通过项目文件协作，不要求同时运行。`packages/` 不依赖 `tools/`。
@@ -31,6 +33,8 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 ## Runtime 接入
 
+先读 [Runtime 设计沿革与接入范围](runtime.md)。注意两个「核心」：Studio 的 `@game-studio-lite/core` 用 Node.js 管理项目文件；原框架的 `game-framework-lite` 核心推进游戏逻辑，不读 Studio 项目目录。前者可以在构建阶段检查项目，后者随游戏运行。
+
 [云芽跳跳](../../examples/sprout/) 沿用 `game-framework-lite` 的 `examples/sprout` 示例玩法，使用[仓库内的框架安装包](../../vendor/README.md)和根锁文件，不依赖相邻仓库。`src/model.ts` 只推进一帧玩法；`src/session.ts` 用 `FixedStep` 以 60 Hz 推进逻辑、记录方向变化并重放；`src/main.ts` 连接输入和 `attachCanvas`；`src/scene.ts` 根据状态绘制角色和浮岛。装饰动画不影响玩法。
 
 `core` 只在游戏构建前检查项目和素材。浏览器运行时不加载设计概要、编辑工具、Vite 或 Node.js 模块。[固定输入测试](../../tests/sprout.test.mjs)使用框架的 `InputTape` 和 `playback` 比对同一版本的玩法状态，不承诺不同版本的录像兼容。
@@ -41,4 +45,4 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 根目录通过 TypeScript 项目引用按依赖顺序构建。类型检查生成声明文件，使 `core` 在全新安装时也能解析 `protocol` 的公开类型。新增 TypeScript 工作区时，在根 `tsconfig.json` 和依赖方配置中登记引用。
 
-仓库中的 `examples/` 保存可验证示例，`tests/` 验证跨包行为。后续 `games/` 存放仓库内游戏，`templates/` 存放新项目模板，`scripts/` 存放仓库维护脚本。独立游戏也应能保存在仓库之外。
+仓库中的 `examples/` 保存可验证示例，`tests/` 验证跨包行为。`games/` 存放本地创作项目；后续按需用 `templates/` 存放新项目模板、`scripts/` 存放仓库维护脚本。独立游戏也应能保存在仓库之外。

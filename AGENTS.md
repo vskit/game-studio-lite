@@ -2,8 +2,12 @@
 
 适用于整个仓库。面向轻量级 2D 游戏，优先支持本地文件、离线使用和可重复验证。
 
-- 先读 `README.md` 和 `docs/architecture/README.md`。`docs/roadmap/` 中的规划不代表已经实现。
-- 生产工具放在 `tools/*`，共用能力放在 `packages/*`。Studio 是整个产品，统一图形入口如有需要叫 `workbench`。
+- 新会话先读 [README](README.md)、[Studio 产品总纲](docs/product/README.md)和[架构边界](docs/architecture/README.md)。继续开发时对照[路线图](docs/roadmap/README.md)、现有代码和测试，区分产品目标、框架已有能力、Studio 已接入能力和未验收项。
+- 涉及游戏开发、引擎、测试或发布，先读 [Runtime 设计沿革](docs/architecture/runtime.md)。玩法独立于渲染器和平台；用真实模型做固定输入回归。`game-framework-lite` 是独立维护的 Runtime，不是 Developer 或 Studio 的项目管理包 `core`。
+- 涉及创意与设计交接，先读 [Designer 设计与验收](docs/product/designer.md)。`examples/sprout` 是运行时与旧稿兼容样例，不是默认设计或工具模板。用空项目和非跳跃题材（如 `examples/route-map`）检查通用性。
+- 改变长期设计取舍时记录原因和适用范围，更新对应专题；实现进度和验证缺口更新到路线图。不要把讨论中的候选方案当作已批准的需求。
+- 多会话并行时先检查 `git status`，明确本次负责的模块。共享配置、锁文件和文档按改动内容核对，只提交本次工作，不覆盖其他会话的修改。
+- 生产工具放在 `tools/*`，共用能力放在 `packages/*`。Studio 是整个产品，`tools/workbench` 是可选入口，业务能力留在对应工具中。
 - 使用 TypeScript、ESM 和 npm workspaces。只通过包的公开入口跨包引用，例如 `@game-studio-lite/protocol`。
 - 不把编辑器、AI SDK 或开发工具引入游戏运行时。不直接依赖相邻仓库的本机路径。
 - 修改项目文件格式时，同步更新 `docs/specifications/`、`examples/` 和 `tests/`，明确旧版本和未知字段的处理。

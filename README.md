@@ -2,6 +2,8 @@
 
 面向轻量级 2D 游戏的本地工具链。目标是让创作者用文字和草图描述玩法，AI 根据可审阅的设计资料实现游戏，再通过可重复的试玩验证结果。
 
+接手开发时，先读 [Studio 产品总纲](docs/product/README.md)，了解工具分工和交接方式，再对照[开发路线](docs/roadmap/README.md)确认当前进度。[Runtime 设计沿革](docs/architecture/runtime.md)解释原框架如何解耦引擎、控制包体和验证玩法；[Designer 设计](docs/product/designer.md)解释如何从空白画布交接设计稿。
+
 目前可用 [Designer](tools/designer/) 离线编辑设计概要、绘制带标注的草图并导出设计资料。已接入 `game-framework-lite` 1.0.0，可在浏览器中试玩官方示例[云芽跳跳](examples/sprout/)并在 Node.js 中验证固定输入回放。Tester 尚未实现。
 
 ## 打开工作台
