@@ -2,7 +2,7 @@
 
 面向轻量级 2D 游戏的本地工具链。目标是让创作者用文字和草图描述玩法，AI 根据可审阅的设计资料实现游戏，再通过可重复的试玩验证结果。
 
-目前可离线读写项目、编辑设计概要和检查素材引用。已接入 `game-framework-lite` 1.0.0，可在浏览器中试玩官方示例[云芽跳跳](examples/sprout/)并在 Node.js 中验证固定输入回放。Designer 和 Tester 尚未实现。
+目前可用 [Designer](tools/designer/) 离线编辑设计概要、绘制带标注的草图并导出设计资料。已接入 `game-framework-lite` 1.0.0，可在浏览器中试玩官方示例[云芽跳跳](examples/sprout/)并在 Node.js 中验证固定输入回放。Tester 尚未实现。
 
 ## 开始开发
 
@@ -13,7 +13,28 @@ npm ci
 npm run check
 ```
 
-`npm run check` 执行类型检查、公共包构建、集成测试和示例游戏构建。`npm test` 只构建公共包并运行测试。读写测试使用临时副本，不需要外部 AI 服务。框架安装包已随仓库提供；首次安装其他 npm 依赖可能需要联网。
+`npm run check` 执行类型检查、工作区编译、集成测试、Designer 和示例游戏构建。`npm test` 只编译工作区并运行测试。读写测试使用临时副本，不需要外部 AI 服务。框架安装包已随仓库提供；首次安装其他 npm 依赖可能需要联网。
+
+## 用 Designer 绘制玩法草图
+
+运行 `npm run designer`，打开终端显示的本机地址。默认进入空白画布，不加载任何游戏，也不改动示例。安装依赖后可断网使用。
+
+1. 点击顶部名称重命名，在「设计说明」写下玩法、目标、操作和画风。既可以只写文字，也可以先画草图。
+2. 用 Excalidraw 的无限画布手绘、放置图形、绑定箭头、组合和旋转对象。「添加画框」支持横屏、竖屏、方形和自定义尺寸。空格拖动平移，按 `?` 查看白板快捷键。
+3. 用「插入图片」、拖入或粘贴添加 PNG、JPEG、WebP。图片随设计稿保存，不会写入游戏资源目录。保存请求含编码后图片共限 16 MiB。
+4. 选中一个对象，在右侧自定义名称和「行为与交互」，例如给椭圆命名为港口，说明如何拖出航线。双击图形可另外设置画面上可见的文字。
+5. `Ctrl+S` 首次保存到独立的 `games/draft-<id>/`，包含 `game.json` 和 `design/brief.json`。下次启动点击顶部文件夹图标打开已有设计或新建。若其他工具已修改项目，请先导出草稿再刷新。
+6. 「导出设计」提供 `sketch.png`（有画布内容时）、`design.md`（玩法、对象行为与 AI 设计任务）和 `brief.json`（可编辑的结构化概要）。可以离线导出交给外部 AI，也可以使用内置设计助手。导出不代替保存。
+
+要编辑已有项目，用 `npm run designer -- "项目目录"` 指定含 `game.json` 的目录。此时仅打开该项目，保存写回该项目的设计概要。可用 `npm run designer -- examples/route-map` 查看[航线调度草图](examples/route-map/design/brief.json)，它没有运行时代码。`npm run dev` 仍单独启动游戏示例。
+
+### 可选：AI 设计助手
+
+在启动 Designer 的进程环境中设置 `OPENAI_API_KEY` 后重新启动。不要把密钥写入设计文件、前端环境变量或仓库。默认通过 OpenAI Responses API 调用 `gpt-5.2`；`GSL_AI_MODEL` 可改为账户支持的多模态模型。视觉稿还要求该模型支持 `image_generation`，可用 `GSL_IMAGE_MODEL` 指定图像模型，默认由服务提供方选择。
+
+- 「完善策划」：根据当前草图、说明和本次要求给出建议。确认后点击「追加到设计说明」。
+- 「生成视觉稿」：预览 PNG，下载或放入画布作为新参考图。可修改要求后重新生成。未采纳的结果和本次要求不会随项目保存。
+- 只有点击上述生成按钮才会发送设计名称、说明、对象语义、本次要求及完整画布截图（含参考图，长边最多 1536 像素）。纯文字草稿不附图。调用可能产生费用，取消等待不保证撤回已发出的请求。模型结果不会自动覆盖草稿或执行代码。
 
 ## 试玩云芽跳跳
 
@@ -48,7 +69,7 @@ console.log(directory, project.assetDiagnostics);
 
 ## 导航
 
-- [tools/](tools/README.md)：面向创作者的工具。优先实现 Designer 和 Tester。
+- [tools/](tools/README.md)：Designer 与后续工具。
 - [packages/core/](packages/core/src/index.ts)：本地项目读写和素材定位。
 - [packages/protocol/](packages/protocol/src/index.ts)：校验[项目清单](docs/specifications/game-manifest.md)、[设计说明和素材路径](docs/specifications/design-brief.md)。
 - [架构与模块边界](docs/architecture/README.md) · [开发路线](docs/roadmap/README.md) · [仓库分层决策](docs/decisions/0001-workspaces.md)

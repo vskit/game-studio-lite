@@ -4,6 +4,22 @@
   "assets": [
     "assets/platforms/island.svg"
   ],
+  "sketch": {
+    "formatVersion": 1,
+    "items": [
+      { "kind": "platform", "x": 199, "y": 573 },
+      { "kind": "hero", "x": 199, "y": 502 },
+      { "kind": "platform", "x": 600, "y": 400 },
+      { "kind": "star", "x": 600, "y": 309 },
+      { "kind": "platform", "x": 1000, "y": 223 },
+      { "kind": "star", "x": 1000, "y": 132 },
+      { "kind": "jump", "from": { "x": 257, "y": 462 }, "to": { "x": 538, "y": 335 } },
+      { "kind": "jump", "from": { "x": 658, "y": 298 }, "to": { "x": 938, "y": 158 } },
+      { "kind": "annotation", "x": 183, "y": 341, "text": "落地自动弹起" },
+      { "kind": "annotation", "x": 600, "y": 518, "text": "瞄准岛心摘星" },
+      { "kind": "annotation", "x": 1000, "y": 341, "text": "继续向上跳跃" }
+    ]
+  },
   "review": {
     "questions": ["第一次跳跃的距离是否合适？"]
   }

@@ -12,7 +12,9 @@
   },
   "files": [],
   "references": [
+    { "path": "./packages/ai" },
     { "path": "./packages/protocol" },
-    { "path": "./packages/core" }
+    { "path": "./packages/core" },
+    { "path": "./tools/designer" }
   ]
 }

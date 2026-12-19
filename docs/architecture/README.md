@@ -15,6 +15,14 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 - `ui`：多个工具实际复用的界面组件。
 - `cli`：供人和自动化调用的命令行入口，调用已有能力，不复制业务逻辑。
 
+## Designer
+
+[Designer](../../tools/designer/) 是独立的创意画布，不依赖 Runtime、具体游戏或 AI 服务。Vite 构建静态页面，由本机 Node.js 服务在 `127.0.0.1` 提供。默认从空白草稿开始，首次保存时由服务在 `games/` 下生成独立项目，按 ID 重开。显式传入项目目录时服务只读写指定项目。所有项目通过 `core` 打开和保存，保存时核对修订号，避免旧标签页覆盖后续修改；保存期间的磁盘变化仍由 `core` 检查。
+
+画布由 React + Excalidraw 提供，字体由本地服务提供。`scene.ts` 在[通用草图](../specifications/design-brief.md)和原生元素之间转换，保留分组、旋转和绑定。游戏语义独立于白板形状。浏览器本地导出 PNG、Markdown 和 JSON，编辑器代码不进入游戏构建。
+
+可选的 `packages/ai` 仅由服务端使用。`GET /api/assistant` 只返回是否已配置；用户点击生成后，`POST /api/assistant` 提交文字及可选 PNG，通过 Responses API 生成策划或视觉稿。模型服务不接收项目路径、密钥以外的进程配置或项目原始文件。结果由用户确认是否加入项目。没有密钥时不阻塞编辑、保存或导出。
+
 ## Runtime 接入
 
 [云芽跳跳](../../examples/sprout/) 沿用 `game-framework-lite` 的 `examples/sprout` 示例玩法，使用[仓库内的框架安装包](../../vendor/README.md)和根锁文件，不依赖相邻仓库。`src/model.ts` 只推进一帧玩法；`src/session.ts` 用 `FixedStep` 以 60 Hz 推进逻辑、记录方向变化并重放；`src/main.ts` 连接输入和 `attachCanvas`；`src/scene.ts` 根据状态绘制角色和浮岛。装饰动画不影响玩法。

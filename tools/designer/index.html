@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Designer · Game Studio Lite</title>
+    <script src="/assets/font-path.js"></script>
+  </head>
+  <body>
+    <header class="studio">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true" width="32" height="32">
+          <rect width="36" height="36" rx="10" fill="#6554e7"/>
+          <path d="m7 14 11-7 11 7-11 7Z" fill="white"/>
+          <path d="m7 19 11 7 11-7M7 24l11 7 11-7" fill="none" stroke="#c6c1ff" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <strong>Designer</strong>
+      </div>
+      <span class="divider"></span>
+      <button id="library" aria-label="打开设计" title="打开设计" data-icon="folder" hidden></button>
+      <input id="title" aria-label="设计名称" maxlength="100" value="正在打开…" disabled>
+      <span id="status" role="status"></span>
+      <button id="save" class="border" disabled title="保存 (Ctrl+S)" data-icon="save">保存</button>
+      <button id="export" class="primary" disabled data-icon="export">导出设计</button>
+    </header>
+    <p id="error" role="alert" hidden></p>
+    <main id="workspace" hidden>
+      <section class="editor" aria-label="草图编辑器">
+        <div id="board"></div>
+        <div id="empty" class="studio" hidden>
+          <svg viewBox="0 0 150 86" width="150" height="86" aria-hidden="true">
+            <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4">
+              <path d="M22 44Q7 24 32 13T78 19M104 51Q113 80 68 75" stroke="#a4a8bf" fill="none" stroke-dasharray="3 6"/>
+              <rect x="27" y="26" width="46" height="40" rx="7" fill="#ece9ff" stroke="#7866e2" transform="rotate(-12 50 46)"/>
+              <circle cx="92" cy="37" r="24" fill="#dcf5ed" stroke="#409982"/>
+              <path d="m105 48 26 12-12 4-6 12Z" stroke="#373953" fill="white"/>
+            </g>
+          </svg>
+          <h1>从一张空白画布开始</h1>
+          <p>画出想法，拖入参考图，或在设计说明中写下玩法。</p>
+          <div class="row">
+            <button id="add-frame" class="border" data-icon="frame">游戏画框</button>
+            <button id="add-image" class="border" data-icon="image">插入图片</button>
+          </div>
+        </div>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </section>
+      <aside class="studio">
+        <section>
+          <h2 data-icon="notes">设计说明<button id="frame" data-icon="frame">添加画框</button></h2>
+          <textarea id="notes" aria-label="设计说明" rows="5" placeholder="描述玩家目标、核心操作、胜负条件和美术方向…"></textarea>
+        </section>
+        <section id="inspector" hidden>
+          <h2><span id="kind"></span>属性<button id="deselect" aria-label="取消选择" data-icon="close"></button></h2>
+          <label>对象名称<input id="name" placeholder="这个对象是什么？"></label>
+          <label>行为与交互<textarea id="behavior" rows="3" placeholder="触发条件、动作和反馈…"></textarea></label>
+        </section>
+        <section id="assistant">
+          <h2 data-icon="assistant">AI 设计助手<span id="connection">检查配置…</span></h2>
+          <textarea id="instruction" aria-label="本次设计要求" rows="2" placeholder="本次要求，例如：保留布局，改成水彩风格"></textarea>
+          <div class="row">
+            <button id="review" class="border" disabled>完善策划</button>
+            <button id="visual" class="primary" disabled>生成视觉稿</button>
+          </div>
+          <div id="notice"></div>
+          <div id="progress" role="status"></div>
+          <button id="cancel" hidden>取消等待</button>
+          <div id="suggestion" hidden>
+            <pre id="answer"></pre>
+            <button id="accept" class="border">追加到设计说明</button>
+          </div>
+          <div id="preview" hidden>
+            <img id="result" alt="AI 生成的游戏视觉稿">
+            <div class="row">
+              <button id="insert" class="border">放入画布</button>
+              <a id="download" download="visual.png">下载原图</a>
+            </div>
+          </div>
+        </section>
+        <section>
+          <h2 data-icon="layers">画布对象<span id="count"></span></h2>
+          <div id="layers"></div>
+        </section>
+        <section id="resources" hidden>
+          <h2 data-icon="folder">项目素材</h2>
+          <div id="assets"></div>
+        </section>
+      </aside>
+    </main>
+    <dialog class="studio" id="frames" aria-label="添加游戏画框">
+      <form method="dialog"><h2>添加游戏画框</h2><button aria-label="关闭" data-icon="close"></button></form>
+      <div class="row">
+        <button class="border" data-size="1280,720">横屏 16:9</button>
+        <button class="border" data-size="720,1280">竖屏 9:16</button>
+        <button class="border" data-size="960,960">方形 1:1</button>
+      </div>
+      <form id="create-frame">
+        <label>宽<input id="width" type="number" min="1" max="32768" required value="1280"></label>
+        <label>高<input id="height" type="number" min="1" max="32768" required value="720"></label>
+        <button class="primary">添加</button>
+      </form>
+    </dialog>
+    <dialog class="studio" id="projects" aria-label="我的设计">
+      <form method="dialog"><h2>我的设计</h2><button aria-label="关闭" data-icon="close"></button></form>
+      <a href="/" data-icon="plus">新建设计</a>
+      <div id="list"></div>
+    </dialog>
+    <dialog class="studio" id="outputs" aria-label="导出设计">
+      <form method="dialog"><h2>导出设计</h2><button aria-label="关闭" data-icon="close"></button></form>
+      <p>将草图和说明一起交给 AI 生成设计稿。需要精确位置和可编辑对象时，再附上 JSON。</p>
+      <a download="sketch.png" data-icon="image">sketch.png<span>完整草图</span></a>
+      <a download="design.md" data-icon="notes">design.md<span>设计与交互说明</span></a>
+      <a download="brief.json" data-icon="layers">brief.json<span>结构化数据</span></a>
+      <button id="copy" data-icon="copy" class="border">复制 AI 设计说明</button>
+    </dialog>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
