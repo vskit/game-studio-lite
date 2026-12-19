@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 48" width="128" height="48">
+  <title>云朵平台</title>
+  <path fill="#b5defa" stroke="#386397" stroke-width="3"
+        d="M20 43a14 14 0 0 1-1-28Q24 2 42 6h46q14-2 20 10a14 14 0 0 1 0 27Z"/>
+  <path fill="#f5fbff" d="M14 32q-8-10 8-14Q27 6 42 9h46q12-2 18 10 15 1 11 12-13-6-23 1-16 9-30-1-15 10-30 1-11-6-20 0Z"/>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "notes": "按住方向键移动，按空格从一朵云跳到下一朵云。落在最右边的云上即通关。",
+  "assets": [
+    "assets/platforms/cloud.svg"
+  ],
+  "review": {
+    "questions": ["第一次跳跃的距离是否合适？"]
+  }
+}

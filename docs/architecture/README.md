@@ -8,8 +8,8 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 基础包按实际需求建立：
 
-- `protocol`：定义文件格式和校验规则，接受已解析的数据，不访问文件系统。已有最小实现。
-- `core`：打开、保存项目和定位资源，不依赖特定 UI。
+- `protocol`：校验已解析的项目清单、设计说明和素材路径，不访问文件系统。
+- `core`：通过 `protocol` 的公开入口校验数据，使用 Node.js 文件系统打开、保存项目和定位素材，不依赖特定 UI。
 - `runtime`：运行游戏，保持与设计器、AI 服务和开发环境隔离。先验证现有框架的版本化接入方式，再决定是否迁入源码。
 - `ai`：适配模型服务。离线编辑、校验和回放不以模型服务为前提。
 - `ui`：多个工具实际复用的界面组件。
@@ -17,6 +17,8 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 ## 游戏项目与仓库
 
-游戏以 `game.json` 标识。目前只要求[最小清单](../specifications/game-manifest.md)。后续按需增加 `design/`、`assets/`、`src/`、`tests/`。测试报告和发布产物应可重新生成，不作为设计输入。
+游戏以 `game.json` 标识。只要求[最小清单](../specifications/game-manifest.md)，可选的[设计说明](../specifications/design-brief.md)放在 `design/brief.json`，引用项目内 `assets/` 下的素材。后续按需增加 `src/` 和 `tests/`。测试报告和发布产物应可重新生成，不作为设计输入。
+
+根目录通过 TypeScript 项目引用按依赖顺序构建。类型检查生成声明文件，使 `core` 在全新安装时也能解析 `protocol` 的公开类型。新增 TypeScript 工作区时，在根 `tsconfig.json` 和依赖方配置中登记引用。
 
 仓库中的 `examples/` 保存可验证示例，`tests/` 验证跨包行为。后续 `games/` 存放仓库内游戏，`templates/` 存放新项目模板，`scripts/` 存放仓库维护脚本。独立游戏也应能保存在仓库之外。

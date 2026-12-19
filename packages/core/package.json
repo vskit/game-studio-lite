@@ -1,0 +1,22 @@
+{
+  "name": "@game-studio-lite/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --emitDeclarationOnly"
+  },
+  "dependencies": {
+    "@game-studio-lite/protocol": "0.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
+  }
+}
