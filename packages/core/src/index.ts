@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   assertAssetPath,
@@ -9,10 +9,20 @@ import {
   type GameManifest,
 } from "@game-studio-lite/protocol";
 
+export interface AssetDiagnostic {
+  path: string;
+  code: "ENOENT" | "ASSET_CASE_MISMATCH";
+  message: string;
+}
+
 export interface GameProject {
   manifest: GameManifest;
   design?: DesignBrief;
+  /** 最近一次打开或保存时的素材问题，不写入设计概要。 */
+  readonly assetDiagnostics: readonly AssetDiagnostic[];
   resolveAsset(path: string): Promise<string>;
+  /** 构建或发布前重新检查磁盘，失败时拒绝继续。 */
+  assertAssets(): Promise<void>;
   save(): Promise<void>;
 }
 
@@ -24,6 +34,19 @@ async function existingFile(root: string, relative: string): Promise<string> {
   const parts = relative.split("/");
   let path = root;
   for (const [index, part] of parts.entries()) {
+    // 不依赖宿主文件系统是否区分大小写，逐段核对真实目录项。
+    if (relative.startsWith("assets/")) {
+      const names = await readdir(path);
+      if (!names.includes(part)) {
+        const actual = names.find(name => name.toLowerCase() === part.toLowerCase());
+        if (actual) {
+          throw Object.assign(new Error(`素材路径大小写不一致：${relative}（${part} 应为 ${actual}）`), {
+            code: "ASSET_CASE_MISMATCH",
+          });
+        }
+        throw Object.assign(new Error(`素材不存在：${relative}`), { code: "ENOENT" });
+      }
+    }
     path = join(path, part);
     const info = await lstat(path);
     if (index === parts.length - 1 ? !info.isFile() : !info.isDirectory()) {
@@ -79,15 +102,34 @@ export async function openProject(directory: string): Promise<GameProject> {
     return existingFile(root, path);
   }
 
-  async function checkAssets(assets: string[]) {
-    for (const path of assets) await resolveAsset(path);
+  async function inspectAssets(assets: string[]) {
+    const issues: AssetDiagnostic[] = [];
+    for (const path of new Set(assets)) {
+      try {
+        await resolveAsset(path);
+      } catch (error) {
+        if (!(error instanceof Error && "code" in error &&
+          (error.code === "ENOENT" || error.code === "ASSET_CASE_MISMATCH"))) throw error;
+        issues.push({ path, code: error.code, message: error.message });
+      }
+    }
+    return issues;
   }
 
-  const project: GameProject = { manifest, resolveAsset, save };
+  let diagnostics: AssetDiagnostic[] = [];
+  const project: GameProject = {
+    manifest,
+    get assetDiagnostics() { return diagnostics; },
+    resolveAsset,
+    async assertAssets() {
+      for (const path of project.design?.assets ?? []) await resolveAsset(path);
+    },
+    save,
+  };
   if (original.design !== undefined) {
     const design = parseDocument(original.design, designFile);
     assertDesignBrief(design);
-    await checkAssets(design.assets);
+    diagnostics = await inspectAssets(design.assets);
     project.design = design;
   }
   return project;
@@ -103,7 +145,7 @@ export async function openProject(directory: string): Promise<GameProject> {
       manifest: JSON.stringify(manifest, null, 2) + "\n",
       design: design === undefined ? undefined : JSON.stringify(design, null, 2) + "\n",
     };
-    if (design) await checkAssets([...design.assets]);
+    const issues = await inspectAssets(design?.assets ?? []);
     const current = await readDocuments(root);
     if (current.manifest !== original.manifest || current.design !== original.design) {
       throw new Error("项目文件已被修改，请重新打开项目");
@@ -117,5 +159,6 @@ export async function openProject(directory: string): Promise<GameProject> {
       await replaceFile(join(root, manifestFile), next.manifest);
     }
     original = next;
+    diagnostics = issues;
   }
 }

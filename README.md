@@ -30,10 +30,12 @@ await cp("examples/cloud-walk", directory, { recursive: true });
 const project = await openProject(directory);
 project.design.notes += "\n第二关增加一朵移动的云。";
 await project.save();
-console.log(directory, await project.resolveAsset(project.design.assets[0]));
+console.log(directory, project.assetDiagnostics);
 ```
 
-只有 `game.json` 的项目也可打开，此时 `project.design` 为 `undefined`。赋值 `{ formatVersion: 1, notes: "", assets: [] }` 后保存即可创建设计说明。项目移动后请从新目录重新打开。
+只有 `game.json` 的项目也可打开，此时 `project.design` 为 `undefined`。赋值 `{ formatVersion: 1, notes: "", assets: [] }` 后保存即可创建设计概要。它不定义游戏执行规则。项目移动后请从新目录重新打开。
+
+素材缺失或路径大小写不一致时仍可编辑和保存，问题会列在 `project.assetDiagnostics`。`await project.resolveAsset(path)` 严格定位单个素材。游戏构建、发布工具应在执行前调用 `await project.assertAssets()` 重新校验全部引用。仓库的 `npm run build` 只编译工具包，不构建游戏。
 
 ## 导航
 

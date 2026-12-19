@@ -48,7 +48,7 @@ test("旧项目保存后仍只有清单，首次添加设计说明后可反复�
   assert.deepEqual(reopened.design, project.design);
 });
 
-test("两份文档必须先通过校验，错误版本和失效引用均不写入", async (t) => {
+test("两份文档必须先通过校验，错误版本和非法路径均不写入", async (t) => {
   const root = await copyExample(t);
   const project = await openProject(root);
   const documents = () => Promise.all(
@@ -65,8 +65,8 @@ test("两份文档必须先通过校验，错误版本和失效引用均不写�
   project.design.formatVersion = 1;
   project.design.assets = ["assets/../game.json"];
   await assert.rejects(project.save(), /素材路径/);
-  project.design.assets = ["assets/missing.svg"];
-  await assert.rejects(project.save(), { code: "ENOENT" });
+  project.design.assets = ["assets/platforms"];
+  await assert.rejects(project.save(), /普通文件/);
   delete project.design;
   await assert.rejects(project.save(), /不能删除/);
   assert.deepEqual(await documents(), before);
@@ -87,13 +87,62 @@ test("拒绝覆盖其他工具写入的新版本，重开时区分版本错误�
   await assert.rejects(openProject(root), /brief\.json.*JSON/);
 });
 
-test("素材必须存在且为普通文件，独立定位时也校验路径", async (t) => {
+test("缺失素材可继续编辑，严格检查重新读取磁盘，补回素材后诊断消失", async (t) => {
   const root = await copyExample(t);
   const project = await openProject(root);
+  const asset = project.design.assets[0];
+  const file = await project.resolveAsset(asset);
+  const bytes = await readFile(file);
   await assert.rejects(project.resolveAsset("assets/../game.json"), /素材路径/);
   await assert.rejects(project.resolveAsset("assets/platforms"), /普通文件/);
-  await rm(await project.resolveAsset(project.design.assets[0]));
-  await assert.rejects(openProject(root), { code: "ENOENT" });
+  assert.deepEqual(project.assetDiagnostics, []);
+  await rm(file);
+  await assert.rejects(project.assertAssets(), { code: "ENOENT" });
+  await assert.rejects(project.resolveAsset(asset), { code: "ENOENT" });
+
+  const editing = await openProject(root);
+  assert.equal(editing.assetDiagnostics[0].path, asset);
+  assert.equal(editing.assetDiagnostics[0].code, "ENOENT");
+  editing.design.notes = "待补充素材";
+  editing.design.assets.push("assets/new/hero.svg");
+  await editing.save();
+  assert.deepEqual(editing.assetDiagnostics.map(issue => issue.path), editing.design.assets);
+  const reopened = await openProject(root);
+  assert.deepEqual(reopened.design, editing.design);
+  assert.equal(reopened.assetDiagnostics.length, 2);
+  await assert.rejects(reopened.assertAssets(), { code: "ENOENT" });
+
+  reopened.design.assets.pop();
+  await writeFile(file, bytes);
+  await reopened.assertAssets();
+  await reopened.save();
+  assert.deepEqual(reopened.assetDiagnostics, []);
+});
+
+test("素材目录和文件名都区分大小写，编辑时保留原引用，严格检查拒绝错拼", async (t) => {
+  const root = await copyExample(t);
+  const project = await openProject(root);
+  const original = project.design.assets[0];
+  const paths = ["assets/Platforms/cloud.svg", "assets/platforms/Cloud.svg"];
+  project.design.assets = paths;
+  await project.save();
+  const reopened = await openProject(root);
+  assert.deepEqual(reopened.design.assets, paths);
+  assert.deepEqual(reopened.assetDiagnostics.map(issue => issue.path), paths);
+  for (const issue of reopened.assetDiagnostics) {
+    assert.equal(issue.code, "ASSET_CASE_MISMATCH");
+    assert.match(issue.message, /大小写/);
+    await assert.rejects(reopened.resolveAsset(issue.path), { code: issue.code });
+  }
+  await assert.rejects(reopened.assertAssets(), { code: "ASSET_CASE_MISMATCH" });
+  reopened.design.assets = [original];
+  await reopened.save();
+  assert.deepEqual(reopened.assetDiagnostics, []);
+  await reopened.assertAssets();
+
+  await rename(join(root, "assets"), join(root, "renamed"));
+  await rename(join(root, "renamed"), join(root, "Assets"));
+  await assert.rejects(reopened.assertAssets(), { code: "ASSET_CASE_MISMATCH" });
 });
 
 test("拒绝经由项目内的目录链接读取素材或写入设计说明", async (t) => {
