@@ -10,10 +10,16 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 - `protocol`：校验已解析的项目清单、设计说明和素材路径，不访问文件系统。
 - `core`：通过 `protocol` 的公开入口校验数据，使用 Node.js 文件系统打开、保存项目和定位素材，不依赖特定 UI。
-- `runtime`：运行游戏，保持与设计器、AI 服务和开发环境隔离。先验证现有框架的版本化接入方式，再决定是否迁入源码。
+- Runtime：游戏直接使用 `game-framework-lite` 的公开入口。暂不创建仅转发接口的 `packages/runtime`，不迁入框架源码。
 - `ai`：适配模型服务。离线编辑、校验和回放不以模型服务为前提。
 - `ui`：多个工具实际复用的界面组件。
 - `cli`：供人和自动化调用的命令行入口，调用已有能力，不复制业务逻辑。
+
+## Runtime 接入
+
+[云端漫步](../../examples/cloud-walk/) 使用[仓库内的框架安装包](../../vendor/README.md)和根锁文件，不依赖相邻仓库。`src/model.ts` 只推进一帧玩法；`src/main.ts` 用 `game-framework-lite/web` 的 `attachCanvas` 连接输入与显示，用 `FixedStep` 以 60 Hz 推进逻辑；`src/scene.ts` 根据状态绘制画面。装饰动画不影响玩法。
+
+`core` 只在游戏构建前检查项目和素材。浏览器运行时不加载设计概要、编辑工具、Vite 或 Node.js 模块。[固定输入测试](../../tests/cloud-walk.test.mjs)使用框架的 `InputTape` 和 `playback` 逐帧比对同一版本的玩法状态，不承诺不同版本的录像兼容。
 
 ## 游戏项目与仓库
 

@@ -2,7 +2,7 @@
 
 面向轻量级 2D 游戏的本地工具链。目标是让创作者用文字和草图描述玩法，AI 根据可审阅的设计资料实现游戏，再通过可重复的试玩验证结果。
 
-目前可离线打开、校验和保存本地项目，支持文字设计说明和素材引用。Designer、Tester 和 Runtime 尚未接入，示例用于验证项目文件，不是可玩的游戏。
+目前可离线读写项目、编辑设计概要和检查素材引用。已接入 `game-framework-lite` 1.0.0，可在浏览器中试玩[云端漫步](examples/cloud-walk/)并在 Node.js 中验证固定输入回放。Designer 和 Tester 尚未实现。
 
 ## 开始开发
 
@@ -13,7 +13,14 @@ npm ci
 npm run check
 ```
 
-`npm run check` 依次执行类型检查、构建和集成测试。单独运行 `npm test` 也会先构建。测试通过公开包名验证[最小项目](examples/minimal/game.json)和[带设计说明的项目](examples/cloud-walk/)，读写测试使用临时副本，不需要外部 AI 服务。
+`npm run check` 执行类型检查、公共包构建、集成测试和示例游戏构建。`npm test` 只构建公共包并运行测试。读写测试使用临时副本，不需要外部 AI 服务。框架安装包已随仓库提供；首次安装其他 npm 依赖可能需要联网。
+
+## 试玩云端漫步
+
+在根目录运行 `npm run dev`，打开终端显示的本地地址。按住 `←` / `→` 移动，按空格跳跃，落到红旗所在的云上即可通关。途中可收集三颗星星。`P` 暂停或继续，`R` 重新开始。触屏可同时长按方向和点按跳跃。
+
+- `npm run build:game`：检查项目和素材，构建到 `examples/cloud-walk/dist/`。用 `npm run preview` 预览，部署时只需这个目录的内容。
+- `node --test tests/cloud-walk.test.mjs`：无需浏览器，使用同一份[玩法代码](examples/cloud-walk/src/model.ts)，比较固定输入在不同显示刷新率下的逐帧状态。
 
 ## 读写本地项目
 

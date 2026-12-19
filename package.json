@@ -11,12 +11,17 @@
     "tools/*"
   ],
   "scripts": {
+    "dev": "vite examples/cloud-walk",
     "build": "tsc -b",
-    "typecheck": "tsc -b --emitDeclarationOnly",
+    "build:game": "npm run build && vite build examples/cloud-walk",
+    "preview": "vite preview examples/cloud-walk",
+    "typecheck": "tsc -b --emitDeclarationOnly && tsc -p examples/cloud-walk",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test && npm run build:game"
   },
   "devDependencies": {
-    "typescript": "^7.1.2"
+    "game-framework-lite": "file:vendor/game-framework-lite-1.0.0.tgz",
+    "typescript": "^7.1.2",
+    "vite": "8.4.4"
   }
 }

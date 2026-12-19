@@ -1,0 +1,130 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 42%, #243d60, #111f37 56%, #0c1528 90%);
+  color: #fcf8f0;
+  font: 16px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  user-select: none;
+}
+main {
+  width: min(1080px, 92vw, max(650px, (100svh - 186px) / .52));
+  padding: 20px 0;
+}
+header, footer, h1, .tools, .score, .goal, .controls {
+  display: flex;
+  align-items: center;
+}
+header, footer { justify-content: space-between; gap: 12px; }
+header { margin-bottom: 20px; }
+h1 { font-size: clamp(21px, 3vw, 30px); letter-spacing: .08em; margin: 0; gap: 12px; }
+h1 svg { width: 1.5em; }
+.tools { gap: 10px; }
+.score {
+  gap: 7px;
+  margin-right: 12px;
+  padding-right: 24px;
+  border-right: 1px solid #ffffff30;
+  line-height: 1;
+  font-weight: 600;
+  color: #b1c6e0;
+  font-variant-numeric: tabular-nums;
+}
+.score svg { width: 26px; margin-right: 3px; }
+.score strong { font-size: 24px; color: #fff8e3; }
+button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #d6e6ff38;
+  border-radius: 50%;
+  background: #d1e6ff0a;
+  color: #f4f7ff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button:hover { background-color: #d1e6ff20; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 3px solid #ffdc81; outline-offset: 4px; }
+button:active, button.held { transform: translateY(2px); background-color: #50719b; }
+.tools button { width: 42px; height: 42px; }
+.tools button svg { width: 22px; }
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #347198 url("./assets/sky.svg") center/cover;
+  box-shadow: 0 0 0 1px #d2e5ff38, 0 20px 60px #010b203d;
+}
+canvas { display: block; width: 100%; aspect-ratio: 1000 / 520; }
+#overlay:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  background: #071932a8;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  backdrop-filter: blur(4px);
+}
+h2 { margin: 0; font-size: clamp(24px, 4vw, 42px); letter-spacing: .06em; }
+#continue {
+  padding: 12px 35px;
+  border: 0;
+  border-radius: 28px;
+  background: #ffdb80;
+  color: #202744;
+  font-weight: 700;
+}
+#continue:hover { background: #ffeba4; }
+footer { margin-top: 22px; color: #c8d8ec; font-size: 15px; }
+.goal, .controls { gap: 9px; }
+.goal svg { width: 21px; }
+.controls button {
+  border-radius: 9px;
+  height: 36px;
+  min-width: 42px;
+  font-size: 21px;
+  box-shadow: 0 3px #ffffff24;
+}
+.controls button.held, .controls button:active { box-shadow: none; }
+[data-input="jump"] { width: 84px; margin-left: 17px; }
+[data-input="jump"] span { font-size: 14px; }
+@media (pointer: coarse), (max-width: 650px) {
+  .controls { gap: 12px; }
+  .controls > span, [data-input="jump"] span { display: none; }
+  .controls button { min-width: 62px; height: 50px; border-radius: 14px; }
+  [data-input="jump"] { width: 108px; background: #ffdb80; color: #202744; }
+  [data-input="jump"]::after { content: "跳跃"; font-size: 17px; font-weight: 700; }
+  [data-input="jump"]:hover { background-color: #ffeba4; }
+}
+@media (max-width: 650px) {
+  main { width: 96vw; }
+  header { margin: 0 5px 16px; }
+  h1, .tools, .score { gap: 5px; }
+  h1 { font-size: 19px; }
+  .score { padding: 0; margin-right: 5px; border: 0; font-size: 14px; }
+  .score strong { font-size: 19px; }
+  .score svg { width: 19px; }
+  .tools button { width: 36px; height: 36px; }
+  .stage { border-radius: 14px; }
+  footer { flex-direction: column; gap: 28px; margin-top: 16px; }
+  .controls { width: 94%; }
+  [data-input="jump"] { margin-left: auto; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  main { width: min(98vw, (100svh - 10px) / .52); padding: 0; }
+  header, footer { position: absolute; z-index: 1; inset-inline: 3vw; }
+  header { top: 8px; }
+  h1, .goal { display: none; }
+  .tools { margin-left: auto; }
+  footer { bottom: 10px; margin: 0; }
+  .controls { width: 100%; }
+  .controls button { background-color: #152a4ae8; color: white; }
+  .controls [data-input="jump"] { margin-left: auto; }
+  .controls > span { display: none; }
+}
