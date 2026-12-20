@@ -1,0 +1,1547 @@
+{
+  "formatVersion": 1,
+  "notes": "横版单人水墨跳跃。成年女行者穿月白瑜伽上衣、墨青瑜伽裤，发带随风。泰山是起笔，出生即落朱；其后按海拔升序逐简登顶，不能跳关。\n按住画面或空格蓄力，参考抛物线和落点，松手起跳。蓄满后往返，等下一次时机即可。下降时脚尖在下一简顶内（含边缘）才算登上。太近或太远掉入云海，自动回到上一峰。落稳后从简顶向下写一笔朱砂，镜头随高度向右上移。抵达珠穆朗玛峰后封卷，可翻山谱或重游。简距用于手感，不代表地理距离。\n泰山｜中国·山东｜1532.7 米 → 黄山｜中国·安徽｜1864.8 米 → 华山｜中国·陕西｜2154.9 米 → 富士山｜日本·本州｜3776 米 → 玉山｜中国·台湾｜3952 米 → 马特洪峰｜瑞士·意大利｜4478 米 → 乞力马扎罗山｜坦桑尼亚｜5895 米 → 迪纳利山｜美国·阿拉斯加｜6190 米 → 阿空加瓜山｜阿根廷｜6961 米 → 安纳普尔纳峰｜尼泊尔｜8091 米 → 乔戈里峰｜中国·巴基斯坦｜8611 米 → 珠穆朗玛峰｜中国·尼泊尔｜8848.86 米\n交接：蓄力、滚动画卷与动态笔触由独立源码实现，不套单屏方案。画框示意动作，山简及风物数据见 src/route.ts。",
+  "assets": [
+    "assets/brush.woff2"
+  ],
+  "sketch": {
+    "formatVersion": 2,
+    "background": "#ece9df",
+    "designerScenes": [
+      {
+        "id": "leap",
+        "name": "横卷 · 蓄力与落点"
+      },
+      {
+        "id": "ink",
+        "name": "落印 · 命中与错过"
+      },
+      {
+        "id": "summit",
+        "name": "终卷 · 珠峰落款"
+      }
+    ],
+    "items": [
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "横卷 · 蓄力与落点",
+        "color": "#203f3e",
+        "designer": {
+          "id": "leap-frame",
+          "sceneId": "leap",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "世界名山录",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 31,
+        "width": 340,
+        "height": 58,
+        "text": "世界名山录",
+        "behavior": "",
+        "designer": {
+          "id": "leap-title",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 42
+        }
+      },
+      {
+        "kind": "text",
+        "name": "已登 01 / 12     ·     终点 珠穆朗玛峰",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 100,
+        "width": 540,
+        "height": 42,
+        "text": "已登 01 / 12     ·     终点 珠穆朗玛峰",
+        "behavior": "",
+        "designer": {
+          "id": "leap-hud",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 20
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "远景日轮",
+        "color": "#d76a4d",
+        "x": 734,
+        "y": 55,
+        "width": 98,
+        "height": 98,
+        "behavior": "无碰撞。",
+        "designer": {
+          "id": "leap-sun",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#d76a4d"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "泰山",
+        "color": "#456454",
+        "x": 95,
+        "y": 359,
+        "width": 132,
+        "height": 219,
+        "behavior": "中国·山东，1532.7 米。玉皇顶上看日出，十八盘石阶穿过苍松。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "leap-slip0",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#456454"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 92,
+        "y": 355,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "leap-edge0",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "泰 山",
+        "color": "#fcf8ec",
+        "x": 147,
+        "y": 374,
+        "width": 44,
+        "height": 147,
+        "text": "泰\n山",
+        "behavior": "",
+        "designer": {
+          "id": "leap-name0",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·山东 1532.7 m",
+        "color": "#fcf8ec",
+        "x": 112,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "中国·山东\n1532.7 m",
+        "behavior": "",
+        "designer": {
+          "id": "leap-place0",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱笔落简",
+        "color": "#df381e",
+        "points": [
+          {
+            "x": 108,
+            "y": 359
+          },
+          {
+            "x": 114,
+            "y": 387
+          },
+          {
+            "x": 109,
+            "y": 510
+          },
+          {
+            "x": 114,
+            "y": 572
+          }
+        ],
+        "behavior": "从上到下露出笔锋，保留飞白，不盖住山名。",
+        "designer": {
+          "id": "leap-mark0",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "weight": 11,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "黄山",
+        "color": "#94703e",
+        "x": 363,
+        "y": 305,
+        "width": 132,
+        "height": 273,
+        "behavior": "中国·安徽，1864.8 米。莲花峰是黄山最高峰。花岗岩裂隙里，黄山松迎风而立。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "leap-slip1",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#94703e"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 360,
+        "y": 301,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "leap-edge1",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "黄 山",
+        "color": "#fcf8ec",
+        "x": 415,
+        "y": 320,
+        "width": 44,
+        "height": 147,
+        "text": "黄\n山",
+        "behavior": "",
+        "designer": {
+          "id": "leap-name1",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·安徽 1864.8 m",
+        "color": "#fcf8ec",
+        "x": 380,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "中国·安徽\n1864.8 m",
+        "behavior": "",
+        "designer": {
+          "id": "leap-place1",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "华山",
+        "color": "#456375",
+        "x": 675,
+        "y": 251,
+        "width": 132,
+        "height": 327,
+        "behavior": "中国·陕西，2154.9 米。南峰最高，苍龙岭像一道薄脊，隔开两侧深谷。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "leap-slip2",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#456375"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 672,
+        "y": 247,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "leap-edge2",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "华 山",
+        "color": "#fcf8ec",
+        "x": 727,
+        "y": 266,
+        "width": 44,
+        "height": 147,
+        "text": "华\n山",
+        "behavior": "",
+        "designer": {
+          "id": "leap-name2",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·陕西 2154.9 m",
+        "color": "#fcf8ec",
+        "x": 692,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "中国·陕西\n2154.9 m",
+        "behavior": "",
+        "designer": {
+          "id": "leap-place2",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "富士山",
+        "color": "#505681",
+        "x": 922,
+        "y": 197,
+        "width": 132,
+        "height": 381,
+        "behavior": "日本·本州，3776 米。雪线下是层层凝固的熔岩，环绕火山口可走过八座峰头。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "leap-slip3",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#505681"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 919,
+        "y": 193,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "leap-edge3",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "富 士 山",
+        "color": "#fcf8ec",
+        "x": 974,
+        "y": 212,
+        "width": 44,
+        "height": 147,
+        "text": "富\n士\n山",
+        "behavior": "",
+        "designer": {
+          "id": "leap-name3",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "日本·本州 3776 m",
+        "color": "#fcf8ec",
+        "x": 939,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "日本·本州\n3776 m",
+        "behavior": "",
+        "designer": {
+          "id": "leap-place3",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 152,
+        "y": 247,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "leap-head",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 161,
+            "y": 302
+          },
+          {
+            "x": 156,
+            "y": 328
+          },
+          {
+            "x": 157,
+            "y": 350
+          },
+          {
+            "x": 165,
+            "y": 350
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "leap-leg",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 161,
+            "y": 302
+          },
+          {
+            "x": 185,
+            "y": 296
+          },
+          {
+            "x": 175,
+            "y": 326
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "leap-knee",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 121,
+            "y": 287
+          },
+          {
+            "x": 161,
+            "y": 273
+          },
+          {
+            "x": 197,
+            "y": 265
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "leap-arm",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 161,
+            "y": 274
+          },
+          {
+            "x": 159,
+            "y": 299
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "leap-body",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 153,
+            "y": 254
+          },
+          {
+            "x": 139,
+            "y": 245
+          },
+          {
+            "x": 112,
+            "y": 264
+          },
+          {
+            "x": 101,
+            "y": 260
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "leap-silk",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "落点预览",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 161,
+            "y": 353
+          },
+          {
+            "x": 212,
+            "y": 257
+          },
+          {
+            "x": 260,
+            "y": 216
+          },
+          {
+            "x": 306,
+            "y": 199
+          },
+          {
+            "x": 362,
+            "y": 214
+          },
+          {
+            "x": 398,
+            "y": 244
+          },
+          {
+            "x": 429,
+            "y": 299
+          }
+        ],
+        "behavior": "按住时预览，松手后隐藏。",
+        "designer": {
+          "id": "leap-aim",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "weight": 3,
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "按住蓄力，松开起跳   ·   失足回到上一简",
+        "color": "#203f3e",
+        "x": 355,
+        "y": 589,
+        "width": 600,
+        "height": 36,
+        "text": "按住蓄力，松开起跳   ·   失足回到上一简",
+        "behavior": "",
+        "designer": {
+          "id": "leap-controls",
+          "sceneId": "leap",
+          "frameId": "leap-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "落印 · 命中与错过",
+        "color": "#203f3e",
+        "designer": {
+          "id": "ink-frame",
+          "sceneId": "ink",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "一峰一笔",
+        "color": "#203f3e",
+        "x": 49,
+        "y": 35,
+        "width": 480,
+        "height": 72,
+        "text": "一峰一笔",
+        "behavior": "",
+        "designer": {
+          "id": "ink-title",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 42
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "泰山",
+        "color": "#456454",
+        "x": 75,
+        "y": 354,
+        "width": 132,
+        "height": 224,
+        "behavior": "中国·山东，1532.7 米。玉皇顶上看日出，十八盘石阶穿过苍松。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "ink-slip0",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fill": "#456454"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 72,
+        "y": 350,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "ink-edge0",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "泰 山",
+        "color": "#fcf8ec",
+        "x": 127,
+        "y": 369,
+        "width": 44,
+        "height": 147,
+        "text": "泰\n山",
+        "behavior": "",
+        "designer": {
+          "id": "ink-name0",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·山东 1532.7 m",
+        "color": "#fcf8ec",
+        "x": 92,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "中国·山东\n1532.7 m",
+        "behavior": "",
+        "designer": {
+          "id": "ink-place0",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱笔落简",
+        "color": "#df381e",
+        "points": [
+          {
+            "x": 88,
+            "y": 354
+          },
+          {
+            "x": 94,
+            "y": 382
+          },
+          {
+            "x": 89,
+            "y": 510
+          },
+          {
+            "x": 94,
+            "y": 572
+          }
+        ],
+        "behavior": "从上到下露出笔锋，保留飞白，不盖住山名。",
+        "designer": {
+          "id": "ink-mark0",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "weight": 11,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "黄山",
+        "color": "#94703e",
+        "x": 347,
+        "y": 292,
+        "width": 132,
+        "height": 286,
+        "behavior": "中国·安徽，1864.8 米。莲花峰是黄山最高峰。花岗岩裂隙里，黄山松迎风而立。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "ink-slip1",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fill": "#94703e"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 344,
+        "y": 288,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "ink-edge1",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "黄 山",
+        "color": "#fcf8ec",
+        "x": 399,
+        "y": 307,
+        "width": 44,
+        "height": 147,
+        "text": "黄\n山",
+        "behavior": "",
+        "designer": {
+          "id": "ink-name1",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·安徽 1864.8 m",
+        "color": "#fcf8ec",
+        "x": 364,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "中国·安徽\n1864.8 m",
+        "behavior": "",
+        "designer": {
+          "id": "ink-place1",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱笔落简",
+        "color": "#df381e",
+        "points": [
+          {
+            "x": 360,
+            "y": 292
+          },
+          {
+            "x": 366,
+            "y": 320
+          },
+          {
+            "x": 361,
+            "y": 510
+          },
+          {
+            "x": 366,
+            "y": 572
+          }
+        ],
+        "behavior": "从上到下露出笔锋，保留飞白，不盖住山名。",
+        "designer": {
+          "id": "ink-mark1",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "weight": 11,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 404,
+        "y": 180,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "ink-head",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 413,
+            "y": 235
+          },
+          {
+            "x": 408,
+            "y": 261
+          },
+          {
+            "x": 409,
+            "y": 283
+          },
+          {
+            "x": 417,
+            "y": 283
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "ink-leg",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 413,
+            "y": 235
+          },
+          {
+            "x": 437,
+            "y": 229
+          },
+          {
+            "x": 427,
+            "y": 259
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "ink-knee",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 373,
+            "y": 220
+          },
+          {
+            "x": 413,
+            "y": 206
+          },
+          {
+            "x": 449,
+            "y": 198
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "ink-arm",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 413,
+            "y": 207
+          },
+          {
+            "x": 411,
+            "y": 232
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "ink-body",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 405,
+            "y": 187
+          },
+          {
+            "x": 391,
+            "y": 178
+          },
+          {
+            "x": 364,
+            "y": 197
+          },
+          {
+            "x": 353,
+            "y": 193
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "ink-silk",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "落稳  /  黄山",
+        "color": "#b43d28",
+        "x": 602,
+        "y": 135,
+        "width": 420,
+        "height": 52,
+        "text": "落稳  /  黄山",
+        "behavior": "",
+        "designer": {
+          "id": "ink-good",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 30
+        }
+      },
+      {
+        "kind": "text",
+        "name": "脚尖落入简顶，朱笔从上划到底。 镜头移向新峰，山谱记下这一笔。",
+        "color": "#203f3e",
+        "x": 604,
+        "y": 208,
+        "width": 480,
+        "height": 84,
+        "text": "脚尖落入简顶，朱笔从上划到底。\n镜头移向新峰，山谱记下这一笔。",
+        "behavior": "",
+        "designer": {
+          "id": "ink-yes",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 22
+        }
+      },
+      {
+        "kind": "text",
+        "name": "失足  /  不落笔",
+        "color": "#203f3e",
+        "x": 602,
+        "y": 340,
+        "width": 430,
+        "height": 56,
+        "text": "失足  /  不落笔",
+        "behavior": "",
+        "designer": {
+          "id": "ink-bad",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 30
+        }
+      },
+      {
+        "kind": "text",
+        "name": "太近或太远都落入云海，提示修正方向。 回到最后一座已登山峰，不抹去进度。",
+        "color": "#203f3e",
+        "x": 604,
+        "y": 414,
+        "width": 493,
+        "height": 100,
+        "text": "太近或太远都落入云海，提示修正方向。\n回到最后一座已登山峰，不抹去进度。",
+        "behavior": "",
+        "designer": {
+          "id": "ink-no",
+          "sceneId": "ink",
+          "frameId": "ink-frame",
+          "caption": "",
+          "fontSize": 22
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "终卷 · 珠峰落款",
+        "color": "#203f3e",
+        "designer": {
+          "id": "summit-frame",
+          "sceneId": "summit",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "乔戈里峰",
+        "color": "#3d5363",
+        "x": 94,
+        "y": 351,
+        "width": 132,
+        "height": 227,
+        "behavior": "中国·巴基斯坦，8611 米。喀喇昆仑山脉最高峰，又名 K2，峰顶下方有狭窄的瓶颈路段。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "summit-slip10",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fill": "#3d5363"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 91,
+        "y": 347,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "summit-edge10",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "乔 戈 里 峰",
+        "color": "#fcf8ec",
+        "x": 146,
+        "y": 366,
+        "width": 44,
+        "height": 147,
+        "text": "乔\n戈\n里\n峰",
+        "behavior": "",
+        "designer": {
+          "id": "summit-name10",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·巴基斯坦 8611 m",
+        "color": "#fcf8ec",
+        "x": 111,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "中国·巴基斯坦\n8611 m",
+        "behavior": "",
+        "designer": {
+          "id": "summit-place10",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱笔落简",
+        "color": "#df381e",
+        "points": [
+          {
+            "x": 107,
+            "y": 351
+          },
+          {
+            "x": 113,
+            "y": 379
+          },
+          {
+            "x": 108,
+            "y": 510
+          },
+          {
+            "x": 113,
+            "y": 572
+          }
+        ],
+        "behavior": "从上到下露出笔锋，保留飞白，不盖住山名。",
+        "designer": {
+          "id": "summit-mark10",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "weight": 11,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "珠穆朗玛峰",
+        "color": "#366787",
+        "x": 404,
+        "y": 282,
+        "width": 132,
+        "height": 296,
+        "behavior": "中国·尼泊尔，8848.86 米。喜马拉雅山脉的最高点。中尼两国于 2020 年共同宣布雪面高程。 只判定简顶，文字与朱墨不参与碰撞。",
+        "designer": {
+          "id": "summit-slip11",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fill": "#366787"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "竹节",
+        "color": "#c6a669",
+        "x": 401,
+        "y": 278,
+        "width": 138,
+        "height": 8,
+        "behavior": "",
+        "designer": {
+          "id": "summit-edge11",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fill": "#c6a669"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "珠 穆 朗 玛 峰",
+        "color": "#fcf8ec",
+        "x": 456,
+        "y": 297,
+        "width": 44,
+        "height": 147,
+        "text": "珠\n穆\n朗\n玛\n峰",
+        "behavior": "",
+        "designer": {
+          "id": "summit-name11",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fontSize": 23
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·尼泊尔 8848.86 m",
+        "color": "#fcf8ec",
+        "x": 421,
+        "y": 515,
+        "width": 115,
+        "height": 54,
+        "text": "中国·尼泊尔\n8848.86 m",
+        "behavior": "",
+        "designer": {
+          "id": "summit-place11",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱笔落简",
+        "color": "#df381e",
+        "points": [
+          {
+            "x": 417,
+            "y": 282
+          },
+          {
+            "x": 423,
+            "y": 310
+          },
+          {
+            "x": 418,
+            "y": 510
+          },
+          {
+            "x": 423,
+            "y": 572
+          }
+        ],
+        "behavior": "从上到下露出笔锋，保留飞白，不盖住山名。",
+        "designer": {
+          "id": "summit-mark11",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "weight": 11,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 461,
+        "y": 170,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "summit-head",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 470,
+            "y": 225
+          },
+          {
+            "x": 465,
+            "y": 251
+          },
+          {
+            "x": 466,
+            "y": 273
+          },
+          {
+            "x": 474,
+            "y": 273
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "summit-leg",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 470,
+            "y": 225
+          },
+          {
+            "x": 494,
+            "y": 219
+          },
+          {
+            "x": 484,
+            "y": 249
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "summit-knee",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 430,
+            "y": 210
+          },
+          {
+            "x": 470,
+            "y": 196
+          },
+          {
+            "x": 506,
+            "y": 188
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "summit-arm",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 470,
+            "y": 197
+          },
+          {
+            "x": 468,
+            "y": 222
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "summit-body",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 462,
+            "y": 177
+          },
+          {
+            "x": 448,
+            "y": 168
+          },
+          {
+            "x": 421,
+            "y": 187
+          },
+          {
+            "x": 410,
+            "y": 183
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "summit-silk",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "登临绝顶",
+        "color": "#b43d28",
+        "x": 638,
+        "y": 124,
+        "width": 439,
+        "height": 76,
+        "text": "登临绝顶",
+        "behavior": "",
+        "designer": {
+          "id": "summit-title",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fontSize": 50
+        }
+      },
+      {
+        "kind": "text",
+        "name": "珠穆朗玛峰  ·  8848.86 m 十二峰尽入画卷",
+        "color": "#203f3e",
+        "x": 643,
+        "y": 236,
+        "width": 432,
+        "height": 108,
+        "text": "珠穆朗玛峰  ·  8848.86 m\n十二峰尽入画卷",
+        "behavior": "",
+        "designer": {
+          "id": "summit-finish",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "",
+          "fontSize": 26
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山谱",
+        "color": "#203f3e",
+        "x": 650,
+        "y": 411,
+        "width": 136,
+        "height": 60,
+        "behavior": "查看每座山的地点、海拔与风物。",
+        "designer": {
+          "id": "summit-book",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "查阅山谱",
+          "fill": "#e6e5ca"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "重游",
+        "color": "#b43d28",
+        "x": 820,
+        "y": 411,
+        "width": 136,
+        "height": 60,
+        "behavior": "清空本局，回到泰山。",
+        "designer": {
+          "id": "summit-reset",
+          "sceneId": "summit",
+          "frameId": "summit-frame",
+          "caption": "再走一卷",
+          "fill": "#fbe3d7"
+        }
+      }
+    ]
+  }
+}

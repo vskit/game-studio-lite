@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>世界名山录 · 一跃千山</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas tabindex="0" aria-label="跳跃画卷，按住鼠标、触屏或空格蓄力，松开跳到下一座山"></canvas>
+  <header>
+    <div>
+      <h1>世界名山录<span>山<br>河</span></h1>
+      <div class="progress">
+        <svg viewBox="0 0 32 20"><path d="m1 18 9-13 4 6 7-10 10 17H1Zm9-13 1 6 2-1m4-3 3 2 2-3 4 4"/></svg>
+        已登 <strong id="count">1</strong> / 12 峰
+      </div>
+    </div>
+    <nav>
+      <button id="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>山谱</button>
+      <button id="sound" aria-label="音效" aria-pressed="true" title="音效">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 9 6 6m-6 0 6-6"/></svg>
+      </button>
+      <button id="restart" aria-label="重新开始" title="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
+    </nav>
+  </header>
+  <footer>
+    <div class="meter" hidden><i></i><b></b></div>
+    <div class="hint">
+      <svg viewBox="0 0 24 26"><rect x="5" y="1" width="14" height="23" rx="7"/><path d="M12 6v4"/></svg>
+      <span id="tip">按住蓄力　松开起跳</span>
+    </div>
+  </footer>
+  <section id="finish" hidden>
+    <p>十二峰尽入画卷</p>
+    <h2>登临绝顶</h2>
+    <strong>珠穆朗玛峰　8848.86 m</strong>
+    <p id="record"></p>
+    <button class="primary" id="again">再走一卷</button>
+  </section>
+  <dialog id="atlas" aria-labelledby="atlas-title">
+    <form method="dialog"><button aria-label="关闭山谱">×</button></form>
+    <h2 id="atlas-title">山谱</h2>
+    <p>从泰山到珠穆朗玛峰，登顶后解开山中风物。</p>
+    <ol></ol>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h3 id="confirm-title">从泰山重新出发？</h3>
+    <p>本卷的登峰记录将清空。</p>
+    <form method="dialog">
+      <button>继续攀登</button>
+      <button class="primary" value="restart">重新开始</button>
+    </form>
+  </dialog>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

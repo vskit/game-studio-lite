@@ -1,0 +1,119 @@
+{
+  "formatVersion": 1,
+  "notes": "",
+  "assets": [],
+  "sketch": {
+    "formatVersion": 2,
+    "items": [
+      {
+        "kind": "rect",
+        "x": 379,
+        "y": 21.833328247070312,
+        "width": 64.666748046875,
+        "height": 320,
+        "color": "#354562",
+        "designer": {
+          "id": "ebc3b19f-d958-4df1-b96d-2068abc41bd6",
+          "caption": "水墨风山体",
+          "sceneId": "main"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "x": 396.3333740234375,
+        "y": -58.16667175292969,
+        "width": 33.3333740234375,
+        "height": 69.3333740234375,
+        "color": "#354562",
+        "designer": {
+          "id": "ee4c2ca2-a9fe-46e1-b827-e8c8342ef4ae",
+          "caption": "玩家",
+          "sceneId": "main"
+        }
+      },
+      {
+        "kind": "rect",
+        "x": 738.3333740234375,
+        "y": 3.1667022705078125,
+        "width": 50,
+        "height": 355.33331298828125,
+        "color": "#354562",
+        "designer": {
+          "id": "064230e9-9932-42ec-8e31-ba94edbfda2a",
+          "caption": "水墨风山体",
+          "sceneId": "main"
+        }
+      },
+      {
+        "kind": "rect",
+        "x": 937,
+        "y": -70.16661071777344,
+        "width": 70.6666259765625,
+        "height": 417.99993896484375,
+        "color": "#354562",
+        "designer": {
+          "id": "d5019464-7e01-45ee-8f0e-b716646e195f",
+          "caption": "水墨风山体",
+          "sceneId": "main"
+        }
+      },
+      {
+        "kind": "arrow",
+        "from": {
+          "x": 429.6660133177995,
+          "y": -23.825492634501263
+        },
+        "to": {
+          "x": 754.3333740234375,
+          "y": -30.166671752929688
+        },
+        "color": "#6554df",
+        "designer": {
+          "id": "709b6424-07b8-4d98-9458-4caafa24378d",
+          "line": false,
+          "start": "ee4c2ca2-a9fe-46e1-b827-e8c8342ef4ae",
+          "end": "",
+          "sceneId": "main"
+        }
+      },
+      {
+        "kind": "arrow",
+        "from": {
+          "x": 793.666748046875,
+          "y": -42.83332824707031
+        },
+        "to": {
+          "x": 941.0001220703125,
+          "y": -100.83332824707031
+        },
+        "color": "#6554df",
+        "designer": {
+          "id": "033d4027-abf6-4a08-832c-d8ea4c85e89f",
+          "line": false,
+          "start": "",
+          "end": "",
+          "sceneId": "main"
+        }
+      },
+      {
+        "kind": "text",
+        "x": 479.6666259765625,
+        "y": -84.83335876464844,
+        "text": "跳跃，像“跳一跳”一样跳跃",
+        "width": 199.078125,
+        "height": 28,
+        "color": "#354562",
+        "designer": {
+          "id": "146375c6-e27e-4e38-8e41-e4ffa449cd8a",
+          "sceneId": "main"
+        }
+      }
+    ],
+    "designerScenes": [
+      {
+        "id": "main",
+        "name": "场景 1"
+      }
+    ]
+  }
+}

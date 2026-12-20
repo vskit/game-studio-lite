@@ -1,0 +1,123 @@
+{
+  "formatVersion": 1,
+  "notes": "俯视角航线规划。拖动连接两个港口，避开风暴，在限定时间内送达物资。画面像一张手绘航海图，航线始终比背景醒目。",
+  "assets": [],
+  "sketch": {
+    "formatVersion": 2,
+    "items": [
+      {
+        "kind": "frame",
+        "name": "航线规划",
+        "x": 0,
+        "y": 0,
+        "width": 960,
+        "height": 540,
+        "designer": {
+          "id": "map"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "剩余时间",
+        "x": 728,
+        "y": 30,
+        "width": 192,
+        "height": 52,
+        "behavior": "倒计时结束前未送达则本次失败。",
+        "designer": {
+          "id": "3eb3755a-49f6-4f02-9500-0e7d2c66660e",
+          "frameId": "map"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "x": 60,
+        "y": 320,
+        "width": 166,
+        "height": 96,
+        "color": "#168477",
+        "name": "出发港",
+        "behavior": "按住并拖动，预览航线。",
+        "designer": {
+          "id": "origin",
+          "frameId": "map"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "x": 71.99993896484375,
+        "y": 56.66668701171875,
+        "width": 240,
+        "height": 174,
+        "color": "#cf4563",
+        "name": "风暴区",
+        "behavior": "航线与风暴区相交时标红，不允许出发。",
+        "designer": {
+          "id": "16ea5947-6e2f-4e0c-8d4c-72a56332e030",
+          "frameId": "map"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "x": 495.99993896484375,
+        "y": 44.66668701171875,
+        "width": 166,
+        "height": 96,
+        "color": "#3779d1",
+        "name": "目的港",
+        "behavior": "松开确认航线，船只沿路径出发。",
+        "designer": {
+          "id": "destination",
+          "frameId": "map"
+        }
+      },
+      {
+        "kind": "arrow",
+        "from": {
+          "x": 240,
+          "y": 368
+        },
+        "to": {
+          "x": 570,
+          "y": 368
+        },
+        "color": "#6554df",
+        "designer": {
+          "id": "departure",
+          "frameId": "map",
+          "start": "origin"
+        }
+      },
+      {
+        "kind": "arrow",
+        "from": {
+          "x": 580,
+          "y": 362
+        },
+        "to": {
+          "x": 579.178167266733,
+          "y": 140.66657634707352
+        },
+        "color": "#6554df",
+        "designer": {
+          "id": "arrival",
+          "frameId": "map",
+          "end": "destination"
+        }
+      },
+      {
+        "kind": "text",
+        "x": 284,
+        "y": 398,
+        "width": 302,
+        "height": 48,
+        "color": "#6554df",
+        "text": "拖动规划航线",
+        "designer": {
+          "id": "c34c183e-32ee-46e3-b467-499b913cea9f",
+          "frameId": "map"
+        }
+      }
+    ]
+  }
+}

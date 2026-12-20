@@ -1,0 +1,81 @@
+@font-face {
+  font-family: Brush;
+  src: url("../assets/brush.woff2") format("woff2");
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+:root { color: #162f30; background: #f4efdf; --red: #b4321f; --ink: #152f30; }
+body { margin: 0; font-family: "Songti SC", SimSun, serif; user-select: none; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; cursor: pointer; outline: none; }
+header {
+  display: flex; justify-content: space-between; align-items: start; pointer-events: none;
+  position: absolute; inset: 0 0 auto; padding: max(4vh, env(safe-area-inset-top)) 4vw;
+}
+h1,h2 { font: 400 clamp(36px, min(5.2vw, 8vh), 88px)/1 Brush, KaiTi, serif; margin: 0; color: #112729; }
+h1 { display: flex; align-items: center; margin-left: -.08em; letter-spacing: -.045em; }
+h1 span {
+  font-size: .31em; border-radius: 3px; margin-left: .55em; color: #fff5db; background: var(--red);
+  padding: .15em .14em; transform: rotate(4deg); outline: 1px solid #f2c3a3; outline-offset: -2px;
+}
+.progress { margin: .72em .3em; display: flex; align-items: center; gap: .44em; font-size: clamp(16px, 1.35vw, 22px); }
+.progress strong { font: bold 1.3em Georgia, serif; color: var(--red); }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.progress svg { width: 1.55em; margin-right: .18em; color: #375251; }
+nav,form { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  color: var(--ink); background: #fffaec54; border: 1px solid #34484670; border-radius: 32px;
+  height: 46px; min-width: 46px; padding: 0 18px; font: bold 17px "Songti SC", SimSun, serif;
+  cursor: pointer; transition: background .18s, color .18s;
+}
+button:hover,button:active { background: #fffaed; color: var(--red); }
+button:focus-visible { outline: 3px solid #b3462a; outline-offset: 3px; }
+#sound,#restart,#atlas button { padding: 0; }
+[aria-pressed=true] .mute,[aria-pressed=false] .waves,[hidden] { display: none !important; }
+footer { position: absolute; bottom: max(4vh, env(safe-area-inset-bottom)); width: 100%; pointer-events: none; }
+.hint {
+  text-align: center; display: flex; gap: 12px; justify-content: center; align-items: center;
+  font-size: clamp(17px, 2.5vh, 24px); font-weight: bold; letter-spacing: .15em;
+  text-shadow: 0 0 6px #fff; color: #183333;
+}
+.hint svg { height: 1.25em; width: 1.2em; }
+.meter { position: relative; margin: 0 auto 14px; width: min(320px, 68vw); height: 7px; background: #f9f5e7; box-shadow: 0 0 0 1px #20414370; border-radius: 8px; }
+.meter i,.meter b { position: absolute; border-radius: inherit; height: 100%; background: #1e4446; }
+.meter b { top: -4px; height: 15px; border: 2px solid #b43723; background: #d5381c4d; }
+dialog,#finish { color: var(--ink); text-align: center; }
+dialog { padding: 34px; width: min(630px,92vw); max-height: 85dvh; background: #fff9e9; border: 1px solid #aa9672; outline: 1px solid #d5cab2; outline-offset: -7px; }
+dialog::backdrop { background: #10272877; }
+dialog h2 { font-size: 46px; }
+dialog p { line-height: 1.65; margin: 16px auto 22px; }
+#atlas form { position: absolute; top: 18px; right: 18px; }
+#atlas button { border: none; font: 30px Georgia; }
+ol { padding: 0; margin: 0; text-align: left; list-style: none; }
+li { border-top: 1px solid #30494730; padding: 12px 4px; line-height: 1.6; }
+li b { padding-left: 12px; border-left: 6px solid var(--color); font-size: 19px; }
+li span { float: right; font: bold 17px/1.7 Georgia,serif; }
+li small { display: block; font-size: 15px; color: #405655; }
+#confirm { width: min(440px, 94vw); padding-inline: 16px; }
+#confirm h3 { font-size: 24px; margin: 0; }
+#confirm form { justify-content: center; }
+.primary { background: var(--red); color: #fff5dc; border-color: var(--red); }
+#finish { position: absolute; top: 50%; left: 0; width: 100%; transform: translateY(-45%); font-size: 20px; }
+#finish h2 { font-size: clamp(62px,9vw,110px); margin-bottom: 28px; }
+#finish p { letter-spacing: .15em; }
+#finish button { margin-top: 12px; padding: 0 36px; }
+@media (max-width: 650px), (max-height: 540px) {
+  header { padding: max(18px,env(safe-area-inset-top)) 14px; }
+  h1 { font-size: clamp(28px,8.4vw,40px); }
+  nav { gap: 5px; }
+  button { height: 38px; min-width: 38px; padding: 0 10px; font-size: 15px; }
+  #book svg { display: none; }
+  .progress { font-size: 14px; }
+  .hint { font-size: 16px; }
+  dialog { padding: 24px 18px; }
+  #atlas { padding-top: 42px; }
+}
+@media (max-height: 540px) {
+  footer { bottom: 6px; }
+  .meter { margin-bottom: 6px; }
+  #finish h2 { font-size: 50px; margin-bottom: 8px; }
+  #finish p { margin: 10px auto; }
+}

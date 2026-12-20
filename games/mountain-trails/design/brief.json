@@ -1,0 +1,5935 @@
+{
+  "formatVersion": 1,
+  "notes": "独立闯关设计稿，尚未制作可玩程序。每一关在一座山内跳跃，不是峰与峰之间的一步。序卷选山 → 观察信号 → 按住蓄力、松开跳跃 → 登顶落朱 → 解锁下一关。起始仅泰山可选，已登可重玩；失败保留已解锁关卡，不扣命。成年女行者沿用月白瑜伽衣裤、墨发红带。信号必须同时有形态和动作，不只靠颜色或音效。每页箭头仅示意路线，赭色区域是本关关键机制；山体比例与自然现象为玩法抽象。每关应以不触发机制的反例及正确操作各验证一次。节奏数值为待试玩初值。\n1 泰山·十八盘听松：短按连过两级；长按越过最后一段陡阶。石阶固定，松针落在下一阶中心提示距离。先落中天门，再上玉皇顶；落空退回最近石阶。\n2 黄山·松间借力：在弯下的松枝上蓄力，回弹时松手可多跃一段。松枝三拍一抬，针叶扬起是借力信号；错过可等下一轮。借弹枝越过云沟；未借力则落到下方石台，可再试。\n3 华山·长空栈道：先观察木板裂纹，选落脚点，落上断板后立刻短跳。木屑先落，断板一秒后翻下；灰色整板可停留。过断板登南峰；坠落后木板复原，回到整板。\n4 富士山·绕钵巡火：看白汽消散再横越火山口，避开竖直喷流。细烟一秒后喷发，喷发一秒、停歇两秒，黑岩可等候。落在剑峰石标前；碰喷流退回熔岩脊。\n5 玉山·玉岭碎石：碎石着陆后向左滑，滑到白色石英纹时起跳。石屑移动显示滑速；台面在两秒内左移半个身位。由石英纹越过凹口；滑出边缘退回林线。\n6 马特洪峰·角峰晨光：沿折返山脊跳，落在朝阳岩壁时下一跳改向左。金边逐段点亮可落的岩角；起跳方向由脚下箭纹显示。完成右、左、右三次折返；跳错方向回上一岩角。\n7 乞力马扎罗山·赤道雪冠：每过一个植被带，起跳力度相同但滞空更久。雨林叶落快，荒漠尘降慢，雪帽冰晶最慢；预览同步。在新滞空时间下落到雪冠；跳过头退回当前植被带。\n8 迪纳利山·冰河行舟：预判浮冰向右漂到裂隙中央的时刻，落上后随冰前行。冰块往返四秒，岸上蓝色划痕标示折返点。冰块接近对岸时跳至雪脊；落水回冰碛，浮冰复位。\n9 阿空加瓜山·安第斯焚风：看尘带方向，逆风多蓄、顺风少蓄，起跳后风向锁定。三秒换向；尘带飘向与额外位移同向，背风岩可等待。穿过风口到顶；落空回背风岩，保留风向节奏。\n10 安纳普尔纳峰·雪幕间隙：听到低鸣后先跳入岩棚躲雪幕，雪停再跳。浮雪抖动两秒后雪幕落下，岩棚阴影是安全区。躲过一次雪幕后登顶；暴露在雪中则回冰壁。\n11 乔戈里峰·瓶颈横切：观察悬冰掉落顺序，在相邻两次坠冰之间横切。蓝色投影先右后左闪烁，各一秒后落冰；肩部安全。连续穿过两处投影；被击中则回肩部重排周期。\n12 珠穆朗玛峰·世界之巅：前段踏漂冰，中段等风停，末段在三次呼吸内越过雪脊。南峰旗带垂下表示静风；每次起跳耗一息，营地可补满。雪顶落朱、十二简合卷；失足或耗尽仍未登顶回南坳。",
+  "assets": [],
+  "sketch": {
+    "formatVersion": 2,
+    "background": "#ece9df",
+    "designerScenes": [
+      {
+        "id": "map",
+        "name": "序卷 · 十二峰选关"
+      },
+      {
+        "id": "trail0",
+        "name": "1 · 泰山｜十八盘听松"
+      },
+      {
+        "id": "trail1",
+        "name": "2 · 黄山｜松间借力"
+      },
+      {
+        "id": "trail2",
+        "name": "3 · 华山｜长空栈道"
+      },
+      {
+        "id": "trail3",
+        "name": "4 · 富士山｜绕钵巡火"
+      },
+      {
+        "id": "trail4",
+        "name": "5 · 玉山｜玉岭碎石"
+      },
+      {
+        "id": "trail5",
+        "name": "6 · 马特洪峰｜角峰晨光"
+      },
+      {
+        "id": "trail6",
+        "name": "7 · 乞力马扎罗山｜赤道雪冠"
+      },
+      {
+        "id": "trail7",
+        "name": "8 · 迪纳利山｜冰河行舟"
+      },
+      {
+        "id": "trail8",
+        "name": "9 · 阿空加瓜山｜安第斯焚风"
+      },
+      {
+        "id": "trail9",
+        "name": "10 · 安纳普尔纳峰｜雪幕间隙"
+      },
+      {
+        "id": "trail10",
+        "name": "11 · 乔戈里峰｜瓶颈横切"
+      },
+      {
+        "id": "trail11",
+        "name": "12 · 珠穆朗玛峰｜世界之巅"
+      }
+    ],
+    "items": [
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "序卷 · 十二峰选关",
+        "color": "#203f3e",
+        "designer": {
+          "id": "map-frame",
+          "sceneId": "map",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "世界名山录    /    十二峰行记",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 24,
+        "width": 950,
+        "height": 70,
+        "text": "世界名山录    /    十二峰行记",
+        "behavior": "",
+        "designer": {
+          "id": "map-title",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 40
+        }
+      },
+      {
+        "kind": "text",
+        "name": "按海拔解锁   ·   每峰一关   ·   朱印表示已登，可重游",
+        "color": "#203f3e",
+        "x": 44,
+        "y": 100,
+        "width": 980,
+        "height": 50,
+        "text": "按海拔解锁   ·   每峰一关   ·   朱印表示已登，可重游",
+        "behavior": "",
+        "designer": {
+          "id": "map-intro",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 22
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "泰山",
+        "color": "#456454",
+        "x": 44,
+        "y": 170,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal0",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#456454"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "1   泰山",
+        "color": "#456454",
+        "x": 64,
+        "y": 170,
+        "width": 234,
+        "height": 40,
+        "text": "1   泰山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level0",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "十八盘听松 1532.7 m",
+        "color": "#203f3e",
+        "x": 64,
+        "y": 210,
+        "width": 233,
+        "height": 60,
+        "text": "十八盘听松\n1532.7 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic0",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "黄山",
+        "color": "#94703e",
+        "x": 309,
+        "y": 170,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal1",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#94703e"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "2   黄山",
+        "color": "#94703e",
+        "x": 329,
+        "y": 170,
+        "width": 234,
+        "height": 40,
+        "text": "2   黄山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level1",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "松间借力 1864.8 m",
+        "color": "#203f3e",
+        "x": 329,
+        "y": 210,
+        "width": 233,
+        "height": 60,
+        "text": "松间借力\n1864.8 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic1",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "华山",
+        "color": "#456375",
+        "x": 574,
+        "y": 170,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal2",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#456375"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "3   华山",
+        "color": "#456375",
+        "x": 594,
+        "y": 170,
+        "width": 234,
+        "height": 40,
+        "text": "3   华山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level2",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "长空栈道 2154.9 m",
+        "color": "#203f3e",
+        "x": 594,
+        "y": 210,
+        "width": 233,
+        "height": 60,
+        "text": "长空栈道\n2154.9 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic2",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "富士山",
+        "color": "#505681",
+        "x": 839,
+        "y": 170,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal3",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#505681"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "4   富士山",
+        "color": "#505681",
+        "x": 859,
+        "y": 170,
+        "width": 234,
+        "height": 40,
+        "text": "4   富士山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level3",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "绕钵巡火 3776 m",
+        "color": "#203f3e",
+        "x": 859,
+        "y": 210,
+        "width": 233,
+        "height": 60,
+        "text": "绕钵巡火\n3776 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic3",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "玉山",
+        "color": "#32766c",
+        "x": 44,
+        "y": 310,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal4",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#32766c"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "5   玉山",
+        "color": "#32766c",
+        "x": 64,
+        "y": 310,
+        "width": 234,
+        "height": 40,
+        "text": "5   玉山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level4",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "玉岭碎石 3952 m",
+        "color": "#203f3e",
+        "x": 64,
+        "y": 350,
+        "width": 233,
+        "height": 60,
+        "text": "玉岭碎石\n3952 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic4",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "马特洪峰",
+        "color": "#665965",
+        "x": 309,
+        "y": 310,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal5",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#665965"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "6   马特洪峰",
+        "color": "#665965",
+        "x": 329,
+        "y": 310,
+        "width": 234,
+        "height": 40,
+        "text": "6   马特洪峰",
+        "behavior": "",
+        "designer": {
+          "id": "map-level5",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "角峰晨光 4478 m",
+        "color": "#203f3e",
+        "x": 329,
+        "y": 350,
+        "width": 233,
+        "height": 60,
+        "text": "角峰晨光\n4478 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic5",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "乞力马扎罗山",
+        "color": "#a05236",
+        "x": 574,
+        "y": 310,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal6",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#a05236"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "7   乞力马扎罗山",
+        "color": "#a05236",
+        "x": 594,
+        "y": 310,
+        "width": 234,
+        "height": 40,
+        "text": "7   乞力马扎罗山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level6",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "赤道雪冠 5895 m",
+        "color": "#203f3e",
+        "x": 594,
+        "y": 350,
+        "width": 233,
+        "height": 60,
+        "text": "赤道雪冠\n5895 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic6",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "迪纳利山",
+        "color": "#476b81",
+        "x": 839,
+        "y": 310,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal7",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#476b81"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "8   迪纳利山",
+        "color": "#476b81",
+        "x": 859,
+        "y": 310,
+        "width": 234,
+        "height": 40,
+        "text": "8   迪纳利山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level7",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "冰河行舟 6190 m",
+        "color": "#203f3e",
+        "x": 859,
+        "y": 350,
+        "width": 233,
+        "height": 60,
+        "text": "冰河行舟\n6190 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic7",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "阿空加瓜山",
+        "color": "#895446",
+        "x": 44,
+        "y": 450,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal8",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#895446"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "9   阿空加瓜山",
+        "color": "#895446",
+        "x": 64,
+        "y": 450,
+        "width": 234,
+        "height": 40,
+        "text": "9   阿空加瓜山",
+        "behavior": "",
+        "designer": {
+          "id": "map-level8",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "安第斯焚风 6961 m",
+        "color": "#203f3e",
+        "x": 64,
+        "y": 490,
+        "width": 233,
+        "height": 60,
+        "text": "安第斯焚风\n6961 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic8",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "安纳普尔纳峰",
+        "color": "#59577a",
+        "x": 309,
+        "y": 450,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal9",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#59577a"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "10   安纳普尔纳峰",
+        "color": "#59577a",
+        "x": 329,
+        "y": 450,
+        "width": 234,
+        "height": 40,
+        "text": "10   安纳普尔纳峰",
+        "behavior": "",
+        "designer": {
+          "id": "map-level9",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "雪幕间隙 8091 m",
+        "color": "#203f3e",
+        "x": 329,
+        "y": 490,
+        "width": 233,
+        "height": 60,
+        "text": "雪幕间隙\n8091 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic9",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "乔戈里峰",
+        "color": "#3d5363",
+        "x": 574,
+        "y": 450,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal10",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#3d5363"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "11   乔戈里峰",
+        "color": "#3d5363",
+        "x": 594,
+        "y": 450,
+        "width": 234,
+        "height": 40,
+        "text": "11   乔戈里峰",
+        "behavior": "",
+        "designer": {
+          "id": "map-level10",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "瓶颈横切 8611 m",
+        "color": "#203f3e",
+        "x": 594,
+        "y": 490,
+        "width": 233,
+        "height": 60,
+        "text": "瓶颈横切\n8611 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic10",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "珠穆朗玛峰",
+        "color": "#366787",
+        "x": 839,
+        "y": 450,
+        "width": 10,
+        "height": 100,
+        "behavior": "点已解锁山名翻至该关。",
+        "designer": {
+          "id": "map-seal11",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fill": "#366787"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "12   珠穆朗玛峰",
+        "color": "#366787",
+        "x": 859,
+        "y": 450,
+        "width": 234,
+        "height": 40,
+        "text": "12   珠穆朗玛峰",
+        "behavior": "",
+        "designer": {
+          "id": "map-level11",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 25
+        }
+      },
+      {
+        "kind": "text",
+        "name": "世界之巅 8848.86 m",
+        "color": "#203f3e",
+        "x": 859,
+        "y": 490,
+        "width": 233,
+        "height": 60,
+        "text": "世界之巅\n8848.86 m",
+        "behavior": "",
+        "designer": {
+          "id": "map-topic11",
+          "sceneId": "map",
+          "frameId": "map-frame",
+          "caption": "",
+          "fontSize": 18
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "1 · 泰山｜十八盘听松",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail0-frame",
+          "sceneId": "trail0",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "泰山   /   十八盘听松",
+        "color": "#456454",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "泰山   /   十八盘听松",
+        "behavior": "",
+        "designer": {
+          "id": "trail0-title",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·山东   ·   1532.7 m     玉皇顶上看日出，十八盘石阶穿过苍松。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "中国·山东   ·   1532.7 m     玉皇顶上看日出，十八盘石阶穿过苍松。",
+        "behavior": "",
+        "designer": {
+          "id": "trail0-place",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#456454",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "短按连过两级；长按越过最后一段陡阶。",
+        "designer": {
+          "id": "trail0-p0",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "短阶",
+        "color": "#456454",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "石阶固定，松针落在下一阶中心提示距离。",
+        "designer": {
+          "id": "trail0-p1",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "短阶",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "短按连过两级；长按越过最后一段陡阶。",
+        "designer": {
+          "id": "trail0-path1",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "陡阶",
+        "color": "#456454",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "石阶固定，松针落在下一阶中心提示距离。",
+        "designer": {
+          "id": "trail0-p2",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "陡阶",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "短按连过两级；长按越过最后一段陡阶。",
+        "designer": {
+          "id": "trail0-path2",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "玉皇顶",
+        "color": "#456454",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "先落中天门，再上玉皇顶；落空退回最近石阶。",
+        "designer": {
+          "id": "trail0-p3",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "玉皇顶",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "短按连过两级；长按越过最后一段陡阶。",
+        "designer": {
+          "id": "trail0-path3",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail0-head",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail0-leg",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail0-knee",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail0-arm",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail0-body",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail0-silk",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "十八盘听松",
+        "color": "#456454",
+        "points": [
+          {
+            "x": 585,
+            "y": 261
+          },
+          {
+            "x": 585,
+            "y": 245
+          },
+          {
+            "x": 631,
+            "y": 245
+          },
+          {
+            "x": 631,
+            "y": 229
+          },
+          {
+            "x": 680,
+            "y": 229
+          },
+          {
+            "x": 680,
+            "y": 213
+          },
+          {
+            "x": 727,
+            "y": 213
+          }
+        ],
+        "behavior": "石阶固定，松针落在下一阶中心提示距离。",
+        "designer": {
+          "id": "trail0-cue",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    短按连过两级；长按越过最后一段陡阶。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    短按连过两级；长按越过最后一段陡阶。",
+        "behavior": "",
+        "designer": {
+          "id": "trail0-rule0",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    石阶固定，松针落在下一阶中心提示距离。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    石阶固定，松针落在下一阶中心提示距离。",
+        "behavior": "",
+        "designer": {
+          "id": "trail0-rule1",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    先落中天门，再上玉皇顶；落空退回最近石阶。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    先落中天门，再上玉皇顶；落空退回最近石阶。",
+        "behavior": "",
+        "designer": {
+          "id": "trail0-rule2",
+          "sceneId": "trail0",
+          "frameId": "trail0-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "2 · 黄山｜松间借力",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail1-frame",
+          "sceneId": "trail1",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "黄山   /   松间借力",
+        "color": "#94703e",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "黄山   /   松间借力",
+        "behavior": "",
+        "designer": {
+          "id": "trail1-title",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·安徽   ·   1864.8 m     莲花峰是黄山最高峰。花岗岩裂隙里，黄山松迎风而立。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "中国·安徽   ·   1864.8 m     莲花峰是黄山最高峰。花岗岩裂隙里，黄山松迎风而立。",
+        "behavior": "",
+        "designer": {
+          "id": "trail1-place",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#94703e",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "在弯下的松枝上蓄力，回弹时松手可多跃一段。",
+        "designer": {
+          "id": "trail1-p0",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "迎客松",
+        "color": "#94703e",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "松枝三拍一抬，针叶扬起是借力信号；错过可等下一轮。",
+        "designer": {
+          "id": "trail1-p1",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "迎客松",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "在弯下的松枝上蓄力，回弹时松手可多跃一段。",
+        "designer": {
+          "id": "trail1-path1",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "弹枝",
+        "color": "#94703e",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "松枝三拍一抬，针叶扬起是借力信号；错过可等下一轮。",
+        "designer": {
+          "id": "trail1-p2",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "弹枝",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "在弯下的松枝上蓄力，回弹时松手可多跃一段。",
+        "designer": {
+          "id": "trail1-path2",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "莲花峰",
+        "color": "#94703e",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "借弹枝越过云沟；未借力则落到下方石台，可再试。",
+        "designer": {
+          "id": "trail1-p3",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "莲花峰",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "在弯下的松枝上蓄力，回弹时松手可多跃一段。",
+        "designer": {
+          "id": "trail1-path3",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail1-head",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail1-leg",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail1-knee",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail1-arm",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail1-body",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail1-silk",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "松间借力",
+        "color": "#94703e",
+        "points": [
+          {
+            "x": 580,
+            "y": 223
+          },
+          {
+            "x": 622,
+            "y": 248
+          },
+          {
+            "x": 655,
+            "y": 255
+          },
+          {
+            "x": 689,
+            "y": 251
+          },
+          {
+            "x": 729,
+            "y": 223
+          }
+        ],
+        "behavior": "松枝三拍一抬，针叶扬起是借力信号；错过可等下一轮。",
+        "designer": {
+          "id": "trail1-cue",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    在弯下的松枝上蓄力，回弹时松手可多跃一段。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    在弯下的松枝上蓄力，回弹时松手可多跃一段。",
+        "behavior": "",
+        "designer": {
+          "id": "trail1-rule0",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    松枝三拍一抬，针叶扬起是借力信号；错过可等下一轮。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    松枝三拍一抬，针叶扬起是借力信号；错过可等下一轮。",
+        "behavior": "",
+        "designer": {
+          "id": "trail1-rule1",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    借弹枝越过云沟；未借力则落到下方石台，可再试。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    借弹枝越过云沟；未借力则落到下方石台，可再试。",
+        "behavior": "",
+        "designer": {
+          "id": "trail1-rule2",
+          "sceneId": "trail1",
+          "frameId": "trail1-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "3 · 华山｜长空栈道",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail2-frame",
+          "sceneId": "trail2",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "华山   /   长空栈道",
+        "color": "#456375",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "华山   /   长空栈道",
+        "behavior": "",
+        "designer": {
+          "id": "trail2-title",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·陕西   ·   2154.9 m     南峰最高，苍龙岭像一道薄脊，隔开两侧深谷。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "中国·陕西   ·   2154.9 m     南峰最高，苍龙岭像一道薄脊，隔开两侧深谷。",
+        "behavior": "",
+        "designer": {
+          "id": "trail2-place",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#456375",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "先观察木板裂纹，选落脚点，落上断板后立刻短跳。",
+        "designer": {
+          "id": "trail2-p0",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "挂壁板",
+        "color": "#456375",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "木屑先落，断板一秒后翻下；灰色整板可停留。",
+        "designer": {
+          "id": "trail2-p1",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "挂壁板",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "先观察木板裂纹，选落脚点，落上断板后立刻短跳。",
+        "designer": {
+          "id": "trail2-path1",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "断板",
+        "color": "#456375",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "木屑先落，断板一秒后翻下；灰色整板可停留。",
+        "designer": {
+          "id": "trail2-p2",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "断板",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "先观察木板裂纹，选落脚点，落上断板后立刻短跳。",
+        "designer": {
+          "id": "trail2-path2",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "南峰",
+        "color": "#456375",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "过断板登南峰；坠落后木板复原，回到整板。",
+        "designer": {
+          "id": "trail2-p3",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "南峰",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "先观察木板裂纹，选落脚点，落上断板后立刻短跳。",
+        "designer": {
+          "id": "trail2-path3",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail2-head",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail2-leg",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail2-knee",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail2-arm",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail2-body",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail2-silk",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "长空栈道",
+        "color": "#456375",
+        "points": [
+          {
+            "x": 585,
+            "y": 253
+          },
+          {
+            "x": 645,
+            "y": 253
+          },
+          {
+            "x": 658,
+            "y": 266
+          },
+          {
+            "x": 665,
+            "y": 247
+          },
+          {
+            "x": 729,
+            "y": 247
+          }
+        ],
+        "behavior": "木屑先落，断板一秒后翻下；灰色整板可停留。",
+        "designer": {
+          "id": "trail2-cue",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    先观察木板裂纹，选落脚点，落上断板后立刻短跳。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    先观察木板裂纹，选落脚点，落上断板后立刻短跳。",
+        "behavior": "",
+        "designer": {
+          "id": "trail2-rule0",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    木屑先落，断板一秒后翻下；灰色整板可停留。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    木屑先落，断板一秒后翻下；灰色整板可停留。",
+        "behavior": "",
+        "designer": {
+          "id": "trail2-rule1",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    过断板登南峰；坠落后木板复原，回到整板。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    过断板登南峰；坠落后木板复原，回到整板。",
+        "behavior": "",
+        "designer": {
+          "id": "trail2-rule2",
+          "sceneId": "trail2",
+          "frameId": "trail2-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "4 · 富士山｜绕钵巡火",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail3-frame",
+          "sceneId": "trail3",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "富士山   /   绕钵巡火",
+        "color": "#505681",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "富士山   /   绕钵巡火",
+        "behavior": "",
+        "designer": {
+          "id": "trail3-title",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "日本·本州   ·   3776 m     雪线下是层层凝固的熔岩，环绕火山口可走过八座峰头。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "日本·本州   ·   3776 m     雪线下是层层凝固的熔岩，环绕火山口可走过八座峰头。",
+        "behavior": "",
+        "designer": {
+          "id": "trail3-place",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#505681",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "看白汽消散再横越火山口，避开竖直喷流。",
+        "designer": {
+          "id": "trail3-p0",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "熔岩脊",
+        "color": "#505681",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "细烟一秒后喷发，喷发一秒、停歇两秒，黑岩可等候。",
+        "designer": {
+          "id": "trail3-p1",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "熔岩脊",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "看白汽消散再横越火山口，避开竖直喷流。",
+        "designer": {
+          "id": "trail3-path1",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "蒸汽口",
+        "color": "#505681",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "细烟一秒后喷发，喷发一秒、停歇两秒，黑岩可等候。",
+        "designer": {
+          "id": "trail3-p2",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "蒸汽口",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "看白汽消散再横越火山口，避开竖直喷流。",
+        "designer": {
+          "id": "trail3-path2",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "剑峰",
+        "color": "#505681",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "落在剑峰石标前；碰喷流退回熔岩脊。",
+        "designer": {
+          "id": "trail3-p3",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "剑峰",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "看白汽消散再横越火山口，避开竖直喷流。",
+        "designer": {
+          "id": "trail3-path3",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail3-head",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail3-leg",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail3-knee",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail3-arm",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail3-body",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail3-silk",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "绕钵巡火",
+        "color": "#505681",
+        "points": [
+          {
+            "x": 635,
+            "y": 261
+          },
+          {
+            "x": 620,
+            "y": 240
+          },
+          {
+            "x": 647,
+            "y": 213
+          },
+          {
+            "x": 630,
+            "y": 179
+          }
+        ],
+        "behavior": "细烟一秒后喷发，喷发一秒、停歇两秒，黑岩可等候。",
+        "designer": {
+          "id": "trail3-cue",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    看白汽消散再横越火山口，避开竖直喷流。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    看白汽消散再横越火山口，避开竖直喷流。",
+        "behavior": "",
+        "designer": {
+          "id": "trail3-rule0",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    细烟一秒后喷发，喷发一秒、停歇两秒，黑岩可等候。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    细烟一秒后喷发，喷发一秒、停歇两秒，黑岩可等候。",
+        "behavior": "",
+        "designer": {
+          "id": "trail3-rule1",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    落在剑峰石标前；碰喷流退回熔岩脊。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    落在剑峰石标前；碰喷流退回熔岩脊。",
+        "behavior": "",
+        "designer": {
+          "id": "trail3-rule2",
+          "sceneId": "trail3",
+          "frameId": "trail3-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "5 · 玉山｜玉岭碎石",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail4-frame",
+          "sceneId": "trail4",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "玉山   /   玉岭碎石",
+        "color": "#32766c",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "玉山   /   玉岭碎石",
+        "behavior": "",
+        "designer": {
+          "id": "trail4-title",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·台湾   ·   3952 m     主峰的碎石坡越过林线，冬日积雪时白如温玉。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "中国·台湾   ·   3952 m     主峰的碎石坡越过林线，冬日积雪时白如温玉。",
+        "behavior": "",
+        "designer": {
+          "id": "trail4-place",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#32766c",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "碎石着陆后向左滑，滑到白色石英纹时起跳。",
+        "designer": {
+          "id": "trail4-p0",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "林线",
+        "color": "#32766c",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "石屑移动显示滑速；台面在两秒内左移半个身位。",
+        "designer": {
+          "id": "trail4-p1",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "林线",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "碎石着陆后向左滑，滑到白色石英纹时起跳。",
+        "designer": {
+          "id": "trail4-path1",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "滑石坡",
+        "color": "#32766c",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "石屑移动显示滑速；台面在两秒内左移半个身位。",
+        "designer": {
+          "id": "trail4-p2",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "滑石坡",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "碎石着陆后向左滑，滑到白色石英纹时起跳。",
+        "designer": {
+          "id": "trail4-path2",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "主峰",
+        "color": "#32766c",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "由石英纹越过凹口；滑出边缘退回林线。",
+        "designer": {
+          "id": "trail4-p3",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "主峰",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "碎石着陆后向左滑，滑到白色石英纹时起跳。",
+        "designer": {
+          "id": "trail4-path3",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail4-head",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail4-leg",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail4-knee",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail4-arm",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail4-body",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail4-silk",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "玉岭碎石",
+        "color": "#32766c",
+        "points": [
+          {
+            "x": 590,
+            "y": 261
+          },
+          {
+            "x": 622,
+            "y": 244
+          },
+          {
+            "x": 655,
+            "y": 238
+          },
+          {
+            "x": 710,
+            "y": 209
+          }
+        ],
+        "behavior": "石屑移动显示滑速；台面在两秒内左移半个身位。",
+        "designer": {
+          "id": "trail4-cue",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    碎石着陆后向左滑，滑到白色石英纹时起跳。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    碎石着陆后向左滑，滑到白色石英纹时起跳。",
+        "behavior": "",
+        "designer": {
+          "id": "trail4-rule0",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    石屑移动显示滑速；台面在两秒内左移半个身位。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    石屑移动显示滑速；台面在两秒内左移半个身位。",
+        "behavior": "",
+        "designer": {
+          "id": "trail4-rule1",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    由石英纹越过凹口；滑出边缘退回林线。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    由石英纹越过凹口；滑出边缘退回林线。",
+        "behavior": "",
+        "designer": {
+          "id": "trail4-rule2",
+          "sceneId": "trail4",
+          "frameId": "trail4-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "6 · 马特洪峰｜角峰晨光",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail5-frame",
+          "sceneId": "trail5",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "马特洪峰   /   角峰晨光",
+        "color": "#665965",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "马特洪峰   /   角峰晨光",
+        "behavior": "",
+        "designer": {
+          "id": "trail5-title",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "瑞士·意大利   ·   4478 m     四面岩壁削出金字塔般的角峰，晨光先照亮峰尖。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "瑞士·意大利   ·   4478 m     四面岩壁削出金字塔般的角峰，晨光先照亮峰尖。",
+        "behavior": "",
+        "designer": {
+          "id": "trail5-place",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#665965",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "沿折返山脊跳，落在朝阳岩壁时下一跳改向左。",
+        "designer": {
+          "id": "trail5-p0",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "西壁",
+        "color": "#665965",
+        "x": 539,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "金边逐段点亮可落的岩角；起跳方向由脚下箭纹显示。",
+        "designer": {
+          "id": "trail5-p1",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "西壁",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 620,
+          "y": 326
+        },
+        "behavior": "沿折返山脊跳，落在朝阳岩壁时下一跳改向左。",
+        "designer": {
+          "id": "trail5-path1",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "东壁",
+        "color": "#665965",
+        "x": 265,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "金边逐段点亮可落的岩角；起跳方向由脚下箭纹显示。",
+        "designer": {
+          "id": "trail5-p2",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "东壁",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 585,
+          "y": 315
+        },
+        "to": {
+          "x": 346,
+          "y": 260
+        },
+        "behavior": "沿折返山脊跳，落在朝阳岩壁时下一跳改向左。",
+        "designer": {
+          "id": "trail5-path2",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "角峰",
+        "color": "#665965",
+        "x": 856,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "完成右、左、右三次折返；跳错方向回上一岩角。",
+        "designer": {
+          "id": "trail5-p3",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "角峰",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 380,
+          "y": 249
+        },
+        "to": {
+          "x": 937,
+          "y": 187
+        },
+        "behavior": "沿折返山脊跳，落在朝阳岩壁时下一跳改向左。",
+        "designer": {
+          "id": "trail5-path3",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail5-head",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail5-leg",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail5-knee",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail5-arm",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail5-body",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail5-silk",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "角峰晨光",
+        "color": "#665965",
+        "points": [
+          {
+            "x": 281,
+            "y": 255
+          },
+          {
+            "x": 304,
+            "y": 231
+          },
+          {
+            "x": 322,
+            "y": 222
+          },
+          {
+            "x": 346,
+            "y": 181
+          },
+          {
+            "x": 412,
+            "y": 253
+          }
+        ],
+        "behavior": "金边逐段点亮可落的岩角；起跳方向由脚下箭纹显示。",
+        "designer": {
+          "id": "trail5-cue",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    沿折返山脊跳，落在朝阳岩壁时下一跳改向左。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    沿折返山脊跳，落在朝阳岩壁时下一跳改向左。",
+        "behavior": "",
+        "designer": {
+          "id": "trail5-rule0",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    金边逐段点亮可落的岩角；起跳方向由脚下箭纹显示。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    金边逐段点亮可落的岩角；起跳方向由脚下箭纹显示。",
+        "behavior": "",
+        "designer": {
+          "id": "trail5-rule1",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    完成右、左、右三次折返；跳错方向回上一岩角。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    完成右、左、右三次折返；跳错方向回上一岩角。",
+        "behavior": "",
+        "designer": {
+          "id": "trail5-rule2",
+          "sceneId": "trail5",
+          "frameId": "trail5-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "7 · 乞力马扎罗山｜赤道雪冠",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail6-frame",
+          "sceneId": "trail6",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "乞力马扎罗山   /   赤道雪冠",
+        "color": "#a05236",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "乞力马扎罗山   /   赤道雪冠",
+        "behavior": "",
+        "designer": {
+          "id": "trail6-title",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "坦桑尼亚   ·   5895 m     从雨林到高山荒漠，再到基博火山锥上的乌呼鲁峰。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "坦桑尼亚   ·   5895 m     从雨林到高山荒漠，再到基博火山锥上的乌呼鲁峰。",
+        "behavior": "",
+        "designer": {
+          "id": "trail6-place",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#a05236",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "每过一个植被带，起跳力度相同但滞空更久。",
+        "designer": {
+          "id": "trail6-p0",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "雨林",
+        "color": "#a05236",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "雨林叶落快，荒漠尘降慢，雪帽冰晶最慢；预览同步。",
+        "designer": {
+          "id": "trail6-p1",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "雨林",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "每过一个植被带，起跳力度相同但滞空更久。",
+        "designer": {
+          "id": "trail6-path1",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "高山荒漠",
+        "color": "#a05236",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "雨林叶落快，荒漠尘降慢，雪帽冰晶最慢；预览同步。",
+        "designer": {
+          "id": "trail6-p2",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "高山荒漠",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "每过一个植被带，起跳力度相同但滞空更久。",
+        "designer": {
+          "id": "trail6-path2",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "乌呼鲁峰",
+        "color": "#a05236",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "在新滞空时间下落到雪冠；跳过头退回当前植被带。",
+        "designer": {
+          "id": "trail6-p3",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "乌呼鲁峰",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "每过一个植被带，起跳力度相同但滞空更久。",
+        "designer": {
+          "id": "trail6-path3",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail6-head",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail6-leg",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail6-knee",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail6-arm",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail6-body",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail6-silk",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "赤道雪冠",
+        "color": "#a05236",
+        "points": [
+          {
+            "x": 585,
+            "y": 221
+          },
+          {
+            "x": 615,
+            "y": 247
+          },
+          {
+            "x": 655,
+            "y": 201
+          },
+          {
+            "x": 680,
+            "y": 231
+          },
+          {
+            "x": 712,
+            "y": 190
+          }
+        ],
+        "behavior": "雨林叶落快，荒漠尘降慢，雪帽冰晶最慢；预览同步。",
+        "designer": {
+          "id": "trail6-cue",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    每过一个植被带，起跳力度相同但滞空更久。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    每过一个植被带，起跳力度相同但滞空更久。",
+        "behavior": "",
+        "designer": {
+          "id": "trail6-rule0",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    雨林叶落快，荒漠尘降慢，雪帽冰晶最慢；预览同步。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    雨林叶落快，荒漠尘降慢，雪帽冰晶最慢；预览同步。",
+        "behavior": "",
+        "designer": {
+          "id": "trail6-rule1",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    在新滞空时间下落到雪冠；跳过头退回当前植被带。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    在新滞空时间下落到雪冠；跳过头退回当前植被带。",
+        "behavior": "",
+        "designer": {
+          "id": "trail6-rule2",
+          "sceneId": "trail6",
+          "frameId": "trail6-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "8 · 迪纳利山｜冰河行舟",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail7-frame",
+          "sceneId": "trail7",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "迪纳利山   /   冰河行舟",
+        "color": "#476b81",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "迪纳利山   /   冰河行舟",
+        "behavior": "",
+        "designer": {
+          "id": "trail7-title",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "美国·阿拉斯加   ·   6190 m     北美洲最高峰，巨大的卡希尔特纳冰川从山间流下。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "美国·阿拉斯加   ·   6190 m     北美洲最高峰，巨大的卡希尔特纳冰川从山间流下。",
+        "behavior": "",
+        "designer": {
+          "id": "trail7-place",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#476b81",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "预判浮冰向右漂到裂隙中央的时刻，落上后随冰前行。",
+        "designer": {
+          "id": "trail7-p0",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "冰碛",
+        "color": "#476b81",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "冰块往返四秒，岸上蓝色划痕标示折返点。",
+        "designer": {
+          "id": "trail7-p1",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "冰碛",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "预判浮冰向右漂到裂隙中央的时刻，落上后随冰前行。",
+        "designer": {
+          "id": "trail7-path1",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "漂冰",
+        "color": "#476b81",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "冰块往返四秒，岸上蓝色划痕标示折返点。",
+        "designer": {
+          "id": "trail7-p2",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "漂冰",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "预判浮冰向右漂到裂隙中央的时刻，落上后随冰前行。",
+        "designer": {
+          "id": "trail7-path2",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "雪脊",
+        "color": "#476b81",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "冰块接近对岸时跳至雪脊；落水回冰碛，浮冰复位。",
+        "designer": {
+          "id": "trail7-p3",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "雪脊",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "预判浮冰向右漂到裂隙中央的时刻，落上后随冰前行。",
+        "designer": {
+          "id": "trail7-path3",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail7-head",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail7-leg",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail7-knee",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail7-arm",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail7-body",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail7-silk",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "冰河行舟",
+        "color": "#476b81",
+        "points": [
+          {
+            "x": 565,
+            "y": 261
+          },
+          {
+            "x": 635,
+            "y": 261
+          },
+          {
+            "x": 670,
+            "y": 258
+          },
+          {
+            "x": 715,
+            "y": 261
+          },
+          {
+            "x": 773,
+            "y": 261
+          }
+        ],
+        "behavior": "冰块往返四秒，岸上蓝色划痕标示折返点。",
+        "designer": {
+          "id": "trail7-cue",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    预判浮冰向右漂到裂隙中央的时刻，落上后随冰前行。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    预判浮冰向右漂到裂隙中央的时刻，落上后随冰前行。",
+        "behavior": "",
+        "designer": {
+          "id": "trail7-rule0",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    冰块往返四秒，岸上蓝色划痕标示折返点。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    冰块往返四秒，岸上蓝色划痕标示折返点。",
+        "behavior": "",
+        "designer": {
+          "id": "trail7-rule1",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    冰块接近对岸时跳至雪脊；落水回冰碛，浮冰复位。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    冰块接近对岸时跳至雪脊；落水回冰碛，浮冰复位。",
+        "behavior": "",
+        "designer": {
+          "id": "trail7-rule2",
+          "sceneId": "trail7",
+          "frameId": "trail7-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "9 · 阿空加瓜山｜安第斯焚风",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail8-frame",
+          "sceneId": "trail8",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "阿空加瓜山   /   安第斯焚风",
+        "color": "#895446",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "阿空加瓜山   /   安第斯焚风",
+        "behavior": "",
+        "designer": {
+          "id": "trail8-title",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "阿根廷   ·   6961 m     南美洲最高峰。安第斯的干风越过层层赭色山脊。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "阿根廷   ·   6961 m     南美洲最高峰。安第斯的干风越过层层赭色山脊。",
+        "behavior": "",
+        "designer": {
+          "id": "trail8-place",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#895446",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "看尘带方向，逆风多蓄、顺风少蓄，起跳后风向锁定。",
+        "designer": {
+          "id": "trail8-p0",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "背风岩",
+        "color": "#895446",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "三秒换向；尘带飘向与额外位移同向，背风岩可等待。",
+        "designer": {
+          "id": "trail8-p1",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "背风岩",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "看尘带方向，逆风多蓄、顺风少蓄，起跳后风向锁定。",
+        "designer": {
+          "id": "trail8-path1",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "风口",
+        "color": "#895446",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "三秒换向；尘带飘向与额外位移同向，背风岩可等待。",
+        "designer": {
+          "id": "trail8-p2",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "风口",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "看尘带方向，逆风多蓄、顺风少蓄，起跳后风向锁定。",
+        "designer": {
+          "id": "trail8-path2",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "峰顶十字",
+        "color": "#895446",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "穿过风口到顶；落空回背风岩，保留风向节奏。",
+        "designer": {
+          "id": "trail8-p3",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "峰顶十字",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "看尘带方向，逆风多蓄、顺风少蓄，起跳后风向锁定。",
+        "designer": {
+          "id": "trail8-path3",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail8-head",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail8-leg",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail8-knee",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail8-arm",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail8-body",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail8-silk",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "安第斯焚风",
+        "color": "#895446",
+        "points": [
+          {
+            "x": 540,
+            "y": 213
+          },
+          {
+            "x": 695,
+            "y": 213
+          },
+          {
+            "x": 708,
+            "y": 199
+          },
+          {
+            "x": 698,
+            "y": 191
+          },
+          {
+            "x": 684,
+            "y": 198
+          }
+        ],
+        "behavior": "三秒换向；尘带飘向与额外位移同向，背风岩可等待。",
+        "designer": {
+          "id": "trail8-cue",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    看尘带方向，逆风多蓄、顺风少蓄，起跳后风向锁定。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    看尘带方向，逆风多蓄、顺风少蓄，起跳后风向锁定。",
+        "behavior": "",
+        "designer": {
+          "id": "trail8-rule0",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    三秒换向；尘带飘向与额外位移同向，背风岩可等待。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    三秒换向；尘带飘向与额外位移同向，背风岩可等待。",
+        "behavior": "",
+        "designer": {
+          "id": "trail8-rule1",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    穿过风口到顶；落空回背风岩，保留风向节奏。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    穿过风口到顶；落空回背风岩，保留风向节奏。",
+        "behavior": "",
+        "designer": {
+          "id": "trail8-rule2",
+          "sceneId": "trail8",
+          "frameId": "trail8-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "10 · 安纳普尔纳峰｜雪幕间隙",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail9-frame",
+          "sceneId": "trail9",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "安纳普尔纳峰   /   雪幕间隙",
+        "color": "#59577a",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "安纳普尔纳峰   /   雪幕间隙",
+        "behavior": "",
+        "designer": {
+          "id": "trail9-title",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "尼泊尔   ·   8091 m     主峰北壁冰雪层叠，是人类首次登顶的八千米级山峰。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "尼泊尔   ·   8091 m     主峰北壁冰雪层叠，是人类首次登顶的八千米级山峰。",
+        "behavior": "",
+        "designer": {
+          "id": "trail9-place",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#59577a",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "听到低鸣后先跳入岩棚躲雪幕，雪停再跳。",
+        "designer": {
+          "id": "trail9-p0",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "冰壁",
+        "color": "#59577a",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "浮雪抖动两秒后雪幕落下，岩棚阴影是安全区。",
+        "designer": {
+          "id": "trail9-p1",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "冰壁",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "听到低鸣后先跳入岩棚躲雪幕，雪停再跳。",
+        "designer": {
+          "id": "trail9-path1",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "岩棚",
+        "color": "#59577a",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "浮雪抖动两秒后雪幕落下，岩棚阴影是安全区。",
+        "designer": {
+          "id": "trail9-p2",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "岩棚",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "听到低鸣后先跳入岩棚躲雪幕，雪停再跳。",
+        "designer": {
+          "id": "trail9-path2",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "主峰",
+        "color": "#59577a",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "躲过一次雪幕后登顶；暴露在雪中则回冰壁。",
+        "designer": {
+          "id": "trail9-p3",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "主峰",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "听到低鸣后先跳入岩棚躲雪幕，雪停再跳。",
+        "designer": {
+          "id": "trail9-path3",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail9-head",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail9-leg",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail9-knee",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail9-arm",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail9-body",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail9-silk",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "雪幕间隙",
+        "color": "#59577a",
+        "points": [
+          {
+            "x": 598,
+            "y": 261
+          },
+          {
+            "x": 598,
+            "y": 200
+          },
+          {
+            "x": 717,
+            "y": 200
+          }
+        ],
+        "behavior": "浮雪抖动两秒后雪幕落下，岩棚阴影是安全区。",
+        "designer": {
+          "id": "trail9-cue",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    听到低鸣后先跳入岩棚躲雪幕，雪停再跳。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    听到低鸣后先跳入岩棚躲雪幕，雪停再跳。",
+        "behavior": "",
+        "designer": {
+          "id": "trail9-rule0",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    浮雪抖动两秒后雪幕落下，岩棚阴影是安全区。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    浮雪抖动两秒后雪幕落下，岩棚阴影是安全区。",
+        "behavior": "",
+        "designer": {
+          "id": "trail9-rule1",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    躲过一次雪幕后登顶；暴露在雪中则回冰壁。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    躲过一次雪幕后登顶；暴露在雪中则回冰壁。",
+        "behavior": "",
+        "designer": {
+          "id": "trail9-rule2",
+          "sceneId": "trail9",
+          "frameId": "trail9-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "11 · 乔戈里峰｜瓶颈横切",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail10-frame",
+          "sceneId": "trail10",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "乔戈里峰   /   瓶颈横切",
+        "color": "#3d5363",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "乔戈里峰   /   瓶颈横切",
+        "behavior": "",
+        "designer": {
+          "id": "trail10-title",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·巴基斯坦   ·   8611 m     喀喇昆仑山脉最高峰，又名 K2，峰顶下方有狭窄的瓶颈路段。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "中国·巴基斯坦   ·   8611 m     喀喇昆仑山脉最高峰，又名 K2，峰顶下方有狭窄的瓶颈路段。",
+        "behavior": "",
+        "designer": {
+          "id": "trail10-place",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "山麓",
+        "color": "#3d5363",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "观察悬冰掉落顺序，在相邻两次坠冰之间横切。",
+        "designer": {
+          "id": "trail10-p0",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "山麓",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "肩部",
+        "color": "#3d5363",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "蓝色投影先右后左闪烁，各一秒后落冰；肩部安全。",
+        "designer": {
+          "id": "trail10-p1",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "肩部",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "观察悬冰掉落顺序，在相邻两次坠冰之间横切。",
+        "designer": {
+          "id": "trail10-path1",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "瓶颈",
+        "color": "#3d5363",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "蓝色投影先右后左闪烁，各一秒后落冰；肩部安全。",
+        "designer": {
+          "id": "trail10-p2",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "瓶颈",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "观察悬冰掉落顺序，在相邻两次坠冰之间横切。",
+        "designer": {
+          "id": "trail10-path2",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "乔戈里峰顶",
+        "color": "#3d5363",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "连续穿过两处投影；被击中则回肩部重排周期。",
+        "designer": {
+          "id": "trail10-p3",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "乔戈里峰顶",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "观察悬冰掉落顺序，在相邻两次坠冰之间横切。",
+        "designer": {
+          "id": "trail10-path3",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail10-head",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail10-leg",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail10-knee",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail10-arm",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail10-body",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail10-silk",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "瓶颈横切",
+        "color": "#3d5363",
+        "points": [
+          {
+            "x": 590,
+            "y": 169
+          },
+          {
+            "x": 602,
+            "y": 239
+          },
+          {
+            "x": 629,
+            "y": 172
+          },
+          {
+            "x": 650,
+            "y": 195
+          },
+          {
+            "x": 674,
+            "y": 173
+          },
+          {
+            "x": 702,
+            "y": 228
+          },
+          {
+            "x": 716,
+            "y": 169
+          }
+        ],
+        "behavior": "蓝色投影先右后左闪烁，各一秒后落冰；肩部安全。",
+        "designer": {
+          "id": "trail10-cue",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    观察悬冰掉落顺序，在相邻两次坠冰之间横切。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    观察悬冰掉落顺序，在相邻两次坠冰之间横切。",
+        "behavior": "",
+        "designer": {
+          "id": "trail10-rule0",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    蓝色投影先右后左闪烁，各一秒后落冰；肩部安全。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    蓝色投影先右后左闪烁，各一秒后落冰；肩部安全。",
+        "behavior": "",
+        "designer": {
+          "id": "trail10-rule1",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    连续穿过两处投影；被击中则回肩部重排周期。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    连续穿过两处投影；被击中则回肩部重排周期。",
+        "behavior": "",
+        "designer": {
+          "id": "trail10-rule2",
+          "sceneId": "trail10",
+          "frameId": "trail10-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "frame",
+        "x": 0,
+        "y": 0,
+        "width": 1120,
+        "height": 630,
+        "name": "12 · 珠穆朗玛峰｜世界之巅",
+        "color": "#203f3e",
+        "designer": {
+          "id": "trail11-frame",
+          "sceneId": "trail11",
+          "fill": "#fcf8ec"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "珠穆朗玛峰   /   世界之巅",
+        "color": "#366787",
+        "x": 38,
+        "y": 25,
+        "width": 1030,
+        "height": 60,
+        "text": "珠穆朗玛峰   /   世界之巅",
+        "behavior": "",
+        "designer": {
+          "id": "trail11-title",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "fontSize": 38
+        }
+      },
+      {
+        "kind": "text",
+        "name": "中国·尼泊尔   ·   8848.86 m     喜马拉雅山脉的最高点。中尼两国于 2020 年共同宣布雪面高程。",
+        "color": "#203f3e",
+        "x": 42,
+        "y": 93,
+        "width": 1060,
+        "height": 46,
+        "text": "中国·尼泊尔   ·   8848.86 m     喜马拉雅山脉的最高点。中尼两国于 2020 年共同宣布雪面高程。",
+        "behavior": "",
+        "designer": {
+          "id": "trail11-place",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "fontSize": 19
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "冰川入口",
+        "color": "#366787",
+        "x": 60,
+        "y": 395,
+        "width": 162,
+        "height": 42,
+        "behavior": "前段踏漂冰，中段等风停，末段在三次呼吸内越过雪脊。",
+        "designer": {
+          "id": "trail11-p0",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "冰川入口",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "南坳",
+        "color": "#366787",
+        "x": 288,
+        "y": 340,
+        "width": 162,
+        "height": 97,
+        "behavior": "南峰旗带垂下表示静风；每次起跳耗一息，营地可补满。",
+        "designer": {
+          "id": "trail11-p1",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "南坳",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第1跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 175,
+          "y": 370
+        },
+        "to": {
+          "x": 369,
+          "y": 326
+        },
+        "behavior": "前段踏漂冰，中段等风停，末段在三次呼吸内越过雪脊。",
+        "designer": {
+          "id": "trail11-path1",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "南峰",
+        "color": "#366787",
+        "x": 574,
+        "y": 274,
+        "width": 162,
+        "height": 163,
+        "behavior": "南峰旗带垂下表示静风；每次起跳耗一息，营地可补满。",
+        "designer": {
+          "id": "trail11-p2",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "南峰",
+          "fill": "#edd6b2"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第2跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 403,
+          "y": 315
+        },
+        "to": {
+          "x": 655,
+          "y": 260
+        },
+        "behavior": "前段踏漂冰，中段等风停，末段在三次呼吸内越过雪脊。",
+        "designer": {
+          "id": "trail11-path2",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "rect",
+        "name": "珠峰雪顶",
+        "color": "#366787",
+        "x": 863,
+        "y": 201,
+        "width": 162,
+        "height": 236,
+        "behavior": "雪顶落朱、十二简合卷；失足或耗尽仍未登顶回南坳。",
+        "designer": {
+          "id": "trail11-p3",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "珠峰雪顶",
+          "fill": "#e0e7dd"
+        }
+      },
+      {
+        "kind": "arrow",
+        "name": "第3跳",
+        "color": "#b43d28",
+        "from": {
+          "x": 689,
+          "y": 249
+        },
+        "to": {
+          "x": 944,
+          "y": 187
+        },
+        "behavior": "前段踏漂冰，中段等风停，末段在三次呼吸内越过雪脊。",
+        "designer": {
+          "id": "trail11-path3",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "brush": "dashed"
+        }
+      },
+      {
+        "kind": "ellipse",
+        "name": "高马尾女行者",
+        "color": "#203f3e",
+        "x": 132,
+        "y": 283,
+        "width": 19,
+        "height": 20,
+        "behavior": "面朝右，站立、蓄力、腾空和落稳四套姿势。",
+        "designer": {
+          "id": "trail11-head",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "fill": "#203f3e"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "墨青瑜伽裤",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 136,
+            "y": 364
+          },
+          {
+            "x": 137,
+            "y": 386
+          },
+          {
+            "x": 145,
+            "y": 386
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail11-leg",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "提膝平衡",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 141,
+            "y": 338
+          },
+          {
+            "x": 165,
+            "y": 332
+          },
+          {
+            "x": 155,
+            "y": 362
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail11-knee",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "weight": 9,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "舒展双臂",
+        "color": "#203f3e",
+        "points": [
+          {
+            "x": 101,
+            "y": 323
+          },
+          {
+            "x": 141,
+            "y": 309
+          },
+          {
+            "x": 177,
+            "y": 301
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail11-arm",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "浅色瑜伽上衣",
+        "color": "#8da7a2",
+        "points": [
+          {
+            "x": 141,
+            "y": 310
+          },
+          {
+            "x": 139,
+            "y": 335
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail11-body",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "weight": 16,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "朱红发带",
+        "color": "#b43d28",
+        "points": [
+          {
+            "x": 133,
+            "y": 290
+          },
+          {
+            "x": 119,
+            "y": 281
+          },
+          {
+            "x": 92,
+            "y": 300
+          },
+          {
+            "x": 81,
+            "y": 296
+          }
+        ],
+        "behavior": "",
+        "designer": {
+          "id": "trail11-silk",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "weight": 4,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "stroke",
+        "name": "世界之巅",
+        "color": "#366787",
+        "points": [
+          {
+            "x": 594,
+            "y": 261
+          },
+          {
+            "x": 594,
+            "y": 168
+          },
+          {
+            "x": 631,
+            "y": 177
+          },
+          {
+            "x": 660,
+            "y": 174
+          },
+          {
+            "x": 703,
+            "y": 190
+          }
+        ],
+        "behavior": "南峰旗带垂下表示静风；每次起跳耗一息，营地可补满。",
+        "designer": {
+          "id": "trail11-cue",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "weight": 5,
+          "brush": "pen"
+        }
+      },
+      {
+        "kind": "text",
+        "name": "动作    前段踏漂冰，中段等风停，末段在三次呼吸内越过雪脊。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 465,
+        "width": 1050,
+        "height": 43,
+        "text": "动作    前段踏漂冰，中段等风停，末段在三次呼吸内越过雪脊。",
+        "behavior": "",
+        "designer": {
+          "id": "trail11-rule0",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "信号    南峰旗带垂下表示静风；每次起跳耗一息，营地可补满。",
+        "color": "#203f3e",
+        "x": 40,
+        "y": 513,
+        "width": 1050,
+        "height": 43,
+        "text": "信号    南峰旗带垂下表示静风；每次起跳耗一息，营地可补满。",
+        "behavior": "",
+        "designer": {
+          "id": "trail11-rule1",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      },
+      {
+        "kind": "text",
+        "name": "验收    雪顶落朱、十二简合卷；失足或耗尽仍未登顶回南坳。",
+        "color": "#b43d28",
+        "x": 40,
+        "y": 561,
+        "width": 1050,
+        "height": 43,
+        "text": "验收    雪顶落朱、十二简合卷；失足或耗尽仍未登顶回南坳。",
+        "behavior": "",
+        "designer": {
+          "id": "trail11-rule2",
+          "sceneId": "trail11",
+          "frameId": "trail11-frame",
+          "caption": "",
+          "fontSize": 21
+        }
+      }
+    ]
+  }
+}
