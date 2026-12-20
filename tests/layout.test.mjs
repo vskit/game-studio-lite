@@ -8,7 +8,7 @@ import { checkPlan, confirmPlan, generate, handoff, inspectPlan, parsePlan, sugg
 import { resolveLayout } from "@game-studio-lite/developer/layout";
 import { replayReport, testProject } from "@game-studio-lite/tester";
 
-const example = "examples/mint-garden";
+const example = "tests/fixtures/mint-garden";
 const json = async path => JSON.parse(await readFile(path, "utf8"));
 const design = await json(`${example}/design/brief.json`);
 const plan = await json(`${example}/development/plan.json`);

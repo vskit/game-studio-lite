@@ -13,9 +13,8 @@ import example from "../examples/sprout/design/brief.json" with { type: "json" }
 async function editor(t, name, workbenchUrl) {
   const directory = await mkdtemp(join(tmpdir(), "designer-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const source = new URL(`../examples/${name}/`, import.meta.url);
-  if (name === "minimal") await cp(new URL("game.json", source), join(directory, "game.json"));
-  else await cp(source, directory, { recursive: true });
+  const source = new URL(name === "sprout" ? "../examples/sprout/" : `./fixtures/${name}/`, import.meta.url);
+  await cp(source, directory, { recursive: true });
   const server = createDesignerServer(directory, directory, null, undefined, workbenchUrl);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -124,7 +123,7 @@ test("不指定项目时打开空白画布，保存为独立项目并按 ID 重�
 });
 
 test("工作台固定项目可改名，兼容旧请求，拒绝过期修订和访问项目库", async t => {
-  const workbenchUrl = "http://127.0.0.1:4321/?project=examples%2Fminimal";
+  const workbenchUrl = "http://127.0.0.1:4321/?project=games%2Fminimal";
   const { directory, origin, read, save } = await editor(t, "minimal", workbenchUrl);
   const draft = await read();
   assert.equal(draft.workbenchUrl, workbenchUrl);

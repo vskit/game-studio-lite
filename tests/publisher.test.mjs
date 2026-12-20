@@ -13,7 +13,7 @@ async function fixture(t, sample = "mint-garden") {
   const parent = await mkdtemp(join(tmpdir(), "gsl publisher-"));
   t.after(() => rm(parent, { recursive: true, force: true }));
   const root = join(parent, "发布测试");
-  await cp(`examples/${sample}`, root, {
+  await cp(sample === "sprout" ? "examples/sprout" : `tests/fixtures/${sample}`, root, {
     recursive: true, filter: path => !["dist", "reports"].includes(basename(path)),
   });
   return { parent, root };

@@ -5,7 +5,7 @@
 在 Studio 根目录安装依赖后运行：
 
 ```sh
-npm run --silent publisher -- build examples/mint-garden
+npm run --silent publisher -- build "已确认方案的项目目录"
 npm run --silent publisher -- build examples/sprout --max-bytes 1048576
 ```
 

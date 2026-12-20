@@ -82,6 +82,8 @@ async function projectsIn(root: string, folder: string, only?: string) {
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     const id = `${folder}/${entry.name}`;
+    // examples 只注册公开基准，旧工作区残留的测试工程不进入项目库。
+    if (folder === "examples" && id !== game) continue;
     if (only && only !== id) continue;
     try {
       const { manifest, design } = await openProject(join(root, id));

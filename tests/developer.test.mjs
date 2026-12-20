@@ -6,7 +6,7 @@ import test from "node:test";
 import { createAssistant } from "@game-studio-lite/ai";
 import { checkPlan, generate, handoff, propose, verify } from "@game-studio-lite/developer";
 
-const example = "examples/scene-flow";
+const example = "tests/fixtures/scene-flow";
 const read = path => readFile(path, "utf8");
 const plan = JSON.parse(await read(`${example}/development/plan.json`));
 

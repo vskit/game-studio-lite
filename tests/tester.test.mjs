@@ -21,7 +21,7 @@ async function prototype(t) {
   await mkdir(join(root, "design"));
   await mkdir(join(root, "development"));
   for (const file of ["game.json", "design/brief.json", "development/plan.json"]) {
-    await copyFile(join("examples/scene-flow", file), join(root, file));
+    await copyFile(join("tests/fixtures/scene-flow", file), join(root, file));
   }
   return root;
 }

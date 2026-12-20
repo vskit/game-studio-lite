@@ -1,8 +1,16 @@
-# 项目设计概要与素材引用
+# 设计概要 `design/brief.json` · v1
 
-游戏项目可以在 `game.json` 旁放置 `design/brief.json`，见[云芽跳跳](../../examples/sprout/)。路径固定，不需要修改清单，也不把清单中的 `design` 等扩展字段解释成路径。只有 `game.json` 的旧项目仍可读写；首次设置设计说明并保存时才创建文件。
+`design/brief.json` 是相对于项目根目录的固定路径。不把清单中的 `design` 等扩展字段解释成路径。没有它的项目仍可读写。下例只有文字，没有草图或素材：
 
-## 设计概要 v1
+```json
+{
+  "formatVersion": 1,
+  "notes": "玩家选一个方向，显示对应的结果。",
+  "assets": []
+}
+```
+
+## 外层文件
 
 `brief.json` 记录供人阅读的设计概要、草图和相关素材引用，不定义游戏执行规则、场景结构或回放用例。运行游戏不应依赖此文件。
 
@@ -16,7 +24,7 @@
 
 ## 可选草图 `sketch` v2
 
-不带 `sketch` 的项目仍有效。新草图使用 `{ "formatVersion": 2, "items": [] }`，不改变外层 `brief.json` 的版本。见[航线调度](../../examples/route-map/design/brief.json)。顺序由底到顶，图形不预设任何玩法。
+新草图使用 `{ "formatVersion": 2, "items": [] }`，不改变外层 `brief.json` 的版本。见[通用图元测试输入](../../tests/fixtures/route-map/design/brief.json)。顺序由底到顶，图形不预设任何玩法。
 
 坐标为有限数字，允许负数，向右、向下为正。图元均可含字符串 `name`（对象语义）、`behavior`（行为与交互）和 `color`（`#RRGGBB`）。`kind` 决定几何字段：
 
@@ -32,7 +40,7 @@
 
 `sketch.designerScenes` 是可选的非空有序数组，每项有唯一的非空字符串 `id` 和非空白字符串 `name`，保留额外字段。图元仍在 `items` 中，按 `designer.sceneId` 分页，坐标、层叠、分组和连线在各页内独立，图元 ID 在项目草图内唯一。未指定所属场景的对象放在第一页；没有列表的旧稿作为单页打开。Designer 拒绝重复场景 ID 或悬空的场景引用。显式保存才写入扩展，不更改 v2 版本。旧版单页编辑器会把各页叠在一起，请勿用它修改多场景稿。
 
-见[灯塔信号](../../examples/scene-flow/design/brief.json)。设计说明为项目共用，Markdown 分场景列出对象，PNG 按顺序拼接非空场景，空页也在 JSON 保留。场景顺序不代表游戏运行顺序。
+见[多场景测试输入](../../tests/fixtures/scene-flow/design/brief.json)。设计说明为项目共用，Markdown 分场景列出对象，PNG 按顺序拼接非空场景，空页也在 JSON 保留。场景顺序不代表游戏运行顺序。
 
 ### 可选的 `item.designer` 编辑扩展
 
@@ -42,14 +50,16 @@
 - `frameId`：所属画框 ID；`groups`：由内到外的组 ID 字符串数组。移动画框时同步移动其中的对象。
 - `start`、`end`：箭头绑定的起点和终点对象 ID，空字符串表示未绑定。移动目标时更新通用端点，删除目标后保留最后的端点坐标。
 - `shape`：矩形外接框内的 `triangle`、`diamond`、`hexagon` 或 `star`，分别表示三角形、菱形、六边形和五角星。`arrow` 的 `line: true` 表示无箭头的直线。`brush` 取 `pen`（实线）、`marker`（半透明）或 `dashed`（虚线），与线宽 `weight` 一起控制笔画外观。没有扩展时按通用几何显示。
-- `erasures`：可选的局部透明擦痕数组。每条含正有限数 `width`、`height`、`radius` 和非空 `points`（有限坐标点）。点相对对象中心，按未旋转的局部轴记录，单点表示圆，连续点表示圆头折线。宽高为擦除时的外接框尺寸，零尺寸按 1 处理，`arrow` 使用沿起终点方向的长度和高度 1。编辑后按新旧宽高比缩放擦痕。仅作用于对应对象，画框不擦除。见[交叉笔迹示例](../../examples/scene-flow/README.md)。
+- `angle`：绕外接矩形中心顺时针旋转的弧度。`caption`：图形上的独立文字，缺省时显示对象名称，空串隐藏。`fill`、`weight`、`fontSize`、`diamond` 分别表示填色、线宽、字号和菱形显示；`parent` 指向旧稿绑定文字的所属对象。
+- `erasures`：可选的局部透明擦痕数组。每条含正有限数 `width`、`height`、`radius` 和非空 `points`（有限坐标点）。点相对对象中心，按未旋转的局部轴记录，单点表示圆，连续点表示圆头折线。宽高为擦除时的外接框尺寸，零尺寸按 1 处理，`arrow` 使用沿起终点方向的长度和高度 1。编辑后按新旧宽高比缩放擦痕。仅作用于对应对象，画框不擦除。见[交叉笔迹回归步骤](../../tests/fixtures/scene-flow/README.md)。
 
 擦痕不改变原始几何、图层顺序、语义或绑定。没有擦痕的旧稿无需转换。不理解该扩展的工具仍能读取完整对象，但会显示擦除前的内容。PNG 反映擦除后的外观，JSON 保留源内容，Markdown 仍描述原对象和文字。
-- `angle`：绕外接矩形中心顺时针旋转的弧度。`caption`：图形上的独立文字，缺省时显示对象名称，空串隐藏。`fill`、`weight`、`fontSize`、`diamond` 分别表示填色、线宽、字号和菱形显示；`parent` 指向旧稿绑定文字的所属对象。
+
+## 兼容已有设计
 
 旧版 Designer 的 `excalidraw` 扩展作为历史数据保留。没有 `designer` 时，使用旧版保存的通用几何投影，提取原有 ID、分组、旋转、画框、绑定及部分样式。多段箭头按首尾连线，笔触、填充和字体不保证一致。保存后以通用字段和 `designer` 为准，不再同步历史扩展；旧版编辑器可能显示过时几何。此兼容仅针对项目内的 `brief.json`，不表示能直接导入 `.excalidraw` 文件。
 
-## 旧草图 `sketch` v1（只作兼容）
+### 旧草图 `sketch` v1
 
 旧版 `formatVersion: 1` 和 `items` 仍能读取，见[旧版示例](../../examples/sprout/design/brief.json)。Designer 将预制图元转换为带名称的几何图形，跳跃转换为直箭头，标注转换为文字，保留笔画。不会保留旧图标的具体造型。打开不改磁盘；在 Designer 中明确保存后才以 v2 写回。仅使用 `core` 读写不会转换草图。
 

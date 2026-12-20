@@ -24,10 +24,6 @@ function Icon({ name }: { name: keyof typeof paths }) {
 
 const tools = { designer: "Designer", play: "试玩", preview: "试玩", prototype: "试玩" };
 const filters = ["全部项目", "我的项目", "示例项目"];
-const covers: Record<string, string> = {
-  "examples/sprout": "sprout", "examples/route-map": "routes", "examples/minimal": "minimal",
-  "examples/scene-flow": "signals", "examples/mint-garden": "garden", "examples/star-port": "port",
-};
 const projectId = new URLSearchParams(location.search).get("project");
 const projectUrl = (id: string) => `/?project=${encodeURIComponent(id)}`;
 
@@ -113,9 +109,10 @@ function App() {
   const disabled = !!busy || offline || !state;
 
   function card(p: Project) {
+    const sprout = p.id === "examples/sprout";
     return <a key={p.id} className="project-card" href={projectUrl(p.id)} title={p.id}>
-      <div className={`cover ${covers[p.id] ?? "draft"}`} aria-hidden="true">
-        {!covers[p.id] && <strong>{Array.from(p.name)[0]}</strong>}
+      <div className={`cover ${sprout ? "sprout" : "draft"}`} aria-hidden="true">
+        {!sprout && <strong>{Array.from(p.name)[0]}</strong>}
       </div>
       <div className="details">
         <h3 title={p.name}>{p.name}</h3>

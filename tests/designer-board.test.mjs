@@ -8,9 +8,9 @@ import {
   handles, hit, idOf, loadItems, pasteSelection, polygon, reconnect, removeItems, resizeBox, rotate, savePages,
   snapMove, translate, visualBox,
 } from "@game-studio-lite/designer/model";
-import route from "../examples/route-map/design/brief.json" with { type: "json" };
+import route from "./fixtures/route-map/design/brief.json" with { type: "json" };
 import sprout from "../examples/sprout/design/brief.json" with { type: "json" };
-import flow from "../examples/scene-flow/design/brief.json" with { type: "json" };
+import flow from "./fixtures/scene-flow/design/brief.json" with { type: "json" };
 
 const sketch = items => ({ formatVersion: 2, items });
 const ids = (...values) => new Set(values);

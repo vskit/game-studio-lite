@@ -86,8 +86,8 @@ async function prototype(t, assistant) {
   const project = "games/灯塔 试玩";
   const root = await wb.add(project, "灯塔信号 · 多场景设计");
   await mkdir(join(root, "design"));
-  await copyFile("examples/scene-flow/design/brief.json", join(root, "design/brief.json"));
-  const text = await readFile("examples/scene-flow/development/plan.json", "utf8");
+  await copyFile("tests/fixtures/scene-flow/design/brief.json", join(root, "design/brief.json"));
+  const text = await readFile("tests/fixtures/scene-flow/development/plan.json", "utf8");
   const confirm = (text, etag = null) => wb.post("confirm", { project }, undefined, { text, etag });
   return { ...wb, project, root, text, confirm };
 }
@@ -169,6 +169,17 @@ test("工作台展示断言失败并复现历史报告，只允许当前项目�
   assert.equal(replay.reproduced, true);
 });
 
+test("仅云芽跳跳作为内置示例开放，测试工程和旧示例不能通过链接打开", async t => {
+  const { state, post, add } = await workbench(t);
+  await add("examples/sprout", "云芽跳跳");
+  await add("games/my-game", "我的项目");
+  for (const project of ["examples/other", "tests/fixtures/scene-flow"]) {
+    await add(project, "不应显示");
+    assert.equal((await post("launch", { tool: "designer", project })).status, 404);
+  }
+  assert.deepEqual((await state()).projects.map(p => p.id), ["games/my-game", "examples/sprout"]);
+});
+
 test("空库可以新建设计，保存后按目录发现；无效清单不阻断其他项目", async t => {
   const { state, post, add } = await workbench(t);
   assert.deepEqual(await state(), { projects: [], services: [] });
@@ -183,12 +194,12 @@ test("空库可以新建设计，保存后按目录发现；无效清单不阻�
     method: "PUT", headers: { origin: new URL(a.url).origin, "content-type": "application/json" },
     body: JSON.stringify({ ...blank, name: "我的游戏", notes: "第一关" }),
   })).json();
-  await add("examples/broken", null);
+  await add("games/broken", null);
   const { projects } = await state();
-  assert.equal(projects[0].id, `games/${saved.id}`);
-  assert.equal(projects[0].name, "我的游戏");
-  assert.ok(projects[1].error);
-  const { url } = await (await post("launch", { tool: "designer", project: projects[0].id })).json();
+  const project = `games/${saved.id}`;
+  assert.equal(projects.find(p => p.id === project).name, "我的游戏");
+  assert.ok(projects.find(p => p.id === "games/broken").error);
+  const { url } = await (await post("launch", { tool: "designer", project })).json();
   assert.equal((await (await fetch(`${url}api/design`)).json()).notes, "第一关");
   for (const { id } of (await state()).services) assert.ok((await post("stop", { id })).ok);
   assert.deepEqual((await state()).services, []);

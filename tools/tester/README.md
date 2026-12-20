@@ -6,19 +6,18 @@
 
 ```sh
 npm run --silent tester -- run examples/sprout
-npm run --silent tester -- run examples/scene-flow
-npm run --silent tester -- run examples/star-port
+npm run --silent tester -- run "自己的项目目录"
 ```
 
-第一条使用[云芽跳跳的规格](../../examples/sprout/game.spec.json)和[内置驱动](../../examples/sprout/src/acceptance.ts)，直接推进游戏模型。后两条分别验证 [Developer 方案](../../docs/specifications/development-plan.md)的 v1 状态转换和 v2 移动碰撞，调用与原型相同的逻辑，不要求先构建网页。只有设计稿时请先准备方案。Tester 不执行扫描目录中的脚本，也不加载用户提供的驱动路径。
+第一条使用[云芽跳跳的规格](../../examples/sprout/game.spec.json)和[内置驱动](../../examples/sprout/src/acceptance.ts)，直接推进游戏模型。自己的项目需要先确认 [Developer 方案](../../docs/specifications/development-plan.md)，测试使用与原型相同的逻辑，无需先构建网页。Tester 不执行扫描目录中的脚本，也不加载用户提供的驱动路径。
 
 ## 交给其他人复现
 
 `run` 输出 JSON 摘要，`report` 是新生成的报告路径。默认写入项目的 `reports/tester-*.json`，不入库、不受游戏重建影响。也可用 `--out` 指定新文件（上级目录须存在），不会覆盖旧文件。
 
 ```sh
-npm run --silent tester -- run examples/scene-flow --out signal-report.json
-npm run --silent tester -- replay signal-report.json
+npm run --silent tester -- run examples/sprout --out sprout-report.json
+npm run --silent tester -- replay sprout-report.json
 ```
 
 在另一份相同版本的 Studio 中，安装好依赖后只需报告即可重放，不用复制原型项目。报告包含规则、界面文案和完整用例，分享前请检查内容。`replay` 不改写报告，也不读取当初的项目配置。若要验证新版本，请改用 `run`。

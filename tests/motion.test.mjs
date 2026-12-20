@@ -7,7 +7,7 @@ import { checkPlan, confirmPlan, generate, handoff, parsePlan, suggest, verify }
 import { createMotion } from "@game-studio-lite/developer/motion";
 import { replayReport, testProject } from "@game-studio-lite/tester";
 
-const example = "examples/star-port";
+const example = "tests/fixtures/star-port";
 const rect = (x, y, width, height) => ({ x, y, width, height });
 const read = async path => JSON.parse(await readFile(path, "utf8"));
 

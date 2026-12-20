@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assertGameManifest } from "@game-studio-lite/protocol";
-import example from "../examples/minimal/game.json" with { type: "json" };
+import example from "./fixtures/minimal/game.json" with { type: "json" };
 
-test("公共入口接受最小示例，保留扩展字段", () => {
+test("公共入口接受最小清单，保留扩展字段", () => {
   const manifest = { ...example, design: { file: "sketch.png" } };
   const before = structuredClone(manifest);
   assertGameManifest(example);

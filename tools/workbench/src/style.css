@@ -92,11 +92,6 @@ nav .refresh { margin-left: auto; width: 36px; }
   background-position: 50% 24%, 50% 109%, center 58%;
   background-size: 30% auto, 45% auto, cover;
 }
-.routes { background-image: url("./routes.svg"); }
-.signals { background-image: url("./signals.svg"); }
-.minimal { background-image: url("./blocks.svg"); }
-.garden { background-image: url("./garden.svg"); }
-.port { background-image: url("./port.svg"); }
 .draft { display: grid; place-items: center; background: radial-gradient(ellipse at 70% -30%, #49cdc577, transparent 70%), linear-gradient(120deg,#3c378c,#8775eb); }
 .draft strong { color: white; font-size: 52px; text-shadow: 0 4px 0 #23255830; }
 .details { padding: 17px 20px 20px; }

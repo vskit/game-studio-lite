@@ -15,13 +15,13 @@
 3. 粘贴方案后核对初始画面。展开「核对对象映射」，点选一项定位它；勾选「显示碰撞框」检查实际判定范围。映射不对可修改 JSON，尚未确认的方案不会写入项目。画面预览不能代替验收。
 4. 「验收并确认方案」后再生成。修改草图时先备份方案，保存设计，重新打开开发面板，核对 ID、版本和用例。不要只修改指纹来跳过核对。
 
-运行 `npm run developer -- play examples/mint-garden` 试玩[薄荷迷径](../../examples/mint-garden/development/plan.json)。沿浅色小径依次向右、上、右、下、右走，绕过树篱收集蜜星。适用图元和限制见[画框映射规范](../../docs/specifications/development-plan.md#用-layout-引用一个画框)。
+适用图元、取整方式和碰撞限制见[画框映射规范](../../docs/specifications/development-plan.md#用-layout-引用一个画框)。
 
 ## 试玩已确认的方案
 
-在 Studio 根目录安装依赖后运行 `npm run developer -- play examples/scene-flow`。打开终端中的本机地址，点击「开始挑战」，观察灯光后按相同顺序点灯。可用数字键 1–3 或点按操作，Esc 重置，终端 `Ctrl+C` 停止服务。该[示例方案](../../examples/scene-flow/development/plan.json)由人编写，不需要密钥。
+在 Studio 根目录运行 `npm run developer -- play "项目目录"`，用终端中的本机地址打开游戏。`Esc` 重置，终端 `Ctrl+C` 停止服务。云芽跳跳是已有源码游戏，没有 `development/plan.json`，请用 `npm run dev` 启动。
 
-运行 `npm run developer -- play examples/star-port` 打开[星港快递](../../examples/star-port/development/plan.json)。用方向键或 A/D 移动，空格起跳，也可同时按住屏幕方向键并点跳跃。跳过电网、再跳上货台，集齐晶片后进入传送门。俯视模式改用四方向键或 WASD。两种移动模式都需要至少一条能通关的固定输入用例。生成时仅打包所选玩法的模型与画面。
+分支游戏点击操作按钮；俯视模式用四方向键或 WASD；平台模式用左右键或 A/D 移动，空格起跳。两种移动模式都需要至少一条能通关的固定输入用例。生成时仅打包所选玩法的模型与画面。
 
 ## 从自己的 Designer 项目开始
 
