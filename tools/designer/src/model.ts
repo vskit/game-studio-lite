@@ -3,6 +3,12 @@ import { bounds, moveItem, shapes } from "./document.js";
 
 export type Shape = keyof typeof shapes;
 export type Brush = "pen" | "marker" | "dashed";
+export type Grid = "dots" | "lines" | "cross" | "paper" | "none";
+
+/** 视口缩放时按二倍级别调整可见网格。绘制和吸附都使用这个世界坐标间距。 */
+export function gridStep(zoom: number) {
+  return 24 * 2 ** Math.ceil(Math.log2(.65 / zoom));
+}
 
 /** 通用几何只存一份。编辑器特有的关系用稳定 ID 表示，不依赖数组顺序。 */
 interface Details {

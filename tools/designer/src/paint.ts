@@ -1,6 +1,6 @@
 import type { Box, Point } from "@game-studio-lite/protocol";
 import { bounds, extent } from "./document.js";
-import { center, idOf, polygon, rotate, visualBox, type Ids, type Item, type Page } from "./model.js";
+import { center, gridStep, idOf, polygon, rotate, visualBox, type Grid, type Ids, type Item, type Page } from "./model.js";
 
 export const ink = "#354562";
 const accent = "#6151df";
@@ -99,8 +99,46 @@ function draw(ctx: Context, item: Item, image?: HTMLImageElement) {
   ctx.restore();
 }
 
+function grid(ctx: Context, style: Grid, offset: Point, zoom: number, width: number, height: number) {
+  if (style === "none") return;
+  const step = gridStep(zoom);
+  const left = Math.floor(-offset.x / zoom / step), top = Math.floor(-offset.y / zoom / step);
+  const columns = Math.ceil(width / (step * zoom)) + 1, rows = Math.ceil(height / (step * zoom)) + 1;
+  ctx.save();
+  ctx.lineWidth = 1 / zoom;
+  ctx.strokeStyle = ctx.fillStyle = "#7283a94a";
+  if (style === "dots" || style === "cross") {
+    const r = (style === "dots" ? 1 : 3) / zoom;
+    ctx.beginPath();
+    for (let i = 0; i <= columns; i++) for (let j = 0; j <= rows; j++) {
+      const x = (left + i) * step, y = (top + j) * step;
+      if (style === "dots") ctx.rect(x - r, y - r, 2 * r, 2 * r);
+      else {
+        ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+        ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
+      }
+    }
+    if (style === "dots") ctx.fill(); else ctx.stroke();
+  } else {
+    const lines = (vertical: boolean, first: number, count: number) => {
+      for (let i = 0; i <= count; i++) {
+        const n = first + i, v = n * step;
+        ctx.strokeStyle = style === "lines" ? "#7283a930" : n % 5 === 0 ? "#5077af5c" : "#5077af20";
+        ctx.beginPath();
+        if (vertical) { ctx.moveTo(v, top * step); ctx.lineTo(v, (top + rows) * step); }
+        else { ctx.moveTo(left * step, v); ctx.lineTo((left + columns) * step, v); }
+        ctx.stroke();
+      }
+    };
+    lines(true, left, columns);
+    lines(false, top, rows);
+  }
+  ctx.restore();
+}
+
 /** 屏幕与导出共用绘图逻辑。网格、选区和手柄只在屏幕上绘制。 */
 export class Painter {
+  gridStyle: Grid = "dots";
   private images = new Map<string, HTMLImageElement>();
   constructor(private repaint: () => void, private report: (error: unknown) => void) {}
 
@@ -115,8 +153,9 @@ export class Painter {
     return this.images.get(src)!;
   }
 
-  private paint(ctx: Context, items: Item[]) {
+  private paint(ctx: Context, items: Item[], backdrop?: () => void) {
     for (const item of items) if (item.kind === "frame") draw(ctx, item);
+    backdrop?.();
     for (const item of items) {
       if (item.kind === "frame") continue;
       draw(ctx, item, item.kind === "image" ? this.image(item.src) : undefined);
@@ -132,7 +171,7 @@ export class Painter {
     ctx.scale(ratio, ratio);
     ctx.translate(offset.x, offset.y);
     ctx.scale(zoom, zoom);
-    this.paint(ctx, items);
+    this.paint(ctx, items, () => grid(ctx, this.gridStyle, offset, zoom, canvas.clientWidth, canvas.clientHeight));
     ctx.strokeStyle = accent;
     ctx.lineWidth = 1.5 / zoom;
     for (const item of items) {

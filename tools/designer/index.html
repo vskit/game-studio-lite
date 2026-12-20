@@ -29,6 +29,13 @@
         <div id="scene-tabs"></div>
         <button id="new-scene" data-icon="plus" aria-label="新建场景" title="新建场景"></button>
         <button id="manage-scene" data-icon="settings" title="管理当前场景">管理</button>
+        <select id="grid" aria-label="背景网格" title="切换背景网格，不影响导出">
+          <option value="dots">点阵网格</option>
+          <option value="lines">方格线</option>
+          <option value="cross">十字网格</option>
+          <option value="paper">坐标纸</option>
+          <option value="none">无网格</option>
+        </select>
       </nav>
       <section class="editor studio" aria-label="草图编辑器">
         <canvas id="board" tabindex="0" aria-label="设计画布"></canvas>

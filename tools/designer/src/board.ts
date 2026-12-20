@@ -2,7 +2,7 @@ import type { Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
 import { bounds, shapes } from "./document.js";
 import {
   SceneBook, attachFrame, center, create, detail, distance, duplicate, erase, groupItems, groupMembers, hit, idOf,
-  inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Brush, type Shape, type Item,
+  inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Brush, type Grid, type Shape, type Item,
 } from "./model.js";
 import { area, handles, Painter } from "./paint.js";
 import { regularize } from "./regularize.js";
@@ -45,6 +45,12 @@ export class Board {
   constructor(sketch: Sketch, private changed: () => void, report: (error: unknown) => void) {
     this.book = new SceneBook(sketch);
     this.painter = new Painter(() => this.paint(), report);
+    const grid = get("grid") as HTMLSelectElement;
+    grid.onchange = () => {
+      this.painter.gridStyle = grid.value as Grid;
+      this.canvas.focus({ preventScroll: true });
+      this.paint();
+    };
     this.background = typeof sketch.background === "string" ? sketch.background : "#ffffff";
     if (sketch.background) this.canvas.style.backgroundColor = this.background;
     this.canvas.onpointerdown = e => this.down(e);
@@ -182,9 +188,6 @@ export class Board {
     this.paint();
   }
   private paint(marquee?: ReturnType<typeof rectangle>) {
-    const spacing = 24 * this.zoom * 2 ** Math.ceil(Math.log2(.65 / this.zoom));
-    this.canvas.style.backgroundSize = `${spacing}px ${spacing}px`;
-    this.canvas.style.backgroundPosition = `${this.offset.x}px ${this.offset.y}px`;
     button("fit").textContent = `${Math.round(this.zoom * 100)}%`;
     get("empty").hidden = !!this.items.length || this.tool !== "select" || !!this.drag;
     this.painter.screen(this.canvas, this.drag?.preview ?? this.items, this.selection, this.offset, this.zoom, marquee);
