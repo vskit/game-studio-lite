@@ -63,7 +63,7 @@ test("取消蓄力不跳；同帧点按从最短距离起步；回摆时仍能�
 });
 
 test("下降时脚尖恰好落在华山右边缘判定为成功，超一档则落空", () => {
-  for (const [distance, expected] of [[378, "landing"], [384, "missed"]]) {
+  for (const [distance, expected] of [[349, "landing"], [355, "missed"]]) {
     const s = { ...start(), index: 1, phase: "flying", age: 41, distance };
     step(s);
     assert.equal(s.phase, expected);

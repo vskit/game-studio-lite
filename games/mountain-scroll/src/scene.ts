@@ -3,7 +3,13 @@ import { dot, landscape, random, sheet } from "./landscape.ts";
 import { figure } from "./figure.ts";
 
 type Brush = CanvasRenderingContext2D;
-const paper = "#fff6d8";
+const bamboo = new Image();
+bamboo.src = new URL("../assets/ink-slip.webp", import.meta.url).href;
+
+export function loadArt() {
+  return Promise.all([bamboo.decode(), document.fonts.load("42px Brush", "泰山")]);
+}
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const serif = '"Songti SC", SimSun, serif';
 
@@ -11,76 +17,80 @@ function slip(index: number, h: number, ratio: number) {
   const p = peaks[index]!, w = p.width, c = sheet(w + 20, h + 20, ratio);
   const rand = random(583 + index);
   c.translate(10, 14);
-  const wash = c.createLinearGradient(0,0,w,0);
-  wash.addColorStop(0, "#11272499");
-  wash.addColorStop(.05, "#151f2966");
-  wash.addColorStop(.09, "#ffffdb2f");
-  wash.addColorStop(.29, "#ffffdb0e");
-  wash.addColorStop(.8, "#14201822");
-  wash.addColorStop(.95, "#101f2a70");
-  wash.addColorStop(1, "#fbdf9d66");
-  c.fillStyle = p.color;
-  c.fillRect(0,0,w,h);
-  c.fillStyle = wash;
-  c.fillRect(0,0,w,h);
-  for (let j = 0; j < 330; j++) {
-    c.fillStyle = j % 2 ? "#d5dac615" : "#101b250d";
-    dot(c,rand()*w,rand()*h,rand()*.85,rand()*h*.55);
+  // 从整卷取出一片。上下两段保留原来的编绳和墨边，只拉伸中间的简面。
+  c.save();
+  if (index % 2) {
+    c.translate(w, 0);
+    c.scale(-1, 1);
   }
-  c.fillStyle = "#ebcf8f99";
-  for (const x of [6,w-7]) c.fillRect(x,0,1,h);
-  const size = Math.min(42, 137 / p.name.length);
-  const bottom = 39 + p.name.length * size;
-  // 简脚是同色的山水小景。
+  c.drawImage(bamboo, 0, 0, 124, 86, -10, -12, w+20, 50);
+  c.drawImage(bamboo, 0, 86, 124, 418, -10, 37, w+20, h-79);
+  c.drawImage(bamboo, 0, 504, 124, 86, -10, h-43, w+20, 49);
+  c.restore();
+  c.globalCompositeOperation = "source-atop";
+  const wash = c.createLinearGradient(0, 0, 0, h);
+  wash.addColorStop(0, p.color+"a0");
+  wash.addColorStop(.14, p.color+"36");
+  wash.addColorStop(.49, "#fff4d993");
+  wash.addColorStop(.74, p.color+"45");
+  wash.addColorStop(1, p.color+"df");
+  c.fillStyle = wash;
+  c.fillRect(-10,-12,w+20,h+18);
+  const size = Math.min(34, Math.max(18, (w - 16) * .72), 128 / p.name.length);
+  const bottom = 38 + p.name.length * size;
   for(let layer=0;layer<3;layer++){
-    c.fillStyle = ["#f1dfb13a","#10252944","#10252988"][layer]!;
+    const ridge = c.createLinearGradient(0, h-86, 0, h-32);
+    ridge.addColorStop(0, p.color + ["46","72","bc"][layer]!);
+    ridge.addColorStop(1, p.color+"00");
+    c.fillStyle = ridge;
     let drift = 0;
     for(let j=0;j<w;j++){
       drift = drift*.88 + rand()*6-3;
-      const y = bottom + 98 + layer*28 + drift + Math.sin(j/17+index+layer*3)*18 + Math.sin(j/7)*5;
-      c.fillRect(j,y,1,h);
+      const y = bottom + 94 + layer*23 + drift + Math.sin(j/17+index+layer*3)*16 + Math.sin(j/7)*5;
+      if (y<h-32) c.fillRect(j,y,1,h-32-y);
     }
   }
-  for (const y of [0, bottom + 70]) {
-    c.fillStyle = "#1c231ec9";
-    c.fillRect(-1,y,w+2,12);
-    c.fillStyle = "#c5a568";
-    c.fillRect(-2,y,w+4,3);
-    c.fillRect(-1,y+8,w+2,1.5);
-    c.fillStyle = wash;
-    c.fillRect(-2,y,w+4,12);
+  c.globalCompositeOperation = "source-over";
+  // 细笔补出承重的平顶，飞白仍由原稿提供。
+  c.fillStyle = "#1d2321cb";
+  c.beginPath();
+  c.moveTo(-2, 0);
+  c.quadraticCurveTo(w*.43, -2, w+1, -1);
+  c.lineTo(w, 2);
+  c.quadraticCurveTo(w*.66, 1, 0, 5);
+  c.fill();
+  for (const y of [23,h-26]) {
+    c.fillStyle = "#292720ac";
+    c.beginPath();
+    c.moveTo(-3,y);
+    c.quadraticCurveTo(w*.45,y+4,w+3,y-1);
+    c.quadraticCurveTo(w*.56,y+6,-3,y+1);
+    c.fill();
+    for (const x of [1,w-1]) dot(c,x,y,5,1.8,(rand()-.5)*.75);
   }
-  c.fillStyle = "#241f19";
-  dot(c,w/2,0,w/2+3,8);
-  c.fillStyle = "#d0b780";
-  dot(c,w/2,-2,w/2+3,7);
-  c.fillStyle = "#fbe2a3";
-  dot(c,w/2,-3,w/2-1,5.6);
-  c.fillStyle = "#795c36";
-  dot(c,w/2,-3,w/2-7,4.5);
-  c.fillStyle = "#b89e67";
-  dot(c,w/2,-2,w/2-10,3.4);
   c.textAlign="center";
   c.textBaseline="middle";
-  c.fillStyle=paper;
-  c.shadowColor="#20221fc9";
-  c.shadowBlur=3;
+  c.fillStyle="#152322";
+  c.shadowColor="#fff9e6";
+  c.shadowBlur=4;
   c.font=`${size}px Brush, KaiTi, serif`;
   [...p.name].forEach((ch,i)=>c.fillText(ch,w/2,36+size*(i+.5)));
-  c.font=`bold 16px ${serif}`;
-  c.fillText(p.place,w/2+4,bottom+15,w-29);
-  c.font="bold 19px Georgia, serif";
-  c.fillText(`${p.height} m`,w/2+4,bottom+43,w-29);
+  const placeSize = Math.max(9, Math.min(12, w / 6.4));
+  c.font=`bold ${placeSize}px ${serif}`;
+  const parts = p.place.split("·");
+  parts.forEach((part, i) => c.fillText(part, w/2, bottom + 10 + i * (placeSize + 3), w - 8));
+  c.font=`bold ${Math.max(11, Math.min(15, w / 4.6))}px Georgia, serif`;
+  c.fillText(`${p.height} m`, w/2, bottom + 10 + parts.length * (placeSize + 3) + 8, w - 8);
   return c.canvas;
 }
 
-function stamp(c: Brush, x: number, y: number, length: number, amount: number) {
+function stamp(c: Brush, x: number, y: number, length: number, amount: number, width: number) {
   c.save();
   c.translate(x,y);
   c.beginPath();
-  c.rect(-34,-14,70,(length+14)*amount);
+  c.rect(-18,-14,36,(length+14)*amount);
   c.clip();
-  c.scale(.74,length/400);
+  c.scale(Math.min(.52, width / 140),length/400);
   const rand = random(931);
   c.fillStyle="#dd3019";
   c.fill(new Path2D("M-9 0Q-18 -12 7 -6L15 16L8 91L3 213L-1 350L-7 395L-12 195L-8 104Z"));
@@ -134,11 +144,12 @@ export function createScene(canvas: HTMLCanvasElement) {
     const landing=s.phase==="landing", won=s.phase==="won";
     const moving=landing ? smooth(s.age/landingTicks) : 1;
     const shift=1-moving;
-    const scale=Math.min(1, h/645, w/588);
+    // 兼顾横屏满蓄力最高点的手臂和竖屏最远的落脚点。
+    const scale=Math.min(1, h/752, w/588);
     const anchor=Math.min(w*.237,321);
     const scrollEnd=s.index===last ? moving*(w*.5-anchor) : 0;
     const homeX=anchor+scrollEnd+here.gap*shift*scale;
-    const homeY=Math.min(.55*h, h-293*scale)-rise*shift*scale;
+    const homeY=.55*h-rise*shift*scale;
     c.drawImage(sky,0,0,w,h);
     birds(c,w,h,time);
     c.save();
@@ -147,7 +158,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     for(const [i,p] of peaks.entries()){
       const x=p.x-here.x, y=p.y-here.y;
       if(homeX+(x+95)*scale<0 || homeX+(x-95)*scale>w) continue;
-      const length=Math.ceil(h/scale+420);
+      const length=Math.round(.45*h/scale)-32+rise*i;
       let image=slips.get(i);
       if(!image){
         image=slip(i,length,ratio);
@@ -156,7 +167,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       c.drawImage(image,x-p.width/2-10,y-14,p.width+20,length+20);
       if(i<=s.index){
         const progress=i===s.index && landing ? Math.min(1,s.age/27) : 1;
-        stamp(c,x-p.width/2+9,y,Math.max(310,(h-homeY)/scale-y),progress);
+        stamp(c,x-p.width/2+7,y,Math.min(length,(h-homeY)/scale-y),progress,p.width);
       }
     }
     if(s.phase==="charging"){
@@ -184,9 +195,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       c.fillStyle="#182a2c88";
       dot(c,0,-3,24,3);
     }
-    const crouch=s.phase==="charging" ? s.distance/460 : landing ? Math.sin(Math.min(Math.PI,s.age*.17))*.4 : 0;
-    c.translate(0,-4);
-    figure(c,time,crouch,airborne);
+    figure(c,time,s);
     c.restore();
     const veil=c.createLinearGradient(0,h-Math.min(h*.22,154),0,h);
     veil.addColorStop(0,"#f7f1dd00");

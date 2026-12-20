@@ -1,6 +1,6 @@
 import { FixedStep } from "game-framework-lite";
 import { start, step, peaks, missBy, last, type Command } from "./model.ts";
-import { createScene } from "./scene.ts";
+import { createScene, loadArt } from "./scene.ts";
 
 const el = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const canvas = el<HTMLCanvasElement>("canvas");
@@ -154,9 +154,11 @@ function frame(now: number) {
   previous = now;
   requestAnimationFrame(frame);
 }
-window.onresize = scene.resize;
 refresh();
-void document.fonts.load("42px Brush", "泰山").finally(() => {
+void loadArt().then(() => {
+  window.onresize = scene.resize;
   scene.resize();
   requestAnimationFrame(frame);
+}).catch(() => {
+  tip.textContent = "画卷加载失败，请刷新重试";
 });
