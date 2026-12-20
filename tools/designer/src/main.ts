@@ -1,16 +1,10 @@
-import { createRoot } from "react-dom/client";
-import {
-  CaptureUpdateAction, Excalidraw, convertToExcalidrawElements, exportToCanvas, getCommonBounds,
-  hashElementsVersion, newElementWith, restoreElements,
-} from "@excalidraw/excalidraw";
-import type { ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excalidraw/types";
-import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { DesignResult } from "@game-studio-lite/ai";
 import { assertSketch } from "@game-studio-lite/protocol";
-import { markdown, names, type DocumentState } from "./document.js";
-import { binary, exportScene, importScene, kind, metadata } from "./scene.js";
+import { label, markdown, names, type DocumentState } from "./document.js";
+import { Board } from "./board.js";
+import { detail, idOf, type Item } from "./model.js";
+import { ink } from "./paint.js";
 import { icon } from "./icons.js";
-import "@excalidraw/excalidraw/index.css";
 import "../style.css";
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -19,13 +13,10 @@ const button = (id: string) => get<HTMLButtonElement>(id);
 const dialog = (id: string) => get<HTMLDialogElement>(id);
 const title = field("title"), notes = field("notes");
 const endpoint = (id?: string) => `/api/design${id ? "/" + encodeURIComponent(id) : ""}`;
-const immediately = CaptureUpdateAction.IMMEDIATELY;
-let api: ExcalidrawImperativeAPI;
+let board: Board;
 let project: DocumentState;
-let originals: ReturnType<typeof importScene>["originals"];
 let saving = false;
-let saved = "", current = "", lastSelection = "";
-let selected: ExcalidrawElement | undefined;
+let saved: { title: string; notes: string; items: Item[] };
 let ready = false;
 
 function report(reason: unknown) {
@@ -42,25 +33,24 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 function signature() {
-  return JSON.stringify([title.value, notes.value, current]);
+  return { title: title.value, notes: notes.value, items: board.items };
+}
+
+function dirty() {
+  return ready && (saved.title !== title.value || saved.notes !== notes.value || saved.items !== board.items);
 }
 
 function status() {
-  const dirty = ready && saved !== signature();
-  get("status").textContent = saving ? "保存中…" : dirty ? "未保存" : project.id === "" ? "新草稿" : "已保存";
-  get("status").classList.toggle("dirty", dirty);
+  const changed = dirty();
+  get("status").textContent = saving ? "保存中…" : changed ? "未保存" : project.id === "" ? "新草稿" : "已保存";
+  get("status").classList.toggle("dirty", changed);
   get("status").title = project.id ? `games/${project.id}/design/brief.json` : "";
-  button("save").disabled = saving || !dirty;
+  button("save").disabled = saving || !changed;
   document.title = `${title.value} · Designer`;
 }
 
-function select(el?: ExcalidrawElement) {
-  api.updateScene({ appState: { selectedElementIds: el ? { [el.id]: true } : {} } });
-  if (el) api.scrollToContent(el);
-}
-
-function renderLayers(elements: readonly ExcalidrawElement[]) {
-  const objects = elements.filter(el => el.type !== "text" || !el.containerId);
+function renderLayers() {
+  const objects = board.items.filter(el => !el.designer.parent);
   const list = get("layers");
   list.replaceChildren();
   get("count").textContent = String(objects.length);
@@ -68,85 +58,52 @@ function renderLayers(elements: readonly ExcalidrawElement[]) {
   for (const el of objects) {
     const row = document.createElement("button");
     const caption = document.createElement("span");
-    caption.textContent = metadata(el).name || (el.type === "text" && el.text) || names[kind(el)];
-    row.append(icon(kind(el)), caption);
-    row.setAttribute("aria-pressed", String(selected?.id === el.id));
-    row.onclick = () => select(el);
+    caption.textContent = label(el);
+    const glyph = icon(el.kind);
+    glyph.style.color = el.color ?? ink;
+    row.append(glyph, caption);
+    row.setAttribute("aria-pressed", String(board.selection.has(idOf(el))));
+    row.onclick = () => board.select(el);
+    if (el.behavior?.trim()) {
+      row.append(icon("notes"));
+      row.title = el.behavior;
+    }
     list.prepend(row);
   }
 }
 
-const onChange: NonNullable<ExcalidrawProps["onChange"]> = (all, state) => {
-  if (state.isLoading) return;
-  const elements = all.filter(el => !el.isDeleted);
-  const selection = elements.filter(el => state.selectedElementIds[el.id]);
-  const next = `${elements.length}:${hashElementsVersion(elements)}:${state.viewBackgroundColor}`;
-  const id = selection.length === 1 ? selection[0]!.id : "";
-  get("empty").hidden = elements.length > 0 || state.activeTool.type !== "selection" || !!state.openMenu;
-  if (ready && current === next && lastSelection === id) return;
-  current = next;
-  lastSelection = id;
-  selected = id ? selection[0] : undefined;
+function onChange() {
+  const selected = board.selected;
   get("inspector").hidden = !selected;
   if (selected) {
-    const info = metadata(selected);
-    get("kind").textContent = names[kind(selected)];
-    for (const key of ["name", "behavior"] as const) {
-      if (field(key) !== document.activeElement) field(key).value = info[key];
+    get("kind").textContent = names[selected.kind];
+    const box = selected.kind !== "arrow" && selected.kind !== "stroke" ? selected : undefined;
+    get("dimensions").hidden = !box;
+    get("angle-field").hidden = !box || box.kind === "frame";
+    get("color-field").hidden = selected.kind === "image";
+    const values = { name: selected.name ?? "", behavior: selected.behavior ?? "", color: selected.color ?? ink,
+      angle: Math.round((selected.designer.angle ?? 0) * 180 / Math.PI),
+      w: box && Math.round(box.width), h: box && Math.round(box.height) };
+    for (const [key, value] of Object.entries(values)) {
+      if (field(key) !== document.activeElement) field(key).value = String(value ?? "");
     }
-  }
-  if (!ready) {
-    ready = true;
-    saved = signature();
-    button("export").disabled = false;
   }
   status();
-  renderLayers(elements);
-};
+  renderLayers();
+}
 
 function boot() {
-  const scene = importScene(project.sketch);
-  originals = scene.originals;
-  const restored = restoreElements(scene.elements, null, { repairBindings: true });
-  if (restored.length !== scene.elements.length) throw new Error("部分对象无法载入，已停止编辑以保护原稿");
-  // 旧白板在形状内绘制对象名；转换成可独立编辑的绑定文字，仅迁移一次。
-  const elements = restored.flatMap(el => {
-    const item = originals.get(el.id);
-    if (!item?.excalidraw && item?.name && (el.type === "ellipse" || el.type === "rectangle")) {
-      return convertToExcalidrawElements([{
-        type: el.type, id: el.id, x: el.x, y: el.y, width: el.width, height: el.height, roughness: 0,
-        strokeColor: el.strokeColor, customData: el.customData ?? {},
-        label: { text: item.name, fontSize: 18, fontFamily: 2, strokeColor: el.strokeColor },
-      }], { regenerateIds: false });
-    }
-    return [el];
-  });
-  const background = project.sketch.background;
-  const viewBackgroundColor = typeof background === "string" ? background : "#ffffff";
-  createRoot(get("board")).render(
-    <Excalidraw langCode="zh-CN" aiEnabled={false} handleKeyboardGlobally={false} validateEmbeddable={false}
-      excalidrawAPI={instance => { api = instance; }}
-      initialData={{ elements, files: scene.files, scrollToContent: true, appState: { viewBackgroundColor } }}
-      UIOptions={{ canvasActions: { saveToActiveFile: false, loadScene: false, toggleTheme: false, export: false } }}
-      onChange={onChange} />,
-  );
+  board = new Board(project.sketch, onChange, report);
+  saved = signature();
+  ready = true;
+  button("export").disabled = false;
+  board.refresh();
 }
 
 function snapshot() {
-  const sketch = exportScene(project.sketch, api.getSceneElements(), api.getFiles(), originals);
-  sketch.background = api.getAppState().viewBackgroundColor;
+  const sketch = { ...project.sketch, items: board.items };
   assertSketch(sketch);
   return { name: title.value, notes: notes.value, sketch };
-}
-
-async function png(limit: number) {
-  const elements = api.getSceneElements();
-  if (!elements.length) return undefined;
-  const canvas = await exportToCanvas({
-    elements, files: api.getFiles(), maxWidthOrHeight: limit, exportPadding: 24,
-    appState: { viewBackgroundColor: api.getAppState().viewBackgroundColor, exportBackground: true },
-  });
-  return canvas.toDataURL("image/png");
 }
 
 function resources() {
@@ -157,35 +114,24 @@ function resources() {
 
 for (const el of document.querySelectorAll<HTMLElement>("[data-icon]")) el.prepend(icon(el.dataset.icon!));
 title.oninput = notes.oninput = status;
-button("deselect").onclick = () => select();
+button("deselect").onclick = () => board.select();
 for (const key of ["name", "behavior"] as const) {
   field(key).oninput = () => {
-    if (!selected) return;
-    const id = selected.id, value = field(key).value;
-    api.updateScene({
-      elements: api.getSceneElements().map(el => {
-        if (el.id !== id) return el;
-        if (el.type === "frame" && key === "name") return newElementWith(el, { name: value });
-        const prop = key === "name" ? "gslName" : "gslBehavior";
-        return newElementWith(el, { customData: { ...el.customData, [prop]: value } });
-      }),
-      captureUpdate: immediately,
-    });
+    if (board.selected) board.update({ ...board.selected, [key]: field(key).value });
   };
 }
-
-function nextPosition() {
-  const elements = api.getSceneElements();
-  if (!elements.length) return { x: 0, y: 0 };
-  const [, y, right] = getCommonBounds(elements);
-  return { x: right + 80, y };
-}
-function insert(el: ExcalidrawElement) {
-  api.updateScene({
-    elements: [...api.getSceneElements(), el], appState: { selectedElementIds: { [el.id]: true } },
-    captureUpdate: immediately,
-  });
-  api.scrollToContent(el, { fitToContent: true });
+field("color").onchange = () => {
+  if (board.selected) board.update({ ...board.selected, color: field("color").value });
+};
+for (const key of ["w", "h", "angle"]) {
+  field(key).onchange = () => {
+    const item = board.selected, value = Number(field(key).value);
+    if (!item || !field(key).checkValidity() || !Number.isFinite(value)) return;
+    if (key === "angle") board.update(detail(item, { angle: value * Math.PI / 180 }));
+    else if (item.kind !== "arrow" && item.kind !== "stroke") {
+      board.update({ ...item, [key === "w" ? "width" : "height"]: value });
+    }
+  };
 }
 
 button("frame").onclick = button("add-frame").onclick = () => dialog("frames").showModal();
@@ -199,32 +145,36 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-size]")
 get("create-frame").onsubmit = event => {
   event.preventDefault();
   const width = Number(field("width").value), height = Number(field("height").value);
-  const [frame] = convertToExcalidrawElements([{ type: "frame", children: [], name: `游戏画框 ${width} × ${height}`,
-    ...nextPosition(), width, height }]);
   dialog("frames").close();
-  insert(frame!);
+  board.insert({ kind: "frame", name: `游戏画框 ${width} × ${height}`, ...board.nextPosition(), width, height });
 };
 
 async function placeImage(src: string, name: string) {
+  if (!/^data:image\/(png|jpeg|webp);base64,/.test(src)) throw new Error("参考图请使用 PNG、JPEG 或 WebP");
   const img = new Image();
   img.src = src;
   await img.decode();
-  const file = binary(src);
   const scale = Math.min(1, 960 / Math.max(img.width, img.height));
-  const [el] = convertToExcalidrawElements([{ type: "image", ...nextPosition(), fileId: file.id,
-    width: img.width * scale, height: img.height * scale, status: "saved", customData: { gslName: name } }]);
-  api.addFiles([file]);
-  insert(el!);
+  board.insert({ kind: "image", ...board.nextPosition(), src, name, width: img.width * scale, height: img.height * scale });
 }
 const file = get<HTMLInputElement>("file");
-button("add-image").onclick = () => file.click();
-file.onchange = () => {
-  const value = file.files?.[0];
-  file.value = "";
-  if (!value) return;
+button("image").onclick = button("add-image").onclick = () => file.click();
+function readImage(value?: File) {
+  if (!ready || !value) return;
   const reader = new FileReader();
   reader.onload = () => void placeImage(String(reader.result), value.name).catch(report);
+  reader.onerror = () => report("无法读取参考图");
   reader.readAsDataURL(value);
+}
+file.onchange = () => { readImage(file.files?.[0]); file.value = ""; };
+get("board").ondragover = event => event.preventDefault();
+get("board").ondrop = event => {
+  event.preventDefault();
+  readImage(event.dataTransfer?.files[0]);
+};
+document.onpaste = event => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  if (event.clipboardData?.files.length) { event.preventDefault(); readImage(event.clipboardData.files[0]); }
 };
 
 button("library").onclick = async () => {
@@ -266,7 +216,7 @@ button("export").onclick = async () => {
     const { name, ...draft } = snapshot();
     const md = markdown({ name, ...draft, assets: project.assets });
     const json = JSON.stringify({ ...project.extensions, formatVersion: 1, assets: project.assets, ...draft }, null, 2);
-    const image = await png(4096);
+    const image = await board.png(4096);
     const link = (name: string) => document.querySelector<HTMLAnchorElement>(`[download="${name}"]`)!;
     link("sketch.png").hidden = !image;
     link("sketch.png").href = image ?? "";
@@ -299,7 +249,7 @@ async function generate(task: "review" | "visual") {
     const extra = field("instruction").value.trim();
     if (!draft.sketch.items.length && !draft.notes.trim() && !extra) throw new Error("请先填写设计说明或绘制草图");
     const brief = markdown({ ...draft, assets: [] }, false) + `\n本次要求：${extra}`;
-    const image = await png(1536);
+    const image = await board.png(1536);
     const result = await request<DesignResult>("/api/assistant", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ task, brief, image }), signal: abort.signal,
@@ -342,7 +292,7 @@ document.addEventListener("keydown", event => {
   }
 }, true);
 window.onbeforeunload = event => {
-  if (ready && (saved !== signature() || saving)) {
+  if (dirty() || saving) {
     event.preventDefault();
     event.returnValue = true;
   }
@@ -365,5 +315,6 @@ try {
     : "启动前设置 OPENAI_API_KEY 可启用生成。也可以导出设计，交给外部 AI。";
 } catch (reason) {
   title.value = "无法打开项目";
+  get("workspace").hidden = true;
   report(reason);
 }

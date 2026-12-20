@@ -1,0 +1,229 @@
+import type { Box, Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
+import { bounds, moveItem } from "./document.js";
+
+/** 通用几何只存一份。编辑器特有的关系用稳定 ID 表示，不依赖数组顺序。 */
+interface Details {
+  id: string;
+  groups?: string[];
+  angle?: number;
+  caption?: string;
+  start?: string;
+  end?: string;
+  parent?: string;
+  frameId?: string;
+  fill?: string;
+  weight?: number;
+  fontSize?: number;
+  diamond?: boolean;
+}
+export type Item = SketchItem & { designer: Details };
+export type Ids = ReadonlySet<string>;
+export const idOf = (item: Item) => item.designer.id;
+export const center = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+export const inside = (b: Box, p: Point, pad = 0) => p.x >= b.x - pad && p.x <= b.x + b.width + pad &&
+  p.y >= b.y - pad && p.y <= b.y + b.height + pad;
+export const rectangle = (a: Point, b: Point) => ({
+  x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y),
+});
+export const create = (item: SketchItem): Item => ({ ...item, designer: { id: crypto.randomUUID() } });
+export const detail = (item: Item, values: Partial<Details>): Item =>
+  ({ ...item, designer: { ...item.designer, ...values } });
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? value as Record<string, unknown> : {};
+}
+
+function readItem(item: SketchItem): Item {
+  if ("designer" in item) {
+    const d = record(item.designer);
+    if (typeof d.id !== "string" || !d.id ||
+      ["caption", "start", "end", "parent", "frameId", "fill"].some(k => k in d && typeof d[k] !== "string") ||
+      ["angle", "weight", "fontSize"].some(k => k in d && !Number.isFinite(d[k])) ||
+      ("groups" in d && (!Array.isArray(d.groups) || d.groups.some(g => typeof g !== "string")))) {
+      throw new Error("对象编辑信息无效，已停止打开以保护原稿");
+    }
+    return item as Item;
+  }
+  // 旧稿的通用坐标由旧版保存时投影。保留原始扩展，不再用它覆盖新的编辑。
+  const raw = record(item.excalidraw);
+  if (typeof raw.id !== "string" || !raw.id) return create(item);
+  const d: Details = { id: raw.id };
+  if (Array.isArray(raw.groupIds)) d.groups = raw.groupIds.filter(g => typeof g === "string");
+  if (typeof raw.angle === "number" && Number.isFinite(raw.angle)) d.angle = raw.angle;
+  if (typeof raw.frameId === "string") d.frameId = raw.frameId;
+  if (typeof raw.containerId === "string") d.parent = raw.containerId;
+  if (typeof raw.backgroundColor === "string") d.fill = raw.backgroundColor;
+  if (typeof raw.strokeWidth === "number") d.weight = raw.strokeWidth;
+  if (typeof raw.fontSize === "number") d.fontSize = raw.fontSize;
+  if (raw.type === "diamond") d.diamond = true;
+  if (item.kind === "rect" || item.kind === "ellipse") d.caption = "";
+  if (item.kind === "arrow") {
+    const start = record(raw.startBinding).elementId, end = record(raw.endBinding).elementId;
+    if (typeof start === "string") d.start = start;
+    if (typeof end === "string") d.end = end;
+  }
+  return { ...item, designer: d };
+}
+
+export function loadItems(sketch: Sketch): Item[] {
+  const items = sketch.items.map(readItem);
+  if (new Set(items.map(idOf)).size !== items.length) throw new Error("画布对象 ID 重复，无法安全编辑");
+  return items.map((item, i) => sketch.items[i]!.designer || sketch.items[i]!.excalidraw
+    ? item : attachFrame(item, items));
+}
+
+export function attachFrame(item: Item, items: Item[]) {
+  if (item.kind === "frame" || item.designer.parent) return item;
+  const p = center(bounds(item));
+  const frame = items.findLast(it => it.kind === "frame" && inside(it, p));
+  const frameId = frame ? idOf(frame) : "";
+  return frameId === (item.designer.frameId ?? "") ? item : detail(item, { frameId });
+}
+
+export function rotate(p: Point, c: Point, angle: number): Point {
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  return { x: c.x + (p.x - c.x) * cos - (p.y - c.y) * sin,
+    y: c.y + (p.x - c.x) * sin + (p.y - c.y) * cos };
+}
+
+export function visualBox(item: Item): Box {
+  const b = bounds(item), a = item.designer.angle ?? 0;
+  if (!a) return b;
+  const cos = Math.abs(Math.cos(a)), sin = Math.abs(Math.sin(a));
+  const width = b.width * cos + b.height * sin, height = b.height * cos + b.width * sin;
+  return { x: b.x + (b.width - width) / 2, y: b.y + (b.height - height) / 2, width, height };
+}
+
+function nearSegment(p: Point, a: Point, b: Point, pad: number) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return distance(p, { x: a.x + dx * t, y: a.y + dy * t }) <= pad;
+}
+
+export function hit(item: Item, point: Point, pad: number) {
+  const b = bounds(item), c = center(b), p = rotate(point, c, -(item.designer.angle ?? 0));
+  if (item.kind === "frame") return (inside(b, p, pad) && !inside(b, p, -pad)) ||
+    inside({ ...b, y: b.y - 26, height: 26 }, p);
+  if (!inside(b, p, pad)) return false;
+  if (item.kind === "arrow") return nearSegment(p, item.from, item.to, pad);
+  if (item.kind === "stroke") return item.points.some((v, i) => nearSegment(p, item.points[i - 1] ?? v, v, pad));
+  const x = Math.abs(p.x - c.x) / (b.width / 2 + pad), y = Math.abs(p.y - c.y) / (b.height / 2 + pad);
+  if (item.designer.diamond) return x + y <= 1;
+  return item.kind !== "ellipse" || x * x + y * y <= 1;
+}
+
+export function groupMembers(items: Item[], item: Item) {
+  const group = item.designer.groups?.at(-1);
+  return group ? items.filter(i => i.designer.groups?.includes(group)) : [item];
+}
+
+export function groupItems(items: Item[], ids: Ids, ungroup: boolean) {
+  const group = crypto.randomUUID();
+  return items.map(item => {
+    if (!ids.has(idOf(item))) return item;
+    const groups = item.designer.groups ?? [];
+    return detail(item, { groups: ungroup ? groups.slice(0, -1) : [...groups, group] });
+  });
+}
+
+function descendants(items: Item[], ids: Ids) {
+  const all = new Set(ids);
+  for (const key of ["frameId", "parent"] as const) {
+    for (const item of items) if (all.has(item.designer[key] ?? "")) all.add(idOf(item));
+  }
+  return all;
+}
+
+function anchor(item: Item, toward: Point): Point {
+  const b = bounds(item), c = center(b), angle = item.designer.angle ?? 0, p = rotate(toward, c, -angle);
+  const dx = p.x - c.x, dy = p.y - c.y;
+  const x = Math.abs(dx) * 2 / b.width, y = Math.abs(dy) * 2 / b.height;
+  const scale = (item.kind === "ellipse" ? Math.hypot(x, y) : item.designer.diamond ? x + y : Math.max(x, y)) || 1;
+  return rotate({ x: c.x + dx / scale, y: c.y + dy / scale }, c, angle);
+}
+
+/** 只在端点或目标发生编辑时重新求交，打开旧稿不会重排连线。 */
+export function reconnect(items: Item[], changed: Ids, translating = false): Item[] {
+  const byId = new Map(items.map(i => [idOf(i), i]));
+  const linked = items.map(item => {
+    if (item.kind !== "arrow") return item;
+    if (translating && changed.has(idOf(item))) return item;
+    const { start = "", end = "" } = item.designer;
+    if (!changed.has(idOf(item)) && !changed.has(start) && !changed.has(end)) return item;
+    const a = byId.get(start), b = byId.get(end);
+    if (!a && !b) return item;
+    return { ...item, from: a ? { ...item.from, ...anchor(a, b ? center(bounds(b)) : item.to) } : item.from,
+      to: b ? { ...item.to, ...anchor(b, a ? center(bounds(a)) : item.from) } : item.to };
+  });
+  for (const item of linked) if (item.kind === "arrow") byId.set(idOf(item), item);
+  return linked.map(item => {
+    const parent = byId.get(item.designer.parent ?? "");
+    if (!parent || item.kind !== "text" || !changed.has(idOf(parent)) && parent.kind !== "arrow") return item;
+    const c = center(bounds(parent));
+    return { ...item, x: c.x - item.width / 2, y: c.y - item.height / 2 };
+  });
+}
+
+export function translate(items: Item[], ids: Ids, dx: number, dy: number) {
+  const all = descendants(items, ids);
+  const moved = items.map(item => {
+    if (!all.has(idOf(item))) return item;
+    const next = moveItem(item, dx, dy) as Item;
+    if (next.kind !== "arrow") return next;
+    const { start = "", end = "" } = next.designer;
+    return detail(next, { start: all.has(start) ? start : "", end: all.has(end) ? end : "" });
+  });
+  return reconnect(moved.map(i => all.has(idOf(i)) && !all.has(i.designer.frameId ?? "")
+    ? attachFrame(i, moved) : i), all, true);
+}
+
+export function removeItems(items: Item[], ids: Ids) {
+  const all = descendants(items, ids);
+  return items.filter(i => !all.has(idOf(i))).map(i => {
+    const { start = "", end = "" } = i.designer;
+    if (!all.has(start) && !all.has(end)) return i;
+    return detail(i, { start: all.has(start) ? "" : start, end: all.has(end) ? "" : end });
+  });
+}
+
+export function duplicate(items: Item[], ids: Ids) {
+  const all = descendants(items, ids), keys = new Map<string, string>();
+  const remap = (id: string) => {
+    if (!keys.has(id)) keys.set(id, crypto.randomUUID());
+    return keys.get(id)!;
+  };
+  const copies = items.filter(i => all.has(idOf(i))).map(item => {
+    const d = { ...item.designer, id: remap(idOf(item)) };
+    if (d.groups) d.groups = d.groups.map(remap);
+    for (const key of ["parent", "start", "end", "frameId"] as const) {
+      const id = d[key];
+      if (id && all.has(id)) d[key] = remap(id);
+    }
+    return { ...item, designer: d };
+  });
+  const selection = new Set([...ids].map(remap));
+  return { items: translate([...items, ...copies], selection, 24, 24), selection };
+}
+
+/** 拖动预览不入栈；一次提交保存一个不可变快照，图片和未编辑的对象共享引用。 */
+export class History {
+  private past: Item[][] = [];
+  private future: Item[][] = [];
+  constructor(public items: Item[]) {}
+  get canUndo() { return !!this.past.length; }
+  get canRedo() { return !!this.future.length; }
+  commit(next: Item[]) {
+    if (next === this.items) return;
+    this.past.push(this.items);
+    if (this.past.length > 100) this.past.shift();
+    this.future.length = 0;
+    this.items = next;
+  }
+  step(redo: boolean) {
+    const next = (redo ? this.future : this.past).pop();
+    if (!next) return;
+    (redo ? this.past : this.future).push(this.items);
+    this.items = next;
+  }
+}

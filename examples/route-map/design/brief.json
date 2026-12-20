@@ -5,13 +5,13 @@
   "sketch": {
     "formatVersion": 2,
     "items": [
-      { "kind": "frame", "name": "航线规划", "x": 0, "y": 0, "width": 960, "height": 540 },
+      { "kind": "frame", "name": "航线规划", "x": 0, "y": 0, "width": 960, "height": 540, "designer": { "id": "map" } },
       { "kind": "rect", "name": "剩余时间", "x": 728, "y": 30, "width": 192, "height": 52, "behavior": "倒计时结束前未送达则本次失败。" },
-      { "kind": "ellipse", "x": 60, "y": 320, "width": 166, "height": 96, "color": "#168477", "name": "出发港", "behavior": "按住并拖动，预览航线。" },
+      { "kind": "ellipse", "x": 60, "y": 320, "width": 166, "height": 96, "color": "#168477", "name": "出发港", "behavior": "按住并拖动，预览航线。", "designer": { "id": "origin", "frameId": "map" } },
       { "kind": "ellipse", "x": 358, "y": 110, "width": 240, "height": 174, "color": "#cf4563", "name": "风暴区", "behavior": "航线与风暴区相交时标红，不允许出发。" },
-      { "kind": "ellipse", "x": 734, "y": 146, "width": 166, "height": 96, "color": "#3779d1", "name": "目的港", "behavior": "松开确认航线，船只沿路径出发。" },
-      { "kind": "arrow", "from": { "x": 240, "y": 368 }, "to": { "x": 570, "y": 368 }, "color": "#6554df" },
-      { "kind": "arrow", "from": { "x": 580, "y": 362 }, "to": { "x": 754, "y": 248 }, "color": "#6554df" },
+      { "kind": "ellipse", "x": 734, "y": 146, "width": 166, "height": 96, "color": "#3779d1", "name": "目的港", "behavior": "松开确认航线，船只沿路径出发。", "designer": { "id": "destination", "frameId": "map" } },
+      { "kind": "arrow", "from": { "x": 240, "y": 368 }, "to": { "x": 570, "y": 368 }, "color": "#6554df", "designer": { "id": "departure", "frameId": "map", "start": "origin" } },
+      { "kind": "arrow", "from": { "x": 580, "y": 362 }, "to": { "x": 754, "y": 248 }, "color": "#6554df", "designer": { "id": "arrival", "frameId": "map", "end": "destination" } },
       { "kind": "text", "x": 284, "y": 398, "width": 302, "height": 48, "color": "#6554df", "text": "拖动规划航线" }
     ]
   }

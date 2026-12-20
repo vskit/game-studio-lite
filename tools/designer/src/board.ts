@@ -1,0 +1,366 @@
+import type { Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
+import { bounds } from "./document.js";
+import {
+  History, attachFrame, center, create, detail, distance, duplicate, groupItems, groupMembers, hit, idOf,
+  inside, loadItems, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Item,
+} from "./model.js";
+import { area, handles, Painter } from "./paint.js";
+
+const get = (id: string) => document.getElementById(id)!;
+const button = (id: string) => get(id) as HTMLButtonElement;
+const modal = (id: string) => get(id) as HTMLDialogElement;
+const keys: Record<string, string> = { v: "select", h: "pan", r: "rect", o: "ellipse", a: "arrow", p: "stroke", t: "text" };
+const isField = (el: EventTarget | null) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
+
+interface Gesture {
+  pointer: number;
+  mode: "pan" | "move" | "resize" | "select" | "draw";
+  start: Point;
+  screen: Point;
+  offset: Point;
+  selection: Set<string>;
+  handle: number;
+  preview?: Item[];
+  draft?: Item;
+}
+
+export class Board {
+  private canvas = get("board") as HTMLCanvasElement;
+  private painter: Painter;
+  private history: History;
+  private offset = { x: 0, y: 0 };
+  private zoom = 1;
+  private tool = "select";
+  private space = false;
+  private drag: Gesture | undefined;
+  private background: string;
+  selection = new Set<string>();
+  get items() { return this.history.items; }
+  get selected() { return this.selection.size === 1 ? this.items.find(i => this.selection.has(idOf(i))) : undefined; }
+
+  constructor(sketch: Sketch, private changed: () => void, report: (error: unknown) => void) {
+    this.history = new History(loadItems(sketch));
+    this.painter = new Painter(() => this.paint(), report);
+    this.background = typeof sketch.background === "string" ? sketch.background : "#ffffff";
+    if (sketch.background) this.canvas.style.backgroundColor = this.background;
+    this.canvas.onpointerdown = e => this.down(e);
+    this.canvas.onpointermove = e => this.move(e);
+    this.canvas.onpointerup = e => this.up(e);
+    this.canvas.onpointercancel = () => this.cancel();
+    this.canvas.ondblclick = e => {
+      const p = this.world(this.screen(e));
+      const item = this.pick(p);
+      if (!item || ["rect", "ellipse", "text"].includes(item.kind)) this.editText(p, item);
+    };
+    this.canvas.onwheel = e => {
+      e.preventDefault();
+      if (!this.drag) this.scale(Math.exp(-e.deltaY * .0015), this.screen(e));
+    };
+    document.addEventListener("keydown", e => this.key(e));
+    document.addEventListener("keyup", e => {
+      if (e.code === "Space") { this.space = false; this.cursor(); }
+    });
+    window.addEventListener("blur", () => { this.space = false; this.cancel(); });
+    for (const el of document.querySelectorAll<HTMLButtonElement>("[data-tool]")) {
+      el.onclick = () => this.activate(el.dataset.tool!);
+    }
+    button("fit").onclick = () => this.fit(this.items);
+    button("zoom-in").onclick = () => this.scale(1.25);
+    button("zoom-out").onclick = () => this.scale(.8);
+    button("undo").onclick = () => this.step(false);
+    button("redo").onclick = () => this.step(true);
+    button("help").onclick = () => modal("shortcuts").showModal();
+    button("duplicate").onclick = () => this.copy();
+    button("remove").onclick = () => this.remove();
+    button("group").onclick = () => this.group(false);
+    button("ungroup").onclick = () => this.group(true);
+    button("front").onclick = () => this.order(true);
+    button("back").onclick = () => this.order(false);
+    this.fit(this.items);
+    let previous = this.middle();
+    new ResizeObserver(() => {
+      const next = this.middle();
+      this.offset.x += next.x - previous.x;
+      this.offset.y += next.y - previous.y;
+      previous = next;
+      this.paint();
+    }).observe(this.canvas);
+  }
+
+  png(limit: number) { return this.painter.png(this.items, limit, this.background); }
+
+  private middle() { return { x: this.canvas.clientWidth / 2, y: this.canvas.clientHeight / 2 + 12 }; }
+  private screen(e: MouseEvent) {
+    const box = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - box.left, y: e.clientY - box.top };
+  }
+  private world(p: Point) { return { x: (p.x - this.offset.x) / this.zoom, y: (p.y - this.offset.y) / this.zoom }; }
+  private scale(factor: number, focus = this.middle()) {
+    const p = this.world(focus);
+    this.zoom = Math.max(.005, Math.min(12, this.zoom * factor));
+    this.offset = { x: focus.x - p.x * this.zoom, y: focus.y - p.y * this.zoom };
+    this.paint();
+  }
+  private fit(items: Item[]) {
+    const box = area(items), c = center(box), m = this.middle();
+    this.zoom = items.length ? Math.max(.005, Math.min(1, (this.canvas.clientWidth - 32) / box.width,
+      (this.canvas.clientHeight - 144) / box.height)) : 1;
+    this.offset = { x: m.x - c.x * this.zoom, y: m.y - c.y * this.zoom };
+    this.paint();
+  }
+  private paint(marquee?: ReturnType<typeof rectangle>) {
+    const spacing = 24 * this.zoom * 2 ** Math.ceil(Math.log2(.65 / this.zoom));
+    this.canvas.style.backgroundSize = `${spacing}px ${spacing}px`;
+    this.canvas.style.backgroundPosition = `${this.offset.x}px ${this.offset.y}px`;
+    button("fit").textContent = `${Math.round(this.zoom * 100)}%`;
+    get("empty").hidden = !!this.items.length || this.tool !== "select" || !!this.drag;
+    this.painter.screen(this.canvas, this.drag?.preview ?? this.items, this.selection, this.offset, this.zoom, marquee);
+  }
+  private cursor() {
+    this.canvas.style.cursor = this.drag?.mode === "pan" ? "grabbing" : this.space || this.tool === "pan" ? "grab" :
+      this.tool === "select" ? "default" : this.tool === "text" ? "text" : "crosshair";
+  }
+  private activate(tool: string) {
+    this.tool = tool;
+    for (const el of document.querySelectorAll<HTMLElement>("[data-tool]")) {
+      el.setAttribute("aria-pressed", String(el.dataset.tool === tool));
+    }
+    this.canvas.focus({ preventScroll: true });
+    this.cursor();
+    this.paint();
+  }
+
+  refresh() {
+    button("undo").disabled = !this.history.canUndo;
+    button("redo").disabled = !this.history.canRedo;
+    get("actions").hidden = !this.selection.size;
+    button("group").hidden = this.selection.size < 2;
+    button("ungroup").hidden = !this.items.some(i => this.selection.has(idOf(i)) && i.designer.groups?.length);
+    this.paint();
+    this.changed();
+  }
+  select(item?: Item) {
+    this.selection = new Set(item ? [idOf(item)] : []);
+    if (item) {
+      const p = center(visualBox(item)), m = this.middle();
+      this.offset = { x: m.x - p.x * this.zoom, y: m.y - p.y * this.zoom };
+    }
+    this.activate("select");
+    this.refresh();
+  }
+  private commit(next: Item[], selection = this.selection) {
+    this.history.commit(next);
+    this.selection = selection;
+    this.refresh();
+  }
+  update(item: Item) {
+    const previous = this.selected;
+    if (!previous || idOf(previous) !== idOf(item)) return;
+    const a = bounds(previous), b = bounds(item);
+    const geometryChanged = a.width !== b.width || a.height !== b.height ||
+      previous.designer.angle !== item.designer.angle;
+    const next = this.items.map(i => i !== previous ? i : geometryChanged ? attachFrame(item, this.items) : item);
+    this.commit(geometryChanged ? reconnect(next, this.selection) : next);
+  }
+  insert(value: SketchItem, fit = true) {
+    const item = attachFrame(create(value), this.items);
+    const items = item.kind === "frame" ? [item, ...this.items] : [...this.items, item];
+    this.activate("select");
+    this.commit(items, new Set([idOf(item)]));
+    if (fit) this.fit([item]);
+  }
+  nextPosition() {
+    if (!this.items.length) return { x: 0, y: 0 };
+    const b = area(this.items);
+    return { x: b.x + b.width + 48, y: b.y + 40 };
+  }
+  private step(redo: boolean) {
+    this.history.step(redo);
+    this.selection.clear();
+    this.refresh();
+  }
+  private remove() {
+    if (this.selection.size) this.commit(removeItems(this.items, this.selection), new Set());
+  }
+  private copy() {
+    if (!this.selection.size) return;
+    const { items, selection } = duplicate(this.items, this.selection);
+    this.commit(items, selection);
+  }
+  private group(ungroup: boolean) {
+    if (this.selection.size >= (ungroup ? 1 : 2)) this.commit(groupItems(this.items, this.selection, ungroup));
+  }
+  private order(front: boolean) {
+    const selected = (i: Item) => Number(this.selection.has(i.designer.parent || idOf(i)) === front);
+    this.commit([...this.items].sort((a, b) => selected(a) - selected(b)));
+  }
+  private pick(p: Point, target = false) {
+    const item = this.items.findLast(i => i.kind !== "frame" && (!target || ["rect", "ellipse", "image"].includes(i.kind))
+      && hit(i, p, 7 / this.zoom));
+    if (item?.designer.parent) return this.items.find(i => idOf(i) === item.designer.parent) ?? item;
+    return item ?? (target ? undefined : this.items.findLast(i => i.kind === "frame" && hit(i, p, 7 / this.zoom)));
+  }
+  private handle(p: Point) {
+    return this.selected ? handles(this.selected).findIndex(v => distance(p, v) <= 9 / this.zoom) : -1;
+  }
+  private down(e: PointerEvent) {
+    if (this.drag || e.button > 1) return;
+    this.canvas.focus({ preventScroll: true });
+    const screen = this.screen(e), start = this.world(screen);
+    const pan = this.space || e.button === 1 || this.tool === "pan";
+    if (!pan && this.tool === "text") return this.editText(start);
+    this.canvas.setPointerCapture(e.pointerId);
+    const g: Gesture = this.drag = { pointer: e.pointerId, mode: "pan", start, screen, offset: this.offset,
+      handle: this.handle(start), selection: new Set(this.selection) };
+    if (!pan && this.tool !== "select") {
+      g.mode = "draw";
+      this.selection.clear();
+      if (this.tool === "arrow") g.draft = create({ kind: "arrow", from: start, to: start, color: "#6554df" });
+      else if (this.tool === "stroke") g.draft = create({ kind: "stroke", points: [start] });
+      else g.draft = create({ kind: this.tool === "rect" ? "rect" : "ellipse", ...start, width: 1, height: 1 });
+    } else if (!pan && g.handle >= 0) g.mode = "resize";
+    else if (!pan) {
+      const item = this.pick(start);
+      if (item) {
+        g.mode = "move";
+        const has = this.selection.has(idOf(item));
+        if (!has && !e.shiftKey) this.selection.clear();
+        for (const member of groupMembers(this.items, item)) {
+          if (has && e.shiftKey) this.selection.delete(idOf(member));
+          else this.selection.add(idOf(member));
+        }
+      } else {
+        g.mode = "select";
+        if (!e.shiftKey) this.selection.clear();
+      }
+    }
+    this.cursor();
+    this.refresh();
+  }
+
+  private resize(item: Item, handle: number, p: Point): Item {
+    if (item.kind === "arrow") {
+      const target = this.pick(p, true)?.designer.id ?? "";
+      return handle === 0 ? detail({ ...item, from: { ...item.from, ...p } }, { start: target }) :
+        detail({ ...item, to: { ...item.to, ...p } }, { end: target });
+    }
+    if (item.kind === "stroke") return item;
+    const fixed = handles(item)[(handle + 2) % 4]!, angle = item.designer.angle ?? 0;
+    const c = center(rectangle(fixed, p));
+    const b = rectangle(rotate(fixed, c, -angle), rotate(p, c, -angle));
+    return { ...item, ...b, width: Math.max(1, b.width), height: Math.max(1, b.height) };
+  }
+  private draw(draft: Item, start: Point, p: Point): Item {
+    if (draft.kind === "stroke") return { ...draft, points: [...draft.points, p] };
+    if (draft.kind === "arrow") {
+      const a = this.pick(start, true), b = this.pick(p, true);
+      return detail({ ...draft, to: p }, { start: a?.designer.id ?? "", end: a !== b ? b?.designer.id ?? "" : "" });
+    }
+    const b = rectangle(start, p);
+    return { ...draft, ...b, width: Math.max(1, b.width), height: Math.max(1, b.height) };
+  }
+  private move(e: PointerEvent) {
+    const g = this.drag, screen = this.screen(e), p = this.world(screen);
+    if (!g) {
+      if (!this.space && this.tool === "select") this.canvas.style.cursor =
+        this.handle(p) >= 0 ? "nwse-resize" : this.pick(p) ? "move" : "default";
+      return;
+    }
+    if (g.pointer !== e.pointerId) return;
+    if (g.mode === "pan") {
+      this.offset = { x: g.offset.x + screen.x - g.screen.x, y: g.offset.y + screen.y - g.screen.y };
+    } else if (g.mode === "select") {
+      const box = rectangle(g.start, p);
+      this.selection = e.shiftKey ? new Set(g.selection) : new Set();
+      for (const i of this.items) if (!i.designer.parent && inside(box, center(visualBox(i)))) {
+        for (const member of groupMembers(this.items, i)) this.selection.add(idOf(member));
+      }
+      return this.paint(box);
+    } else if (g.mode === "draw" && g.draft) {
+      g.draft = attachFrame(this.draw(g.draft, g.start, p), this.items);
+      g.preview = reconnect([...this.items, g.draft], new Set([idOf(g.draft)]));
+    } else if (g.mode === "resize" && this.selected) {
+      const selected = this.selected;
+      const item = attachFrame(this.resize(selected, g.handle, p), this.items);
+      g.preview = reconnect(this.items.map(i => i === selected ? item : i), this.selection);
+    } else if (g.mode === "move" && this.selection.size && distance(g.screen, screen) > 2) {
+      g.preview = translate(this.items, this.selection, p.x - g.start.x, p.y - g.start.y);
+    }
+    this.paint();
+  }
+  private up(e: PointerEvent) {
+    const g = this.drag;
+    if (!g || g.pointer !== e.pointerId) return;
+    if (distance(g.screen, this.screen(e)) > 2) this.move(e);
+    this.drag = undefined;
+    if (g.draft && (!g.preview || distance(g.screen, this.screen(e)) <= 2 && g.draft.kind !== "stroke")) {
+      const p = { x: g.start.x + 144, y: g.start.y + (g.draft.kind === "arrow" ? 0 : 84) };
+      const item = g.draft.kind === "stroke" ? g.draft : this.draw(g.draft, g.start, p);
+      g.preview = reconnect([...this.items, attachFrame(item, this.items)], new Set([idOf(item)]));
+    }
+    if (g.draft && this.tool !== "stroke") {
+      this.selection = new Set([idOf(g.draft)]);
+      this.activate("select");
+    }
+    this.cursor();
+    if (g.preview) this.commit(g.preview);
+    else this.refresh();
+  }
+  private cancel() {
+    if (this.drag) {
+      this.offset = this.drag.offset;
+      this.selection = this.drag.selection;
+      this.drag = undefined;
+      this.refresh();
+    }
+    this.cursor();
+  }
+
+  private editText(p: Point, item?: Item) {
+    const target = item && (this.items.find(i => i.designer.parent === idOf(item) && i.kind === "text") ?? item);
+    const dialog = modal("text-editor"), input = get("caption") as HTMLTextAreaElement;
+    input.value = target?.kind === "text" ? target.text : target?.designer.caption ?? target?.name ?? "";
+    dialog.returnValue = "";
+    dialog.onclose = () => {
+      this.activate("select");
+      if (dialog.returnValue !== "apply") return;
+      const text = input.value;
+      if (target) this.commit(this.items.map(i => i !== target ? i :
+        target.kind === "text" ? { ...target, text } : detail(target, { caption: text })));
+      else if (text.trim()) {
+        const lines = text.split("\n"), ctx = this.canvas.getContext("2d")!;
+        ctx.font = "20px 'Segoe UI', 'Microsoft YaHei', sans-serif";
+        const width = lines.reduce((w, s) => Math.max(w, ctx.measureText(s).width + 4), 32);
+        this.insert({ kind: "text", ...p, text, width, height: lines.length * 28 }, false);
+      }
+    };
+    dialog.showModal();
+    input.select();
+  }
+  private key(e: KeyboardEvent) {
+    if (e.isComposing || isField(e.target) || document.querySelector("dialog[open]")) return;
+    const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+    if (k === "escape") {
+      if (this.drag) this.cancel();
+      else this.select();
+    } else if (this.drag) return;
+    else if (ctrl && (k === "z" || k === "y")) this.step(e.shiftKey || k === "y");
+    else if (ctrl && k === "a") {
+      this.selection = new Set(this.items.filter(i => !i.designer.parent).map(idOf));
+      this.refresh();
+    } else if (ctrl && k === "d") this.copy();
+    else if (ctrl && k === "g") this.group(e.shiftKey);
+    else if (ctrl || e.altKey) return;
+    else if (k === "delete" || k === "backspace") this.remove();
+    else if (k === " " && !(e.target instanceof HTMLButtonElement)) { this.space = true; this.cursor(); }
+    else if (k === "?") modal("shortcuts").showModal();
+    else if (k === "0") this.fit(this.items);
+    else if (keys[k]) this.activate(keys[k]);
+    else if (k.startsWith("arrow") && this.selection.size) {
+      const step = e.shiftKey ? 10 : 1;
+      this.commit(translate(this.items, this.selection, k === "arrowleft" ? -step : k === "arrowright" ? step : 0,
+        k === "arrowup" ? -step : k === "arrowdown" ? step : 0));
+    } else return;
+    e.preventDefault();
+  }
+}

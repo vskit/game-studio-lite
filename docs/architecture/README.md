@@ -27,7 +27,7 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 [Designer](../../tools/designer/) 是独立的创意画布，不依赖 Runtime、具体游戏或 AI 服务。Vite 构建静态页面，由本机 Node.js 服务在 `127.0.0.1` 提供。默认从空白草稿开始，首次保存时由服务在 `games/` 下生成独立项目，按 ID 重开。显式传入项目目录时服务只读写指定项目。所有项目通过 `core` 打开和保存，保存时核对修订号，避免旧标签页覆盖后续修改；保存期间的磁盘变化仍由 `core` 检查。
 
-画布由 React + Excalidraw 提供，字体由本地服务提供。`scene.ts` 在[通用草图](../specifications/design-brief.md)和原生元素之间转换，保留分组、旋转和绑定。游戏语义独立于白板形状。浏览器本地导出 PNG、Markdown 和 JSON，编辑器代码不进入游戏构建。
+画布使用原生 TypeScript 和 Canvas 2D，直接编辑[通用草图](../specifications/design-brief.md)。`model.ts` 处理几何、对象关系、历史和旧稿读取，可以脱离 DOM 测试；`board.ts` 处理指针、快捷键和视口；`paint.ts` 共用屏幕、PNG 和模型输入的绘制逻辑，网格和选区不进入导出。`main.ts` 连接项目、属性面板、导出和设计助手。原 `scene.ts` 仅保留旧版场景交换接口，新画布不依赖它或 Excalidraw。编辑器代码不进入游戏构建。
 
 可选的 `packages/ai` 仅由服务端使用。`GET /api/assistant` 只返回是否已配置；用户点击生成后，`POST /api/assistant` 提交文字及可选 PNG，通过 Responses API 生成策划或视觉稿。模型服务不接收项目路径、密钥以外的进程配置或项目原始文件。结果由用户确认是否加入项目。没有密钥时不阻塞编辑、保存或导出。
 

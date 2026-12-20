@@ -4,7 +4,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Designer · Game Studio Lite</title>
-    <script src="/assets/font-path.js"></script>
   </head>
   <body>
     <header class="studio">
@@ -25,8 +24,38 @@
     </header>
     <p id="error" role="alert" hidden></p>
     <main id="workspace" hidden>
-      <section class="editor" aria-label="草图编辑器">
-        <div id="board"></div>
+      <section class="editor studio" aria-label="草图编辑器">
+        <canvas id="board" tabindex="0" aria-label="设计画布"></canvas>
+        <div class="dock tools" role="group" aria-label="绘图工具">
+          <button data-tool="select" data-icon="select" aria-pressed="true" aria-label="选择" title="选择 (V)"></button>
+          <button data-tool="pan" data-icon="pan" aria-label="平移" title="平移 (H)"></button>
+          <i></i>
+          <button data-tool="rect" data-icon="rect" aria-label="矩形" title="矩形 (R)"></button>
+          <button data-tool="ellipse" data-icon="ellipse" aria-label="椭圆" title="椭圆 (O)"></button>
+          <button data-tool="arrow" data-icon="arrow" aria-label="箭头" title="箭头 (A) · 从对象拖到另一个对象进行绑定"></button>
+          <button data-tool="stroke" data-icon="stroke" aria-label="画笔" title="画笔 (P)"></button>
+          <button data-tool="text" data-icon="text" aria-label="文字" title="文字 (T)"></button>
+          <i></i>
+          <button id="image" data-icon="image" aria-label="插入参考图" title="插入参考图"></button>
+          <button id="frame" data-icon="frame" aria-label="添加画框" title="添加游戏画框"></button>
+        </div>
+        <div class="dock view" role="group" aria-label="画布视图">
+          <button id="zoom-out" data-icon="minus" aria-label="缩小" title="缩小"></button>
+          <button id="fit" title="适应全部内容 (0)" aria-label="适应全部内容">100%</button>
+          <button id="zoom-in" data-icon="plus" aria-label="放大" title="放大"></button>
+          <i></i>
+          <button id="undo" data-icon="undo" aria-label="撤销" title="撤销 (Ctrl+Z)" disabled></button>
+          <button id="redo" data-icon="redo" aria-label="重做" title="重做 (Ctrl+Shift+Z)" disabled></button>
+        </div>
+        <div class="dock actions" id="actions" role="group" aria-label="对象操作" hidden>
+          <button id="group" data-icon="group" title="组合 (Ctrl+G)" aria-label="组合"></button>
+          <button id="ungroup" data-icon="ungroup" title="取消组合 (Ctrl+Shift+G)" aria-label="取消组合"></button>
+          <button id="back" data-icon="back" title="置底" aria-label="置底"></button>
+          <button id="front" data-icon="front" title="置顶" aria-label="置顶"></button>
+          <button id="duplicate" data-icon="copy" title="创建副本 (Ctrl+D)" aria-label="创建副本"></button>
+          <button id="remove" data-icon="remove" title="删除 (Delete)" aria-label="删除"></button>
+        </div>
+        <div class="dock help"><button id="help" data-icon="help" title="操作帮助 (?)" aria-label="操作帮助"></button></div>
         <div id="empty" class="studio" hidden>
           <svg viewBox="0 0 150 86" width="150" height="86" aria-hidden="true">
             <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4">
@@ -47,13 +76,25 @@
       </section>
       <aside class="studio">
         <section>
-          <h2 data-icon="notes">设计说明<button id="frame" data-icon="frame">添加画框</button></h2>
+          <h2 data-icon="notes">设计说明</h2>
           <textarea id="notes" aria-label="设计说明" rows="5" placeholder="描述玩家目标、核心操作、胜负条件和美术方向…"></textarea>
         </section>
         <section id="inspector" hidden>
           <h2><span id="kind"></span>属性<button id="deselect" aria-label="取消选择" data-icon="close"></button></h2>
-          <label>对象名称<input id="name" placeholder="这个对象是什么？"></label>
+          <div class="row">
+            <label>对象名称<input id="name" placeholder="这个对象是什么？"></label>
+            <label id="color-field">颜色<input type="color" id="color"></label>
+          </div>
+          <div class="row" id="dimensions">
+            <label>宽<input id="w" type="number" min="1" required></label>
+            <label>高<input id="h" type="number" min="1" required></label>
+            <label id="angle-field">旋转 °<input id="angle" type="number" required></label>
+          </div>
           <label>行为与交互<textarea id="behavior" rows="3" placeholder="触发条件、动作和反馈…"></textarea></label>
+        </section>
+        <section>
+          <h2 data-icon="layers">画布对象<span id="count"></span></h2>
+          <div id="layers"></div>
         </section>
         <section id="assistant">
           <h2 data-icon="assistant">AI 设计助手<span id="connection">检查配置…</span></h2>
@@ -76,10 +117,6 @@
               <a id="download" download="visual.png">下载原图</a>
             </div>
           </div>
-        </section>
-        <section>
-          <h2 data-icon="layers">画布对象<span id="count"></span></h2>
-          <div id="layers"></div>
         </section>
         <section id="resources" hidden>
           <h2 data-icon="folder">项目素材</h2>
@@ -113,6 +150,31 @@
       <a download="brief.json" data-icon="layers">brief.json<span>结构化数据</span></a>
       <button id="copy" data-icon="copy" class="border">复制 AI 设计说明</button>
     </dialog>
-    <script type="module" src="/src/main.tsx"></script>
+    <dialog class="studio" id="text-editor" aria-label="编辑画布文字">
+      <form method="dialog">
+        <h2>画布文字</h2>
+        <textarea id="caption" rows="4" aria-label="画布文字" autofocus></textarea>
+        <div class="row">
+          <button value="cancel">取消</button>
+          <button class="primary" value="apply">确定</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="studio" id="shortcuts" aria-label="画布操作">
+      <form method="dialog"><h2>画布操作</h2><button aria-label="关闭" data-icon="close"></button></form>
+      <p>按住空格拖动画布，滚轮缩放，按 0 查看全部。按 Esc 取消操作或回到选择工具。</p>
+      <p>拖动绘制图形，双击图形编辑画面文字。箭头从一个对象拖到另一个对象即可绑定。拖动画框标题或边缘可移动其中的对象。</p>
+      <p>拖动空白处框选，Shift 点击多选。方向键微调，按住 Shift 每次移动 10 像素。</p>
+      <dl>
+        <dt>选择 / 平移</dt><dd>V / H</dd>
+        <dt>矩形 / 椭圆 / 箭头</dt><dd>R / O / A</dd>
+        <dt>画笔 / 文字</dt><dd>P / T</dd>
+        <dt>组合 / 取消组合</dt><dd>Ctrl+G / Ctrl+Shift+G</dd>
+        <dt>创建副本 / 删除</dt><dd>Ctrl+D / Delete</dd>
+        <dt>撤销 / 重做</dt><dd>Ctrl+Z / Ctrl+Shift+Z</dd>
+        <dt>保存</dt><dd>Ctrl+S</dd>
+      </dl>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

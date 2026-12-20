@@ -153,11 +153,6 @@ export function createDesignerServer(directory?: string, library = resolve("game
       }
       const path = url?.split("?")[0];
       const file = path === "/" ? "/index.html" : path;
-      if (method === "GET" && file && /^\/fonts\/[\w-]+\/[\w.-]+\.woff2$/.test(file)) {
-        const font = await readFile(new URL(`.${file}`, import.meta.resolve("@excalidraw/excalidraw")));
-        response.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "private, max-age=86400" });
-        return response.end(font);
-      }
       if (method === "GET" && file && (file === "/index.html" || /^\/assets\/[\w.-]+\.(js|css|woff2)$/.test(file))) {
         const content = await readFile(new URL(`./web${file}`, import.meta.url));
         const type = file.endsWith(".js") ? "text/javascript" : file.endsWith(".css") ? "text/css" : file.endsWith(".woff2") ? "font/woff2" : "text/html";

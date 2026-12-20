@@ -1,9 +1,21 @@
-import type { BinaryFileData, BinaryFiles } from "@excalidraw/excalidraw/types";
-import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { Sketch, SketchItem } from "@game-studio-lite/protocol";
 import { bounds } from "./document.js";
 
-export function metadata(el: ExcalidrawElement) {
+// 仅为旧项目和已有的 scene 调用方提供交换格式。新画布直接编辑 SketchItem。
+interface BinaryFileData { id: string; dataURL: string; mimeType: string; created: number }
+type BinaryFiles = Record<string, BinaryFileData>;
+type LegacyElement = {
+  id: string; x: number; y: number; width: number; height: number;
+  strokeColor: string; customData: Record<string, unknown>; isDeleted?: boolean;
+  [key: string]: unknown;
+} & (
+  | { type: "rectangle" | "diamond" | "ellipse" | "frame" }
+  | { type: "text"; text: string; originalText?: string }
+  | { type: "image"; fileId: string }
+  | { type: "arrow" | "line" | "freedraw"; points: number[][] }
+);
+
+export function metadata(el: LegacyElement) {
   const name = el.type === "frame" ? el.name : el.customData?.gslName;
   const behavior = el.customData?.gslBehavior;
   return {
@@ -24,7 +36,7 @@ export function importScene(sketch: Sketch) {
   const elements = sketch.items.map(item => {
     const raw = item.excalidraw;
     const native = raw && typeof raw === "object" && "id" in raw && typeof raw.id === "string"
-      ? raw as ExcalidrawElement : undefined;
+      ? raw as LegacyElement : undefined;
     const id = native?.id ?? crypto.randomUUID();
     originals.set(id, item);
     const customData = { ...native?.customData, gslName: item.name ?? "", gslBehavior: item.behavior ?? "" };
@@ -52,11 +64,10 @@ export function importScene(sketch: Sketch) {
       }
     }
   });
-  // Excalidraw 的 restoreElements 会给这些历史图元补上版本、排序等默认字段。
-  return { elements: elements as ExcalidrawElement[], files, originals };
+  return { elements: elements as LegacyElement[], files, originals };
 }
 
-export function kind(el: ExcalidrawElement): SketchItem["kind"] {
+export function kind(el: LegacyElement): SketchItem["kind"] {
   switch (el.type) {
     case "ellipse": case "image": case "text": case "arrow": case "frame": return el.type;
     case "freedraw": case "line": return "stroke";
@@ -65,11 +76,11 @@ export function kind(el: ExcalidrawElement): SketchItem["kind"] {
 }
 
 /** 原生图元作为扩展字段；导出通用的 v2 几何投影供不依赖编辑器的工具使用。 */
-export function exportScene(sketch: Sketch, elements: readonly ExcalidrawElement[], files: BinaryFiles,
+export function exportScene(sketch: Sketch, elements: readonly LegacyElement[], files: BinaryFiles,
   originals: Map<string, SketchItem>): Sketch {
   const items = elements.filter(el => !el.isDeleted).map((el): SketchItem => {
     const original = originals.get(el.id);
-    const common: { color?: string; name: string; behavior: string; excalidraw: ExcalidrawElement } =
+    const common: { color?: string; name: string; behavior: string; excalidraw: LegacyElement } =
       { ...original, ...metadata(el), excalidraw: el };
     if (/^#[0-9a-f]{6}$/i.test(el.strokeColor)) common.color = el.strokeColor;
     else delete common.color;
@@ -82,7 +93,7 @@ export function exportScene(sketch: Sketch, elements: readonly ExcalidrawElement
       }
       case "text": return { ...common, ...box, kind: "text", text: el.originalText ?? el.text };
       case "arrow": case "line": case "freedraw": {
-        const points = el.points.map(([x, y], i) => ({
+        const points = el.points.map(([x = 0, y = 0], i) => ({
           ...(original?.kind === "stroke" ? original.points[i] : {}), x: el.x + x, y: el.y + y,
         }));
         if (el.type === "arrow") {

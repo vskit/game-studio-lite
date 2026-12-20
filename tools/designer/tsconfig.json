@@ -4,9 +4,8 @@
     "composite": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "jsx": "react-jsx",
     "skipLibCheck": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2022", "ES2023.Array", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
     "rootDir": "src",
     "outDir": "dist",
@@ -17,5 +16,5 @@
     { "path": "../../packages/protocol" },
     { "path": "../../packages/core" }
   ],
-  "include": ["src/**/*.ts", "src/**/*.tsx"]
+  "include": ["src/**/*.ts"]
 }

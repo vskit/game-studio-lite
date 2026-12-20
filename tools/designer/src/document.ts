@@ -81,13 +81,31 @@ export function markdown({ name, notes, assets, sketch }: Draft & { assets: stri
     `# ${literal(name)} · 游戏设计`, "", "## 设计说明", "", literal(notes) || "尚未填写", "",
   ];
   if (sketch.items.length) lines.push("## 画布", "", "![设计草图](sketch.png)", "",
-    "以下为画布世界坐标，向右为 X 正方向，向下为 Y 正方向。旋转、分组及绑定以草图和原生图元为准。", "",
+    "以下为画布世界坐标，向右为 X 正方向，向下为 Y 正方向。连线表示设计意图，不是执行规则。", "",
     "## 对象与交互（从底层到顶层）", "");
+  const references = new Map<string, string>();
+  sketch.items.forEach((item, index) => {
+    const d = item.designer;
+    if (d && typeof d === "object" && "id" in d && typeof d.id === "string") {
+      references.set(d.id, `${index + 1}. ${literal(label(item))}`);
+    }
+  });
   sketch.items.forEach((item, index) => {
     const b = bounds(item);
     const location = item.kind === "arrow" ? `${pos(item.from)} → ${pos(item.to)}`
       : `${pos(b)}，${Math.round(b.width)} × ${Math.round(b.height)}`;
     lines.push(`${index + 1}. ${literal(label(item))}（${names[item.kind]}）：${location}`);
+    const d = item.designer;
+    if (d && typeof d === "object") {
+      if ("caption" in d && typeof d.caption === "string" && d.caption && d.caption !== item.name) {
+        lines.push(`   - 画面文字：${literal(d.caption)}`);
+      }
+      if (item.kind === "arrow") {
+        const from = "start" in d && typeof d.start === "string" && references.get(d.start);
+        const to = "end" in d && typeof d.end === "string" && references.get(d.end);
+        if (from || to) lines.push(`   - 连接：${from || pos(item.from)} → ${to || pos(item.to)}`);
+      }
+    }
     if (item.kind === "text" && item.name) lines.push(`   - 文字：${literal(item.text)}`);
     if (item.behavior?.trim()) lines.push(`   - 行为与交互：${literal(item.behavior)}`);
   });
