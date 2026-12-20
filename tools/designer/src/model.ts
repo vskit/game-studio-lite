@@ -111,6 +111,20 @@ export function visualBox(item: Item): Box {
   return { x: b.x + (b.width - width) / 2, y: b.y + (b.height - height) / 2, width, height };
 }
 
+/** 从拖动起点计算绝对位移，避免反复舍入产生漂移；多选只对齐一个共同锚点。 */
+export function snapMove(items: Item[], ids: Ids, delta: Point, zoom: number) {
+  const step = gridStep(zoom);
+  let x = Infinity, y = Infinity;
+  for (const item of items) if (ids.has(idOf(item))) {
+    const box = visualBox(item);
+    x = Math.min(x, box.x);
+    y = Math.min(y, box.y);
+  }
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return { delta };
+  const guide = { x: Math.round((x + delta.x) / step) * step, y: Math.round((y + delta.y) / step) * step };
+  return { delta: { x: guide.x - x, y: guide.y - y }, guide };
+}
+
 export function nearSegment(p: Point, a: Point, b: Point, pad: number) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));

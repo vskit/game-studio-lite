@@ -162,7 +162,7 @@ export class Painter {
     }
   }
 
-  screen(canvas: HTMLCanvasElement, items: Item[], selection: Ids, offset: Point, zoom: number, marquee?: Box) {
+  screen(canvas: HTMLCanvasElement, items: Item[], selection: Ids, offset: Point, zoom: number, marquee?: Box, guide?: Point) {
     const ctx = canvas.getContext("2d")!, ratio = window.devicePixelRatio;
     const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
     if (width !== canvas.width || height !== canvas.height) { canvas.width = width; canvas.height = height; }
@@ -190,6 +190,22 @@ export class Painter {
       ctx.fillStyle = "#6554df14";
       ctx.fillRect(marquee.x, marquee.y, marquee.width, marquee.height);
       ctx.strokeRect(marquee.x, marquee.y, marquee.width, marquee.height);
+    }
+    if (guide) {
+      ctx.save();
+      ctx.setLineDash([5 / zoom, 4 / zoom]);
+      ctx.lineWidth = 1 / zoom;
+      ctx.strokeStyle = ctx.fillStyle = "#b03899";
+      ctx.beginPath();
+      ctx.moveTo(guide.x, -offset.y / zoom);
+      ctx.lineTo(guide.x, (canvas.clientHeight - offset.y) / zoom);
+      ctx.moveTo(-offset.x / zoom, guide.y);
+      ctx.lineTo((canvas.clientWidth - offset.x) / zoom, guide.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(guide.x, guide.y, 4 / zoom, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
   }
 

@@ -4,7 +4,8 @@ import { assertSketch } from "@game-studio-lite/protocol";
 import { editable, markdown } from "@game-studio-lite/designer/document";
 import { regularize } from "@game-studio-lite/designer/regularize";
 import {
-  History, SceneBook, duplicate, erase, groupItems, groupMembers, hit, idOf, loadItems, polygon, reconnect, removeItems, savePages, translate, visualBox,
+  History, SceneBook, duplicate, erase, gridStep, groupItems, groupMembers, hit, idOf, loadItems, polygon,
+  reconnect, removeItems, savePages, snapMove, translate, visualBox,
 } from "@game-studio-lite/designer/model";
 import route from "../examples/route-map/design/brief.json" with { type: "json" };
 import sprout from "../examples/sprout/design/brief.json" with { type: "json" };
@@ -13,6 +14,33 @@ import flow from "../examples/scene-flow/design/brief.json" with { type: "json" 
 const sketch = items => ({ formatVersion: 2, items });
 const ids = (...values) => new Set(values);
 const port = { kind: "rect", x: -100, y: 0, width: 80, height: 40, name: "起点" };
+
+test("Ctrl 拖动按当前网格吸附，覆盖负坐标、缩放、旋转选区和组内相对位置", () => {
+  const items = loadItems(sketch([
+    { ...port, designer: { id: "a", angle: Math.PI / 2 } },
+    { ...port, x: 44, y: -50, designer: { id: "b" } },
+  ]));
+  const selection = ids("a", "b");
+  const delta = { x: 15, y: 18 };
+  const snap = snapMove(items, selection, delta, 1);
+  assert.equal(gridStep(1), 24);
+  assert.deepEqual(snap.guide, { x: -72, y: -24 });
+  for (const zoom of [.125, .5, 1, 2, 6]) {
+    const { delta: shift, guide } = snapMove(items, selection, delta, zoom);
+    const moved = translate(items, selection, shift.x, shift.y);
+    const step = gridStep(zoom);
+    assert.equal(Math.abs(guide.x % step), 0);
+    assert.equal(Math.abs(guide.y % step), 0);
+    assert.ok(Math.abs(shift.x - delta.x) <= step / 2);
+    assert.ok(Math.abs(shift.y - delta.y) <= step / 2);
+    // 绕中心旋转后重新求外接框，cos(π/2) 的浮点误差会传递到边界。
+    assert.ok(Math.abs(visualBox(moved[0]).x - guide.x) < 1e-9);
+    assert.ok(Math.abs(moved[1].y - guide.y) < 1e-9);
+    assert.equal(moved[1].x - moved[0].x, 144);
+    assert.equal(moved[1].y - moved[0].y, -50);
+  }
+  assert.deepEqual(delta, { x: 15, y: 18 });
+});
 
 test("智能框选匹配抖动直线、反向椭圆、不均匀采样的矩形和三角形，仅处理完整笔画", () => {
   const pen = coords => ({ kind: "stroke", color: "#123456", behavior: "点击",

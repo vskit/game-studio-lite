@@ -40,7 +40,7 @@
       <section class="editor studio" aria-label="草图编辑器">
         <canvas id="board" tabindex="0" aria-label="设计画布"></canvas>
         <div class="dock tools" role="group" aria-label="绘图工具">
-          <button data-tool="select" data-icon="select" aria-pressed="true" aria-label="选择" title="选择 (V)"></button>
+          <button data-tool="select" data-icon="select" aria-pressed="true" aria-label="选择" title="选择 (V) · 拖动时按住 Ctrl 吸附网格"></button>
           <button data-tool="pan" data-icon="pan" aria-label="平移" title="平移 (H)"></button>
           <i></i>
           <button data-tool="rect" data-icon="rect" aria-label="矩形" title="矩形 (R)"></button>
@@ -217,7 +217,7 @@
       <form method="dialog"><h2>画布操作</h2><button aria-label="关闭" data-icon="close"></button></form>
       <p>按住空格拖动画布，滚轮缩放，按 0 查看全部。按 Esc 取消操作或回到选择工具。</p>
       <p>拖动绘制图形，双击图形编辑画面文字。箭头从一个对象拖到另一个对象即可绑定。拖动画框标题或边缘可移动其中的对象。</p>
-      <p>拖动空白处框选，Shift 点击多选。方向键微调，按住 Shift 每次移动 10 像素。</p>
+      <p>拖动空白处框选，Shift 点击多选。移动时按住 Ctrl（Mac 用 ⌘），选区左上角吸附最近的网格交点，松开恢复自由移动。方向键微调，按住 Shift 每次移动 10 像素。</p>
       <p>按 S 智能框选，完整框住手绘直线或单笔闭合图形，松开后转成可编辑图形。未识别的笔画保持原样。按 E 擦除整个对象，画框不会被擦除。</p>
       <dl>
         <dt>选择 / 平移</dt><dd>V / H</dd>

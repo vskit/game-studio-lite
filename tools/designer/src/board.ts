@@ -2,7 +2,7 @@ import type { Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
 import { bounds, shapes } from "./document.js";
 import {
   SceneBook, attachFrame, center, create, detail, distance, duplicate, erase, groupItems, groupMembers, hit, idOf,
-  inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Brush, type Grid, type Shape, type Item,
+  inside, reconnect, rectangle, removeItems, rotate, snapMove, translate, visualBox, type Brush, type Grid, type Shape, type Item,
 } from "./model.js";
 import { area, handles, ink, Painter } from "./paint.js";
 import { regularize } from "./regularize.js";
@@ -17,6 +17,7 @@ interface Gesture {
   pointer: number;
   mode: "pan" | "move" | "resize" | "select" | "draw" | "erase" | "smart";
   last?: Point;
+  guide?: Point;
   start: Point;
   screen: Point;
   offset: Point;
@@ -84,6 +85,7 @@ export class Board {
     };
     document.addEventListener("keydown", e => this.key(e));
     document.addEventListener("keyup", e => {
+      this.modifier(e);
       if (e.code === "Space") { this.space = false; this.cursor(); }
     });
     window.addEventListener("blur", () => { this.space = false; this.cancel(); });
@@ -205,7 +207,7 @@ export class Board {
   private paint(marquee?: ReturnType<typeof rectangle>) {
     button("fit").textContent = `${Math.round(this.zoom * 100)}%`;
     get("empty").hidden = !!this.items.length || this.tool !== "select" || !!this.drag;
-    this.painter.screen(this.canvas, this.drag?.preview ?? this.items, this.selection, this.offset, this.zoom, marquee);
+    this.painter.screen(this.canvas, this.drag?.preview ?? this.items, this.selection, this.offset, this.zoom, marquee, this.drag?.guide);
   }
   private cursor() {
     this.canvas.style.cursor = this.drag?.mode === "pan" ? "grabbing" : this.space || this.tool === "pan" ? "grab" :
@@ -374,6 +376,24 @@ export class Board {
     const b = rectangle(start, p);
     return { ...draft, ...b, width: Math.max(1, b.width), height: Math.max(1, b.height) };
   }
+  private moveSelection(g: Gesture, p: Point, snap: boolean) {
+    g.last = p;
+    delete g.guide;
+    let delta = { x: p.x - g.start.x, y: p.y - g.start.y };
+    if (snap) {
+      const result = snapMove(this.items, this.selection, delta, this.zoom);
+      delta = result.delta;
+      if (result.guide) g.guide = result.guide;
+    }
+    g.preview = delta.x || delta.y ? translate(this.items, this.selection, delta.x, delta.y) : this.items;
+  }
+  private modifier(e: KeyboardEvent) {
+    const g = this.drag;
+    if (g?.mode === "move" && g.last && (e.key === "Control" || e.key === "Meta")) {
+      this.moveSelection(g, g.last, e.ctrlKey || e.metaKey);
+      this.paint();
+    }
+  }
   private move(e: PointerEvent) {
     const g = this.drag, screen = this.screen(e), p = this.world(screen);
     if (!g) {
@@ -403,15 +423,15 @@ export class Board {
       const selected = this.selected;
       const item = attachFrame(this.resize(selected, g.handle, p), this.items);
       g.preview = reconnect(this.items.map(i => i === selected ? item : i), this.selection);
-    } else if (g.mode === "move" && this.selection.size && distance(g.screen, screen) > 2) {
-      g.preview = translate(this.items, this.selection, p.x - g.start.x, p.y - g.start.y);
+    } else if (g.mode === "move" && this.selection.size && (g.last || distance(g.screen, screen) > 2)) {
+      this.moveSelection(g, p, e.ctrlKey || e.metaKey);
     }
     this.paint();
   }
   private up(e: PointerEvent) {
     const g = this.drag;
     if (!g || g.pointer !== e.pointerId) return;
-    if (distance(g.screen, this.screen(e)) > 2) this.move(e);
+    if (distance(g.screen, this.screen(e)) > 2 || g.mode === "move" && g.last) this.move(e);
     this.drag = undefined;
     if (g.mode === "smart") {
       const result = regularize(this.items, rectangle(g.start, this.world(this.screen(e))));
@@ -470,7 +490,7 @@ export class Board {
     if (k === "escape") {
       if (this.drag) this.cancel();
       else this.select();
-    } else if (this.drag) return;
+    } else if (this.drag) return this.modifier(e);
     else if (ctrl && (k === "z" || k === "y")) this.step(e.shiftKey || k === "y");
     else if (ctrl && k === "a") {
       this.selection = new Set(this.items.filter(i => !i.designer.parent).map(idOf));
