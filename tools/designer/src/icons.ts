@@ -1,4 +1,5 @@
 const paths: Record<string, string> = {
+  smart: "M3 9V3h6M3 15v6h6M21 15v6h-6M21 9V3h-6M12 6q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z",
   line: "M4 20 20 4",
   triangle: "M12 3 22 20H2Z",
   diamond: "M12 2 22 12 12 22 2 12Z",

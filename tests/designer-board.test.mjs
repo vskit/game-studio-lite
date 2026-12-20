@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { editable, markdown } from "@game-studio-lite/designer/document";
+import { regularize } from "@game-studio-lite/designer/regularize";
 import {
   History, SceneBook, duplicate, erase, groupItems, groupMembers, hit, idOf, loadItems, polygon, reconnect, removeItems, savePages, translate, visualBox,
 } from "@game-studio-lite/designer/model";
@@ -12,6 +13,32 @@ import flow from "../examples/scene-flow/design/brief.json" with { type: "json" 
 const sketch = items => ({ formatVersion: 2, items });
 const ids = (...values) => new Set(values);
 const port = { kind: "rect", x: -100, y: 0, width: 80, height: 40, name: "起点" };
+
+test("智能框选匹配抖动直线、反向椭圆、不均匀采样的矩形和三角形，仅处理完整笔画", () => {
+  const pen = coords => ({ kind: "stroke", color: "#123456", behavior: "点击",
+    points: coords.map(([x, y]) => ({ x, y })) });
+  const items = loadItems(sketch([
+    pen([[0, 3], [12, 1], [48, 4], [100, 2]]),
+    pen(Array.from({ length: 40 }, (_, i) => [60 + 54 * Math.cos(i * -.16), 33 + 24 * Math.sin(i * -.16)])),
+    pen([[48, 2], [50, 1], [52, 1], [102, 2], [99, 96], [2, 97], [1, 2], [47, 1]]),
+    pen([[50, 1], [99, 98], [0, 98], [48, 3]]),
+    pen([[0, 10], [60, 50], [40, 60], [75, 90], [12, 55]]),
+    pen([[-20, 40], [32, 41], [80, 40]]), port,
+  ]));
+  const region = { x: 0, y: 0, width: 120, height: 100 };
+  const result = regularize(items, region);
+  assert.equal(result.selection.size, 4);
+  assert.deepEqual(result.items.map(i => i.kind), ["arrow", "ellipse", "rect", "rect", "stroke", "stroke", "rect"]);
+  assert.equal(result.items[0].designer.line, true);
+  assert.equal(result.items[0].from.y, result.items[0].to.y);
+  assert.equal(result.items[3].designer.shape, "triangle");
+  assert.deepEqual(result.items.map(idOf), items.map(idOf));
+  assert.equal(result.items[1].color, "#123456");
+  assert.equal(result.items[2].behavior, "点击");
+  assertSketch(sketch(result.items));
+  for (const i of [4, 5, 6]) assert.equal(result.items[i], items[i]);
+  assert.equal(regularize(result.items, region).items, result.items);
+});
 
 test("多边形显示、命中与连线使用同一边界，无向线在交接时不变成箭头", () => {
   for (const [shape, vertices] of [["triangle", 3], ["diamond", 4], ["hexagon", 6], ["star", 10]]) {

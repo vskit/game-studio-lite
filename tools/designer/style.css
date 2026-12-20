@@ -35,6 +35,8 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
 #brush-settings { top: 74px; gap: 10px; padding: 6px 12px; }
 #weight { width: min(120px, 28cqw); padding: 0; accent-color: var(--accent); }
 #weight-value { width: 42px; font-size: 13px; color: var(--muted); }
+#canvas-hint { position: absolute; pointer-events: none; bottom: 78px; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 90%; background: #30364b; color: white; border-radius: 8px; padding: 7px 14px; font-size: 13px; }
 .view { left: 18px; bottom: 18px; }
 .help { right: 18px; bottom: 18px; }
 .actions { right: 80px; bottom: 18px; }
@@ -52,6 +54,7 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
   .tools i { display: none; }
   .editor .tools button { width: 100%; }
   #brush-settings { top: 102px; }
+  #canvas-hint { bottom: 125px; }
   .dock i { margin: 0 2px; }
 }
 #error { margin: 0; padding: 10px 22px; background: #fff0ed; color: #a2392f; overflow-wrap: anywhere; }

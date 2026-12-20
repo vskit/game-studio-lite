@@ -5,16 +5,17 @@ import {
   inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Brush, type Shape, type Item,
 } from "./model.js";
 import { area, handles, Painter } from "./paint.js";
+import { regularize } from "./regularize.js";
 
 const get = (id: string) => document.getElementById(id)!;
 const button = (id: string) => get(id) as HTMLButtonElement;
 const modal = (id: string) => get(id) as HTMLDialogElement;
-const keys: Record<string, string> = { v: "select", h: "pan", r: "rect", o: "ellipse", a: "arrow", p: "stroke", t: "text", l: "line", e: "erase" };
+const keys: Record<string, string> = { v: "select", h: "pan", r: "rect", o: "ellipse", a: "arrow", p: "stroke", t: "text", l: "line", e: "erase", s: "smart" };
 const isField = (el: EventTarget | null) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
 
 interface Gesture {
   pointer: number;
-  mode: "pan" | "move" | "resize" | "select" | "draw" | "erase";
+  mode: "pan" | "move" | "resize" | "select" | "draw" | "erase" | "smart";
   last?: Point;
   start: Point;
   screen: Point;
@@ -33,6 +34,7 @@ export class Board {
   private offset = { x: 0, y: 0 };
   private zoom = 1;
   private tool = "select";
+  private hintTimer = 0;
   private space = false;
   private drag: Gesture | undefined;
   private background: string;
@@ -191,9 +193,17 @@ export class Board {
     this.canvas.style.cursor = this.drag?.mode === "pan" ? "grabbing" : this.space || this.tool === "pan" ? "grab" :
       this.tool === "select" ? "default" : this.tool === "text" ? "text" : this.tool === "erase" ? "var(--eraser)" : "crosshair";
   }
+  private hint(text: string) {
+    const el = get("canvas-hint");
+    window.clearTimeout(this.hintTimer);
+    el.hidden = !text;
+    el.textContent = text;
+    if (text) this.hintTimer = window.setTimeout(() => { el.hidden = true; }, 3200);
+  }
   private activate(tool: string) {
     if (this.drag) this.cancel();
     this.tool = tool;
+    this.hint(tool === "smart" ? "拖框包住完整笔画，松开自动规整" : "");
     get("brush-settings").hidden = tool !== "stroke";
     if (tool !== "select" && this.selection.size) {
       this.selection.clear();
@@ -288,7 +298,9 @@ export class Board {
     this.canvas.setPointerCapture(e.pointerId);
     const g: Gesture = this.drag = { pointer: e.pointerId, mode: "pan", start, screen, offset: this.offset,
       handle: this.handle(start), selection: new Set(this.selection) };
-    if (!pan && this.tool === "erase") {
+    if (!pan && this.tool === "smart") {
+      g.mode = "smart";
+    } else if (!pan && this.tool === "erase") {
       g.mode = "erase";
       g.preview = erase(this.items, start, start, 9 / this.zoom);
       g.last = start;
@@ -360,6 +372,8 @@ export class Board {
     } else if (g.mode === "erase") {
       if (g.last && distance(g.last, p) > 0) g.preview = erase(g.preview ?? this.items, g.last, p, 9 / this.zoom);
       g.last = p;
+    } else if (g.mode === "smart") {
+      return this.paint(rectangle(g.start, p));
     } else if (g.mode === "select") {
       const box = rectangle(g.start, p);
       this.selection = e.shiftKey ? new Set(g.selection) : new Set();
@@ -384,6 +398,13 @@ export class Board {
     if (!g || g.pointer !== e.pointerId) return;
     if (distance(g.screen, this.screen(e)) > 2) this.move(e);
     this.drag = undefined;
+    if (g.mode === "smart") {
+      const result = regularize(this.items, rectangle(g.start, this.world(this.screen(e))));
+      this.activate("select");
+      this.commit(result.items, result.selection);
+      this.hint(result.selection.size ? `已规整 ${result.selection.size} 笔 · Ctrl+Z 撤销` : "未识别到完整的规则笔画，原稿未变");
+      return;
+    }
     if (g.draft && (!g.preview || distance(g.screen, this.screen(e)) <= 2 && g.draft.kind !== "stroke")) {
       const p = { x: g.start.x + 144, y: g.start.y + (g.draft.kind === "arrow" ? 0 : 84) };
       const item = g.draft.kind === "stroke" ? g.draft : this.draw(g.draft, g.start, p);
