@@ -12,7 +12,7 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 - `protocol`：校验已解析的项目清单、设计说明和素材路径，不访问文件系统。
 - `core`：通过 `protocol` 的公开入口校验数据，使用 Node.js 文件系统打开、保存项目和定位素材，不依赖特定 UI。
-- [runtime](../../packages/runtime/README.md)：框架源码与测试，保留包名 `game-framework-lite`。游戏只从公开入口导入；运行时不依赖任何 Studio 工具和项目管理包。
+- [framework](../../packages/framework/README.md)：共享游戏框架，保留包名 `game-framework-lite`。Runtime、渲染器和平台宿主与开发期验收、构建工具分开。框架不依赖任何 Studio 工具和项目管理包。
 - `ai`：适配模型服务。离线编辑、校验和回放不以模型服务为前提。
 - `ui`：多个工具实际复用的界面组件。
 - `cli`：供人和自动化调用的命令行入口，调用已有能力，不复制业务逻辑。
@@ -49,11 +49,11 @@ v2 的 `layout` 是交接方式，不是第三套玩法模型。Designer 通过�
 
 云芽跳跳使用仓库固定路径的薄驱动调用真实玩法，不将测试代码打入游戏。其他项目只接受已确认的声明式方案，报告不决定模块加载路径。[报告](../specifications/test-report.md)带有版本、输入和预期，重放不依赖原型目录。此能力只覆盖模型检查点，不包括渲染和真机验证。
 
-## Runtime 接入
+## Framework 与 Runtime 接入
 
 先读 [Runtime 设计沿革与接入范围](runtime.md)。注意两个「核心」：Studio 的 `@game-studio-lite/core` 用 Node.js 管理项目文件；原框架的 `game-framework-lite` 核心推进游戏逻辑，不读 Studio 项目目录。前者可以在构建阶段检查项目，后者随游戏运行。
 
-[云芽跳跳](../../examples/sprout/) 沿用原框架的跳台示例玩法，通过 npm 工作区链接使用 [Runtime](../../packages/runtime/)，不依赖相邻仓库或预制安装包。`src/model.ts` 只推进一帧玩法；`src/session.ts` 用 `FixedStep` 以 60 Hz 推进逻辑、记录方向变化并重放；`src/main.ts` 连接输入和 `attachCanvas`；`src/scene.ts` 根据状态绘制角色和浮岛。装饰动画不影响玩法。
+[云芽跳跳](../../examples/sprout/) 沿用原框架的跳台示例玩法，通过 npm 工作区链接使用 [Runtime](../../packages/framework/runtime/) 和 [Web 宿主](../../packages/framework/platforms/web/)，不依赖相邻仓库或预制安装包。`src/model.ts` 只推进一帧玩法；`src/session.ts` 用 `FixedStep` 以 60 Hz 推进逻辑、记录方向变化并重放；`src/main.ts` 连接输入和 `attachCanvas`；`src/scene.ts` 根据状态绘制角色和浮岛。装饰动画不影响玩法。
 
 `core` 只在游戏构建前检查项目和素材。浏览器运行时不加载设计概要、编辑工具、Vite 或 Node.js 模块。[固定输入测试](../../tests/sprout.test.mjs)使用框架的 `InputTape` 和 `playback` 比对同一版本的玩法状态，不承诺不同版本的录像兼容。
 

@@ -12,6 +12,7 @@
   "references": [
     { "path": "../../packages/ai" },
     { "path": "../../packages/core" },
+    { "path": "../../packages/framework" },
     { "path": "../designer" }
   ],
   "include": ["src"]

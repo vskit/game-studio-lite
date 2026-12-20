@@ -1,0 +1,49 @@
+{
+  "name": "game-framework-lite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/runtime/index.d.ts",
+  "files": ["dist/runtime", "dist/renderers", "dist/platforms/web", "dist/platforms/mini", "dist/acceptance/index.*", "build/render.*", "build/laya.mjs"],
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": { "types": "./dist/runtime/index.d.ts", "import": "./dist/runtime/index.js" },
+    "./web": { "types": "./dist/platforms/web/canvas.d.ts", "import": "./dist/platforms/web/canvas.js" },
+    "./web/canvas": { "types": "./dist/platforms/web/canvas.d.ts", "import": "./dist/platforms/web/canvas.js" },
+    "./web/canvas-view": { "types": "./dist/renderers/canvas-view.d.ts", "import": "./dist/renderers/canvas-view.js" },
+    "./web/controls": { "types": "./dist/platforms/web/controls.d.ts", "import": "./dist/platforms/web/controls.js" },
+    "./web/laya": { "types": "./dist/renderers/laya.d.ts", "import": "./dist/renderers/laya.js" },
+    "./web/pixi": { "types": "./dist/renderers/pixi.d.ts", "import": "./dist/renderers/pixi.js" },
+    "./web/platform": { "types": "./dist/platforms/web/platform.d.ts", "import": "./dist/platforms/web/platform.js" },
+    "./web/regions": { "types": "./dist/renderers/regions.d.ts", "import": "./dist/renderers/regions.js" },
+    "./web/sprites": { "types": "./dist/renderers/sprites.d.ts", "import": "./dist/renderers/sprites.js" },
+    "./mini/api": { "types": "./dist/platforms/mini/api.d.ts", "import": "./dist/platforms/mini/api.js" },
+    "./mini/host": { "types": "./dist/platforms/mini/host.d.ts", "import": "./dist/platforms/mini/host.js" },
+    "./mini/services": { "types": "./dist/platforms/mini/services.d.ts", "import": "./dist/platforms/mini/services.js" },
+    "./acceptance": { "types": "./dist/acceptance/index.d.ts", "import": "./dist/acceptance/index.js" },
+    "./vite": { "types": "./build/render.d.mts", "import": "./build/render.mjs" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "pack:framework": "node build/pack.mjs",
+    "verify:package": "node build/verify-package.mjs",
+    "stress": "node --expose-gc build/stress.mjs",
+    "verify:stability": "npm run stress && node build/size.mjs",
+    "check": "tsc -p tsconfig.mini.json --noEmit && tsc -p tsconfig.tests.json && npm test",
+    "test": "node --test \"tests/*.test.ts\"",
+    "verify": "npm run build && npm run check && npm run verify:stability && npm run verify:package"
+  },
+  "peerDependencies": { "pixi.js": "^8.23.0" },
+  "peerDependenciesMeta": { "pixi.js": { "optional": true } },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@types/node": "^24.0.0",
+    "pixi.js": "8.23.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4"
+  }
+}

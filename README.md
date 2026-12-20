@@ -4,7 +4,7 @@
 
 接手开发时，先读 [Studio 产品总纲](docs/product/README.md)，了解工具分工和交接方式，再对照[开发路线](docs/roadmap/README.md)确认当前进度。[Runtime 设计沿革](docs/architecture/runtime.md)解释原框架如何解耦引擎、控制包体和验证玩法；[Designer 设计](docs/product/designer.md)解释如何从空白画布交接设计稿。
 
-目前可用 [Designer](tools/designer/) 离线编辑设计稿，用 [Developer](tools/developer/) 生成可玩原型，用 [Tester](tools/tester/) 重放固定输入并定位差异。[Runtime 源码](packages/runtime/)在本仓库维护，保留包名 `game-framework-lite` 和 1.0.0 公开接口。
+目前可用 [Designer](tools/designer/) 离线编辑设计稿，用 [Developer](tools/developer/) 生成可玩原型，用 [Tester](tools/tester/) 重放固定输入并定位差异。[Framework 源码](packages/framework/)在本仓库维护，保留包名 `game-framework-lite` 和 1.0.0 公开接口。
 
 ## 打开工作台
 
@@ -25,11 +25,13 @@ npm ci
 npm run check
 ```
 
-`npm run check` 执行类型检查、工作区编译、Runtime 和 Studio 测试、Workbench、Designer 和示例游戏构建。读写测试使用临时副本，不需要外部 AI 服务。首次安装 npm 依赖可能需要联网。由旧版本升级时请重新执行 `npm ci`，将旧安装包替换为本地工作区链接。
+`npm run check` 执行类型检查、工作区编译、Framework 和 Studio 测试、Workbench、Designer 和示例游戏构建。读写测试使用临时副本，不需要外部 AI 服务。首次安装 npm 依赖可能需要联网。由旧版本升级时请重新执行 `npm ci`，刷新框架工作区链接。
 
-## 开发 Runtime
+## 开发 Framework
 
-在 [packages/runtime/](packages/runtime/README.md) 修改核心、Web 或原生小游戏适配器。根目录执行 `npm run build:runtime` 编译，`npm run verify:runtime` 验证独立打包、离线安装、资源释放和包体预算，`npm run pack:runtime` 生成供其他游戏安装的 `.tgz`。Studio 自身不依赖此压缩包。
+在 [packages/framework/](packages/framework/README.md) 维护框架。`runtime/` 放独立逻辑核心，`renderers/` 和 `platforms/` 分别负责绘制和平台接入；`acceptance/`、`build/` 只用于开发期。Developer、Tester 和游戏都通过包的公开入口使用框架。
+
+根目录执行 `npm run build:framework` 编译，`npm run verify:framework` 验证独立打包、离线安装、资源释放和包体预算，`npm run pack:framework` 生成供其他游戏安装的 `.tgz`。Studio 自身不依赖此压缩包。旧命令 `build:runtime`、`verify:runtime`、`pack:runtime` 作为兼容别名保留。
 
 ## 用 Designer 绘制玩法草图
 
@@ -114,7 +116,7 @@ console.log(directory, project.assetDiagnostics);
 ## 导航
 
 - [tools/](tools/README.md)：Workbench、Designer、Developer、Tester 与后续工具。
-- [packages/runtime/](packages/runtime/README.md)：游戏运行时、渲染后端、小游戏宿主与玩法验收器。
+- [packages/framework/](packages/framework/README.md)：运行时核心、渲染后端、平台宿主、玩法验收和构建工具。
 - [packages/core/](packages/core/src/index.ts)：本地项目读写和素材定位。
 - [packages/protocol/](packages/protocol/src/index.ts)：校验[项目清单](docs/specifications/game-manifest.md)、[设计说明和素材路径](docs/specifications/design-brief.md)。
 - [架构与模块边界](docs/architecture/README.md) · [开发路线](docs/roadmap/README.md) · [仓库分层决策](docs/decisions/0001-workspaces.md)

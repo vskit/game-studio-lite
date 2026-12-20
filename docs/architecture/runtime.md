@@ -1,8 +1,14 @@
-# Runtime：为什么保留 game-framework-lite
+# Framework 与 Runtime：为什么保留 game-framework-lite
 
-[Studio 产品总纲](../product/README.md) · [架构与模块边界](README.md) · [Runtime 源码、构建与分发](../../packages/runtime/README.md)
+[Studio 产品总纲](../product/README.md) · [架构与模块边界](README.md) · [Framework 源码、构建与分发](../../packages/framework/README.md)
 
-Runtime 是框架在 Studio 中承担的职责，实际包名仍为 `game-framework-lite`。这里记录原框架的设计理由、已有能力和 Studio 的接入范围，供没有原仓库或聊天记录的人接手。
+Framework 是游戏、Developer 和 Tester 共用的独立包 `game-framework-lite`。Runtime 是其中的运行时核心。这里记录原框架的设计理由、已有能力和 Studio 的接入范围，供没有原仓库或聊天记录的人接手。
+
+## 为什么不放进 Developer
+
+Developer 把确认的设计做成游戏，Tester 也要能独立重放同一份玩法。若框架由 Developer 私有，游戏或测试工具就需要依赖生产工具才能使用这些能力。反过来，把整包都称为 Runtime 也会掩盖开发期代码的边界。
+
+因此保留一个框架包，内部按职责分层。玩家端只带使用到的 `runtime/` 逻辑、`renderers/` 后端和 `platforms/` 宿主；`acceptance/` 供开发期验收，`build/` 处理构建与分发。分层不改变 `game-framework-lite/web`、`/mini/host`、`/acceptance` 和 `/vite` 等公开路径，也不要求使用 Studio。
 
 ## 当时要解决的两个问题
 
@@ -14,9 +20,9 @@ Runtime 是框架在 Studio 中承担的职责，实际包名仍为 `game-framew
 
 ## 为什么从安装包接入改为统一源码
 
-早期 Studio 使用固定版本的 `.tgz`，便于先验证游戏能否独立运行。但修改框架、设计回放用例和接入 Tester 时，开发者与编程助手需要在两个仓库之间切换，还要反复重新打包才能看到修改。因此将原仓库 `7fc3b57` 的运行时源码、测试和分发工具迁入 [packages/runtime](../../packages/runtime/)，原仓库保留历史，不再是 Studio 构建的前提。
+早期 Studio 使用固定版本的 `.tgz`，便于先验证游戏能否独立运行。但修改框架、设计回放用例和接入 Tester 时，开发者与编程助手需要在两个仓库之间切换，还要反复重新打包才能看到修改。因此将原仓库 `7fc3b57` 的运行时源码、测试和分发工具统一到 [packages/framework](../../packages/framework/)，原仓库保留历史，不再是 Studio 构建的前提。
 
-统一维护不改变依赖边界。Studio 用 npm workspaces 解析包名，游戏仍按原有公开接口导入。外部游戏使用 `npm run pack:runtime` 生成的独立安装包，不需要工作台或整个仓库。原仓库的游戏、项目管理 CLI 和脚手架没有一并迁入，避免和 Studio 的项目格式及工具重复。
+统一维护不改变依赖边界。Studio 用 npm workspaces 解析包名，游戏仍按原有公开接口导入。外部游戏使用 `npm run pack:framework` 生成的独立安装包，不需要工作台或整个仓库。原仓库的游戏、项目管理 CLI 和脚手架没有一并迁入，避免和 Studio 的项目格式及工具重复。
 
 ## 一帧的职责边界
 
@@ -56,4 +62,4 @@ Runtime 是框架在 Studio 中承担的职责，实际包名仍为 `game-framew
 
 - **具体游戏**：改规则、表现、关卡或专用脚本，在对应游戏内实现。原框架的「跃龙门」已归入 `games/dragon`；「潮汐信使」已移除；保留的轻量跳台示例是「云芽跳跳」。Studio 的[航线调度](../../examples/route-map/)只验证通用设计，不替换运行时示例。
 - **Studio**：项目管理、设计交接、测试报告和构建入口留在生产工具与公共包。不要把项目扫描、模型请求或编辑器依赖加入游戏。
-- **Runtime**：跨游戏的核心或宿主能力在 `packages/runtime/` 维护。修改后执行 `npm run check` 和 `npm run verify:runtime`，检查公开入口、外部消费、资源释放和包体，按改动范围验证对应宿主。1.x 的兼容对象是公开调用方式，不是内部路径、示例源码或第三方引擎版本。
+- **Framework**：跨游戏的核心、渲染、宿主、验收与构建能力在 `packages/framework/` 维护。修改后执行 `npm run check` 和 `npm run verify:framework`，检查公开入口、外部消费、资源释放和包体，按改动范围验证对应宿主。1.x 的兼容对象是公开调用方式，不是内部路径、示例源码或第三方引擎版本。

@@ -8,6 +8,6 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/tester.tsbuildinfo"
   },
-  "references": [{ "path": "../developer" }],
+  "references": [{ "path": "../../packages/framework" }, { "path": "../developer" }],
   "include": ["src"]
 }

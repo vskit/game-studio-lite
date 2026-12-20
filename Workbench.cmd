@@ -11,7 +11,7 @@ set "install="
 if not exist "node_modules\@game-studio-lite\workbench\package.json" set "install=1"
 if not exist "node_modules\@game-studio-lite\developer\package.json" set "install=1"
 if not exist "node_modules\@game-studio-lite\tester\package.json" set "install=1"
-if not exist "node_modules\game-framework-lite\src\index.ts" set "install=1"
+if not exist "node_modules\game-framework-lite\runtime\index.ts" set "install=1"
 if defined install (
   echo Installing Game Studio Lite dependencies...
   call npm.cmd install --no-audit --no-fund || goto failed

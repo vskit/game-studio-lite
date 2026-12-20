@@ -4,7 +4,7 @@
 
 两种版本并行使用，无需升级旧方案。顶层共有 `version`、`revision` 和 `spec`，每秒 60 步。`revision` 使用 `brief` 输出的指纹：对 `JSON.stringify([manifest.name, design])` 的 UTF-8 字节计算 SHA-256，转为小写十六进制。它用于发现过期设计，不是权限证明。包含设计扩展和对象字段顺序，不含外部素材文件内容。
 
-两种方案的 `spec.version` 都是 `1`，沿用 [Runtime 验收规格](../../packages/runtime/scripts/acceptance.ts)。`tick: 0` 作用于第一步，`at: 0` 是执行前，最后一个检查点必须覆盖 `tape.ticks`。重新开始是宿主操作。两版均保留录像的 `seed`，目前没有随机行为。
+两种方案的 `spec.version` 都是 `1`，沿用 [Framework 验收规格](../../packages/framework/acceptance/index.ts)。`tick: 0` 作用于第一步，`at: 0` 是执行前，最后一个检查点必须覆盖 `tape.ticks`。重新开始是宿主操作。两版均保留录像的 `seed`，目前没有随机行为。
 
 ## version 1：点击与状态转换
 
@@ -12,7 +12,7 @@
 
 - `actions`：1–12 个操作，按数组顺序显示，每项为 `id`、`label`、`color`（`#RRGGBB`）。状态和操作的 ID 分别唯一，满足 `^[a-z][a-z0-9_-]{0,47}$`。
 - `states`：1–128 个状态，第一项为起点，所有状态应可达。每项包含 `id`、`prompt` 和 `on`。`on` 将操作 ID 映射到目标状态 ID；值为 `null` 表示只展示，不列出的操作隐藏。可选 `light` 高亮一个已展示操作；可选 `after` 指定无有效输入时经过 `ticks`（1–36000）步后进入 `to`。
-- `spec`：沿用 [Runtime 验收器](../../packages/runtime/scripts/acceptance.ts)的 v1 规格，含 `version`、`title`、`goal`、`controls`、`rules`、`cases`。`tape` 使用逻辑操作 ID 作为 `input`，`checkpoints[].expect` 可检查 `state`、`light`（未高亮为 `null`）、`elapsed`（计时状态已等待步数）。本版无随机行为，保留录像的 `seed`。
+- `spec`：沿用 [Framework 验收器](../../packages/framework/acceptance/index.ts)的 v1 规格，含 `version`、`title`、`goal`、`controls`、`rules`、`cases`。`tape` 使用逻辑操作 ID 作为 `input`，`checkpoints[].expect` 可检查 `state`、`light`（未高亮为 `null`）、`elapsed`（计时状态已等待步数）。本版无随机行为，保留录像的 `seed`。
 
 同一步只执行第一条有效指令，优先于计时切换；进入任何状态后计时从零开始。
 
