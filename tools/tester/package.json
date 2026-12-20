@@ -1,0 +1,14 @@
+{
+  "name": "@game-studio-lite/tester",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "dependencies": {
+    "@game-studio-lite/developer": "0.0.0",
+    "game-framework-lite": "1.0.0"
+  },
+  "devDependencies": { "@types/node": "^24.19.5" }
+}

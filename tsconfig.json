@@ -18,6 +18,7 @@
     { "path": "./packages/core" },
     { "path": "./tools/designer" },
     { "path": "./tools/developer" },
+    { "path": "./tools/tester" },
     { "path": "./tools/workbench" }
   ]
 }

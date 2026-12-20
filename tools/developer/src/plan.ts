@@ -1,4 +1,4 @@
-import { evaluate, parseSpec } from "game-framework-lite/acceptance";
+import { evaluate, parseSpec, type AcceptanceDriver } from "game-framework-lite/acceptance";
 import { createGame, type Game, type Phase } from "./model.js";
 
 function object(value: unknown, path: string, keys?: string[]) {
@@ -27,7 +27,7 @@ function register(value: unknown, ids: Set<string>) {
 }
 
 /** 方案只能表达数据。禁止将模型输出、用户脚本或测试驱动作为代码加载。 */
-export async function checkPlan(raw: unknown, revision: string) {
+export function parsePlan(raw: unknown, revision: string) {
   const plan = object(raw, "plan", ["version", "revision", "actions", "states", "spec"]);
   if (plan.version !== 1) throw Error("仅支持版本 1 的开发方案");
   if (plan.revision !== revision) throw Error("设计稿已变更，请重新核对方案和验收预期，再更新 revision");
@@ -72,13 +72,19 @@ export async function checkPlan(raw: unknown, revision: string) {
   for (const id of stateIds) if (!reachable.has(id)) throw Error(`无法到达状态：${id}`);
   if (!states.some(s => Object.values(s.on).some(Boolean))) throw Error("方案至少需要一个可用操作");
   const game: Game = { title: spec.title, goal: spec.goal, actions, states };
-  const report = await evaluate(spec, {
+  const driver: AcceptanceDriver<string> = {
     decode: action,
     async create() {
       const model = createGame(game);
       return { advance: model.advance, snapshot: model.snapshot, dispose() {} };
     },
-  });
+  };
+  return { game, spec, driver };
+}
+
+export async function checkPlan(raw: unknown, revision: string) {
+  const { game, spec, driver } = parsePlan(raw, revision);
+  const report = await evaluate(spec, driver);
   if (!report.ok) throw Error(`玩法验收未通过：${JSON.stringify(report.cases.filter(c => !c.ok))}`);
   return { game, spec, report };
 }

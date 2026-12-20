@@ -18,6 +18,7 @@
     "designer": "npm run build:designer && node tools/designer/dist/server.js",
     "build:designer": "tsc -b tools/designer && vite build tools/designer --outDir dist/web",
     "developer": "npm run build:runtime && tsc -b tools/developer && node tools/developer/dist/cli.js",
+    "tester": "npm run build:runtime && tsc -b tools/tester && node tools/tester/dist/cli.js",
     "build": "tsc -b",
     "build:runtime": "tsc -b packages/runtime",
     "pack:runtime": "npm run pack:framework -w game-framework-lite",

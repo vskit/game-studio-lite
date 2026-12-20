@@ -4,7 +4,7 @@
 
 接手开发时，先读 [Studio 产品总纲](docs/product/README.md)，了解工具分工和交接方式，再对照[开发路线](docs/roadmap/README.md)确认当前进度。[Runtime 设计沿革](docs/architecture/runtime.md)解释原框架如何解耦引擎、控制包体和验证玩法；[Designer 设计](docs/product/designer.md)解释如何从空白画布交接设计稿。
 
-目前可用 [Designer](tools/designer/) 离线编辑设计概要、绘制带标注的草图并导出设计资料。[Runtime 源码](packages/runtime/)在本仓库维护，保留包名 `game-framework-lite` 和 1.0.0 公开接口。可在浏览器中试玩官方示例[云芽跳跳](examples/sprout/)并在 Node.js 中验证固定输入回放。Tester 尚未实现。
+目前可用 [Designer](tools/designer/) 离线编辑设计稿，用 [Developer](tools/developer/) 生成可玩原型，用 [Tester](tools/tester/) 重放固定输入并定位差异。[Runtime 源码](packages/runtime/)在本仓库维护，保留包名 `game-framework-lite` 和 1.0.0 公开接口。
 
 ## 打开工作台
 
@@ -68,6 +68,12 @@ npm run check
 
 自己的项目从 `npm run --silent developer -- brief "项目目录"` 开始。可以自行编写方案，也可显式运行 `propose` 请求模型生成候选。确认后保存到 `development/plan.json`，再用 `check`、`build` 或 `play`。首版支持点击、分支与定时切换；详见 [Developer 使用说明](tools/developer/README.md)。
 
+## 用 Tester 复现玩法问题
+
+在根目录执行 `npm run --silent tester -- run examples/scene-flow` 验证灯塔信号，或将目录换为 `examples/sprout` 验证云芽跳跳。每条用例运行两次，对照预期并比较完整检查点快照。输出的 `report` 路径可交给另一台同版本 Studio：`npm run --silent tester -- replay "报告路径"`。
+
+Tester 目前是离线命令行工具，不依赖工作台。详见[报告解读与退出码](tools/tester/README.md)。
+
 ## 试玩云芽跳跳
 
 在根目录运行 `npm run dev`，打开终端显示的本地地址。点击「开始跳跃」后，按住 `→` 或画面右半边起跳，移到第一颗星上方时松开。落地自动弹起，踩中岛心可摘星。用 `←` / `→`、`A` / `D` 或按住画面左右两侧移动，穿过侧边会从另一侧出现。
@@ -101,7 +107,7 @@ console.log(directory, project.assetDiagnostics);
 
 ## 导航
 
-- [tools/](tools/README.md)：Workbench、Designer、Developer 与后续工具。
+- [tools/](tools/README.md)：Workbench、Designer、Developer、Tester 与后续工具。
 - [packages/runtime/](packages/runtime/README.md)：游戏运行时、渲染后端、小游戏宿主与玩法验收器。
 - [packages/core/](packages/core/src/index.ts)：本地项目读写和素材定位。
 - [packages/protocol/](packages/protocol/src/index.ts)：校验[项目清单](docs/specifications/game-manifest.md)、[设计说明和素材路径](docs/specifications/design-brief.md)。

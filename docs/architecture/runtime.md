@@ -42,11 +42,11 @@ Runtime 是框架在 Studio 中承担的职责，实际包名仍为 `game-framew
 
 ## 如何让 AI 写的游戏可以验收
 
-原框架把「说明规则」和「验证规则」分开。接入 Tester 前先区分以下文件，特别是两种同名清单：
+原框架把「说明规则」和「验证规则」分开。使用 Tester 时要区分以下文件，特别是两种同名清单：
 
 - **Studio 的 [game.json](../specifications/game-manifest.md)** 标识项目，必填 `formatVersion` 和 `name`。原框架项目命令里的 `game.json` 可以配置 `renderer`、`acceptance`；这不是 Studio 的必填约定，不能直接用旧模板覆盖项目清单。
 - **Studio 的 [design/brief.json](../specifications/design-brief.md)** 表达可编辑的设计意图。设计说明里的自然语言不会自动执行，画布坐标也不是物理参数。
-- **原框架的 `game.spec.json`** 描述目标、操作、规则及固定输入用例。`brief` 读取规格而不运行游戏；`accept` 通过 `acceptance.ts` 驱动真实模型并比较检查点，运行时只应信任明确选定的项目代码。它们是原框架的开发命令，不是 Studio 根目录现有命令。`game-framework-lite/acceptance` 是可供后续复用的开发入口。
+- **原框架的 `game.spec.json`** 描述目标、操作、规则及固定输入用例。原框架的 `brief` 和 `accept` 不是 Studio 根目录命令。[Tester](../../tools/tester/README.md) 通过 `game-framework-lite/acceptance` 使用相同的规格，读取云芽跳跳的 `game.spec.json` 或 Developer 确认方案内的 `spec`，只运行内置驱动。
 
 测试先明确版本、种子、步长、逻辑指令和预期状态。`tick: 0` 是第一次推进前的输入，`at: 0` 是初始状态，`at: 1` 才是第一步完成后的状态。遇到差异，应保留原输入和首个不符的步骤、字段、期望值与实际值。测试适配器只做输入解码和状态提取，不复制规则，不用实际结果生成预期。
 

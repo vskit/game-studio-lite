@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "title": "云芽跳跳",
+  "goal": "在不断散开的浮岛之间向上跳，尽量登高并收集星星。",
+  "controls": "按住画面左半边或右半边移动，也可使用方向键或 A、D。-1 向左，1 向右，0 松开。",
+  "rules": [
+    "每秒 60 帧，落脚后自动起跳，越过侧边会从另一侧出现。",
+    "只有下降时能踩到下一座浮岛，在中心左右 20 像素内着陆获得一颗星。",
+    "高度取历史最高点，每 10 像素记一米；跌出画面底部后结算。"
+  ],
+  "cases": [
+    {
+      "name": "原地起跳后错过第一座浮岛",
+      "tape": { "seed": 2026, "ticks": 75, "commands": [] },
+      "checkpoints": [
+        { "at": 29, "expect": { "height": 16, "islands": 0 } },
+        { "at": 74, "expect": { "over": false } },
+        { "at": 75, "expect": { "over": true, "height": 16, "stars": 0 } }
+      ]
+    },
+    {
+      "name": "先右后左，两次中心落脚",
+      "tape": {
+        "seed": 2026, "ticks": 98,
+        "commands": [
+          { "tick": 0, "input": 1 }, { "tick": 22, "input": 0 },
+          { "tick": 49, "input": -1 }, { "tick": 74, "input": 0 }
+        ]
+      },
+      "checkpoints": [
+        { "at": 48, "expect": { "islands": 0, "x": 310 } },
+        { "at": 49, "expect": { "islands": 1, "stars": 1 } },
+        { "at": 98, "expect": { "islands": 2, "stars": 2, "height": 25, "x": 185, "over": false } }
+      ]
+    }
+  ]
+}

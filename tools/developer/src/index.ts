@@ -8,6 +8,7 @@ import { editable, markdown } from "@game-studio-lite/designer/document";
 import { checkPlan } from "./plan.js";
 
 export { checkPlan };
+export { parsePlan } from "./plan.js";
 
 export async function handoff(directory: string) {
   const root = await realpath(directory);
@@ -55,11 +56,18 @@ export async function propose(directory: string, assistant: Assistant | undefine
   return path;
 }
 
-export async function verify(directory: string) {
+/** 读取确认版但不提前执行用例，让 Tester 能保留失败现场。 */
+export async function readPlan(directory: string) {
   const { root, project, revision } = await handoff(directory);
   const path = join(await folder(root, "development"), "plan.json");
   if (!(await lstat(path)).isFile()) throw Error("development/plan.json 必须是普通文件");
-  const plan = await checkPlan(JSON.parse(await readFile(path, "utf8")), revision);
+  const raw: unknown = JSON.parse(await readFile(path, "utf8"));
+  return { root, project, revision, raw };
+}
+
+export async function verify(directory: string) {
+  const { root, project, revision, raw } = await readPlan(directory);
+  const plan = await checkPlan(raw, revision);
   await project.assertAssets();
   return { root, ...plan };
 }

@@ -37,6 +37,12 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 Node 验收器与浏览器复用同一份 [model.ts](../../tools/developer/src/model.ts)。通过校验后仅将规则数据填入工具控制的模板，在临时目录用 Vite 编译，不加载项目脚本、配置或插件。每次导出独立源码和 Web 包，避免覆盖作者代码。新题材应优先更改项目方案，不向通用工具添加示例分支。
 
+## Tester
+
+[Tester](../../tools/tester/README.md) 通过 `game-framework-lite/acceptance` 解析规格和执行断言。每条用例启动两个独立实例，记录检查点快照，用于区分「与预期不符」和「两次运行不一致」。Developer 的公开 `readPlan`、`parsePlan` 分开处理项目读取和规则校验，因此即使验收失败也能取得可复现输入。
+
+云芽跳跳使用仓库固定路径的薄驱动调用真实玩法，不将测试代码打入游戏。其他项目只接受已确认的声明式方案，报告不决定模块加载路径。[报告](../specifications/test-report.md)带有版本、输入和预期，重放不依赖原型目录。此能力只覆盖模型检查点，不包括渲染和真机验证。
+
 ## Runtime 接入
 
 先读 [Runtime 设计沿革与接入范围](runtime.md)。注意两个「核心」：Studio 的 `@game-studio-lite/core` 用 Node.js 管理项目文件；原框架的 `game-framework-lite` 核心推进游戏逻辑，不读 Studio 项目目录。前者可以在构建阶段检查项目，后者随游戏运行。
