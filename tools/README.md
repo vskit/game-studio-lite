@@ -4,10 +4,10 @@
 
 - [workbench/](workbench/)：双击根目录的 `Workbench.cmd` 或运行 `npm run workbench`，从项目库打开设计、试玩和构建预览，管理已启动的服务。[使用说明](../README.md#打开工作台)。
 - [designer/](designer/)：在根目录运行 `npm run designer`，从空白画布离线创作，导出 PNG、Markdown 和 JSON。[使用说明](../README.md#用-designer-绘制玩法草图)。
+- [developer/](developer/README.md)：从已确认的方案生成点击、分支和定时切换原型，执行回放验收并输出可编辑源码和网页。运行 `npm run developer -- play examples/scene-flow` 试玩。
 
 以下为规划，按需创建 workspace，不预装前端框架或 AI SDK：
 
-- `developer/`：读取已确认的设计与素材，生成或更新游戏源码。初期由编程助手承担。
 - `tester/`：运行游戏，按输入记录回放，输出可复现的问题和截图。
 - `artist/`：根据设计生成独立素材和资源清单。
 - `publisher/`：检查构建产物并按目标平台打包。

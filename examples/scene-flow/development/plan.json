@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "revision": "bcee5329ca1562ea146cb30be9077cdd67e360b5fd0323ec2469a14410272693",
+  "actions": [
+    { "id": "start", "label": "开始挑战", "color": "#6554df" },
+    { "id": "left", "label": "左灯", "color": "#178573" },
+    { "id": "middle", "label": "中灯", "color": "#6554df" },
+    { "id": "right", "label": "右灯", "color": "#c94a64" },
+    { "id": "retry", "label": "再试一次", "color": "#6554df" },
+    { "id": "again", "label": "再玩一局", "color": "#178573" }
+  ],
+  "states": [
+    { "id": "home", "prompt": "准备好接收信号了吗？", "on": { "start": "first" } },
+    { "id": "first", "prompt": "记住亮灯顺序 · 1 / 3", "on": { "left": null, "middle": null, "right": null }, "light": "left", "after": { "ticks": 54, "to": "second" } },
+    { "id": "second", "prompt": "记住亮灯顺序 · 2 / 3", "on": { "left": null, "middle": null, "right": null }, "light": "right", "after": { "ticks": 54, "to": "third" } },
+    { "id": "third", "prompt": "记住亮灯顺序 · 3 / 3", "on": { "left": null, "middle": null, "right": null }, "light": "middle", "after": { "ticks": 54, "to": "input" } },
+    { "id": "input", "prompt": "轮到你了 · 0 / 3", "on": { "left": "one", "middle": "miss", "right": "miss" } },
+    { "id": "one", "prompt": "继续点亮 · 1 / 3", "on": { "left": "miss", "middle": "miss", "right": "two" } },
+    { "id": "two", "prompt": "最后一盏 · 2 / 3", "on": { "left": "miss", "middle": "win", "right": "miss" } },
+    { "id": "miss", "prompt": "信号中断，重新听令！", "on": { "retry": "first" } },
+    { "id": "win", "prompt": "信号正确，灯塔已点亮！", "on": { "again": "first" } }
+  ],
+  "spec": {
+    "version": 1,
+    "title": "灯塔信号",
+    "goal": "观察三盏灯，按相同顺序点亮它们。",
+    "controls": "点按灯或按数字键 1、2、3，Esc 回到开始页。",
+    "rules": ["左、右、中依次亮起，每盏亮 54 帧，展示时禁止输入。", "点错立即失败，可重新观看；全部正确则胜利。"],
+    "cases": [
+      {
+        "name": "展示期不能抢答，按顺序点亮三盏灯",
+        "tape": { "seed": 1, "ticks": 166, "commands": [
+          { "tick": 0, "input": "start" }, { "tick": 1, "input": "middle" },
+          { "tick": 163, "input": "left" }, { "tick": 164, "input": "right" }, { "tick": 165, "input": "middle" }
+        ] },
+        "checkpoints": [
+          { "at": 0, "expect": { "state": "home" } },
+          { "at": 54, "expect": { "light": "left" } },
+          { "at": 55, "expect": { "light": "right" } },
+          { "at": 109, "expect": { "light": "middle" } },
+          { "at": 163, "expect": { "state": "input", "light": null } },
+          { "at": 166, "expect": { "state": "win" } }
+        ]
+      },
+      {
+        "name": "第一盏点错后重试",
+        "tape": { "seed": 1, "ticks": 165, "commands": [
+          { "tick": 0, "input": "start" }, { "tick": 163, "input": "right" }, { "tick": 164, "input": "retry" }
+        ] },
+        "checkpoints": [
+          { "at": 164, "expect": { "state": "miss" } },
+          { "at": 165, "expect": { "state": "first", "light": "left", "elapsed": 0 } }
+        ]
+      }
+    ]
+  }
+}

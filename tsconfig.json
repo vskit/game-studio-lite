@@ -17,6 +17,7 @@
     { "path": "./packages/protocol" },
     { "path": "./packages/core" },
     { "path": "./tools/designer" },
+    { "path": "./tools/developer" },
     { "path": "./tools/workbench" }
   ]
 }

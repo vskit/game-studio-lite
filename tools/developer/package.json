@@ -1,0 +1,20 @@
+{
+  "name": "@game-studio-lite/developer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./model": "./dist/model.js"
+  },
+  "dependencies": {
+    "@game-studio-lite/ai": "0.0.0",
+    "@game-studio-lite/core": "0.0.0",
+    "@game-studio-lite/designer": "0.0.0",
+    "game-framework-lite": "1.0.0",
+    "vite": "8.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
+  }
+}

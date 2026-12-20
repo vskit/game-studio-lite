@@ -31,6 +31,12 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 可选的 `packages/ai` 仅由服务端使用。`GET /api/assistant` 只返回是否已配置；用户点击生成后，`POST /api/assistant` 提交文字及可选 PNG，通过 Responses API 生成策划或视觉稿。模型服务不接收项目路径、密钥以外的进程配置或项目原始文件。结果由用户确认是否加入项目。没有密钥时不阻塞编辑、保存或导出。
 
+## Developer
+
+[Developer CLI](../../tools/developer/README.md) 通过 `core` 读取本地项目，复用 Designer 公开的 `document` 入口生成交接文字。只有显式 `propose` 请求 `packages/ai`，候选与人确认的[开发方案](../specifications/development-plan.md)分开保存。设计指纹用于检测过期方案，不从画框顺序或形状猜测规则。
+
+Node 验收器与浏览器复用同一份 [model.ts](../../tools/developer/src/model.ts)。通过校验后仅将规则数据填入工具控制的模板，在临时目录用 Vite 编译，不加载项目脚本、配置或插件。每次导出独立源码和 Web 包，避免覆盖作者代码。新题材应优先更改项目方案，不向通用工具添加示例分支。
+
 ## Runtime 接入
 
 先读 [Runtime 设计沿革与接入范围](runtime.md)。注意两个「核心」：Studio 的 `@game-studio-lite/core` 用 Node.js 管理项目文件；原框架的 `game-framework-lite` 核心推进游戏逻辑，不读 Studio 项目目录。前者可以在构建阶段检查项目，后者随游戏运行。

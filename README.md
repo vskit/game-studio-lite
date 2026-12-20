@@ -62,6 +62,12 @@ npm run check
 - 「生成视觉稿」：预览 PNG，下载或放入画布作为新参考图。可修改要求后重新生成。未采纳的结果和本次要求不会随项目保存。
 - 只有点击上述生成按钮才会发送设计名称、说明、对象语义、本次要求及完整画布截图（含参考图，长边最多 1536 像素）。纯文字草稿不附图。调用可能产生费用，取消等待不保证撤回已发出的请求。模型结果不会自动覆盖草稿或执行代码。
 
+## 用 Developer 生成可玩原型
+
+运行 `npm run developer -- play examples/scene-flow`，打开终端中的本机地址即可试玩「灯塔信号」。工具读取多场景设计对应的确认方案，先用 Runtime 回放成功和失败用例，再生成 TypeScript 源码与可单独部署的 `web/`。示例离线可用，不改变云芽跳跳的启动入口。
+
+自己的项目从 `npm run --silent developer -- brief "项目目录"` 开始。可以自行编写方案，也可显式运行 `propose` 请求模型生成候选。确认后保存到 `development/plan.json`，再用 `check`、`build` 或 `play`。首版支持点击、分支与定时切换；详见 [Developer 使用说明](tools/developer/README.md)。
+
 ## 试玩云芽跳跳
 
 在根目录运行 `npm run dev`，打开终端显示的本地地址。点击「开始跳跃」后，按住 `→` 或画面右半边起跳，移到第一颗星上方时松开。落地自动弹起，踩中岛心可摘星。用 `←` / `→`、`A` / `D` 或按住画面左右两侧移动，穿过侧边会从另一侧出现。
@@ -95,7 +101,7 @@ console.log(directory, project.assetDiagnostics);
 
 ## 导航
 
-- [tools/](tools/README.md)：Workbench、Designer 与后续工具。
+- [tools/](tools/README.md)：Workbench、Designer、Developer 与后续工具。
 - [packages/runtime/](packages/runtime/README.md)：游戏运行时、渲染后端、小游戏宿主与玩法验收器。
 - [packages/core/](packages/core/src/index.ts)：本地项目读写和素材定位。
 - [packages/protocol/](packages/protocol/src/index.ts)：校验[项目清单](docs/specifications/game-manifest.md)、[设计说明和素材路径](docs/specifications/design-brief.md)。
