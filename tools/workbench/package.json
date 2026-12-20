@@ -12,6 +12,7 @@
     "@game-studio-lite/designer": "0.0.0",
     "@game-studio-lite/developer": "0.0.0",
     "@game-studio-lite/tester": "0.1.0",
+    "fflate": "^0.8.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "vite": "8.4.4"

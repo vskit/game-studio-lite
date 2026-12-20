@@ -1,17 +1,22 @@
 import type { Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
-import { bounds, shapes } from "./document.js";
+import { bounds, label, shapes } from "./document.js";
+import { InlineText } from "./inline.js";
 import {
-  SceneBook, attachFrame, center, create, detail, distance, duplicate, erase, groupItems, groupMembers, hit, idOf,
-  inside, reconnect, rectangle, removeItems, rotate, snapMove, translate, visualBox, type Brush, type Grid, type Shape, type Item,
+  SceneBook, attachFrame, center, copySelection, create, detail, distance, duplicate, erase, groupItems, groupMembers,
+  handleCursor, handles, hit, idOf, inside, pasteSelection, reconnect, rectangle, removeItems, resizeBox,
+  snapMove, translate, visualBox, type Brush, type Grid, type Shape, type Item,
 } from "./model.js";
-import { area, handles, ink, Painter } from "./paint.js";
+import { area, ink, Painter } from "./paint.js";
 import { regularize } from "./regularize.js";
+import "./inline.css";
 
 const get = (id: string) => document.getElementById(id)!;
 const button = (id: string) => get(id) as HTMLButtonElement;
 const modal = (id: string) => get(id) as HTMLDialogElement;
 const keys: Record<string, string> = { v: "select", h: "pan", r: "rect", o: "ellipse", a: "arrow", p: "stroke", t: "text", l: "line", e: "erase", s: "smart" };
-const isField = (el: EventTarget | null) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+const isField = (el: EventTarget | null) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ||
+  el instanceof HTMLSelectElement || el instanceof HTMLElement && el.isContentEditable;
+const clipType = "application/x-game-studio-lite-selection";
 
 interface Gesture {
   pointer: number;
@@ -40,8 +45,11 @@ export class Board {
   private hintTimer = 0;
   private space = false;
   private drag: Gesture | undefined;
+  private editor: InlineText | undefined;
+  private clipboard?: { token: string; text: string; contents: ReturnType<typeof copySelection> };
   private background: string;
   selection = new Set<string>();
+  get editing() { return !!this.editor; }
   get items() { return this.book.page.items; }
   get selected() { return this.selection.size === 1 ? this.items.find(i => this.selection.has(idOf(i))) : undefined; }
   get color() {
@@ -78,12 +86,17 @@ export class Board {
       if (this.tool !== "select") return;
       const p = this.world(this.screen(e));
       const item = this.pick(p);
-      if (!item || ["rect", "ellipse", "text"].includes(item.kind)) this.editText(p, item);
+      const target = item && (this.items.find(i => i.designer.parent === idOf(item) && i.kind === "text") ?? item);
+      if (!target || ["rect", "ellipse", "text"].includes(target.kind)) this.editText(p, target);
     };
     this.canvas.onwheel = e => {
       e.preventDefault();
       if (!this.drag) this.scale(Math.exp(-e.deltaY * .0015), this.screen(e));
     };
+    // 浏览器派发 Ctrl/⌘ + C、X、V；到 paste 事件才能区分画布对象和系统图片。
+    for (const type of ["copy", "cut", "paste"] as const) {
+      document.addEventListener(type, e => this.transfer(e));
+    }
     document.addEventListener("keydown", e => this.key(e));
     document.addEventListener("keyup", e => {
       this.modifier(e);
@@ -109,7 +122,7 @@ export class Board {
     button("undo").onclick = () => this.step(false);
     button("redo").onclick = () => this.step(true);
     button("help").onclick = () => modal("shortcuts").showModal();
-    button("duplicate").onclick = () => this.copy();
+    button("duplicate").onclick = () => this.duplicate();
     button("remove").onclick = () => this.remove();
     button("group").onclick = () => this.group(false);
     button("ungroup").onclick = () => this.group(true);
@@ -158,6 +171,7 @@ export class Board {
   png(limit: number) { return this.painter.png(this.book.pages, limit, this.background); }
 
   private sceneAction(action: () => void) {
+    this.finishEditing();
     this.cancel();
     const id = this.book.page.info.id;
     this.views.set(id, { offset: { ...this.offset }, zoom: this.zoom });
@@ -211,10 +225,16 @@ export class Board {
   }
   private paint(marquee?: ReturnType<typeof rectangle>) {
     button("fit").textContent = `${Math.round(this.zoom * 100)}%`;
-    get("empty").hidden = !!this.items.length || this.tool !== "select" || !!this.drag;
-    this.painter.screen(this.canvas, this.drag?.preview ?? this.items, this.selection, this.offset, this.zoom, marquee, this.drag?.guide);
+    get("empty").hidden = !!this.items.length || this.tool !== "select" || !!this.drag || this.editing;
+    this.editor?.position(this.offset, this.zoom);
+    const items = this.editor?.preview(this.items) ?? this.drag?.preview ?? this.items;
+    this.painter.screen(this.canvas, items, this.editor ? new Set() : this.selection, this.offset, this.zoom, marquee, this.drag?.guide);
   }
   private cursor() {
+    if (this.drag?.mode === "resize" && this.selected) {
+      this.canvas.style.cursor = handleCursor(this.selected, this.drag.handle);
+      return;
+    }
     if (this.tool === "erase" && !this.space && this.drag?.mode !== "pan") {
       const r = this.eraserSize.valueAsNumber / 2, c = r + 2;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * c}" height="${2 * c}">
@@ -234,6 +254,7 @@ export class Board {
     if (text) this.hintTimer = window.setTimeout(() => { el.hidden = true; }, 3200);
   }
   private activate(tool: string) {
+    this.finishEditing();
     if (this.drag) this.cancel();
     this.tool = tool;
     this.hint(tool === "smart" ? "拖框包住完整笔画，松开自动规整" : "");
@@ -282,6 +303,7 @@ export class Board {
     this.commit(geometryChanged ? reconnect(next, this.selection) : next);
   }
   insert(value: SketchItem, fit = true) {
+    this.finishEditing();
     const item = attachFrame(create(value), this.items);
     const items = item.kind === "frame" ? [item, ...this.items] : [...this.items, item];
     this.activate("select");
@@ -299,10 +321,46 @@ export class Board {
   private remove() {
     if (this.selection.size) this.commit(removeItems(this.items, this.selection), new Set());
   }
-  private copy() {
+  private duplicate() {
     if (!this.selection.size) return;
-    const { items, selection } = duplicate(this.items, this.selection);
+    const { items, selection } = duplicate(this.items, copySelection(this.items, this.selection).selection);
     this.commit(items, selection);
+  }
+  private transfer(e: ClipboardEvent) {
+    const data = e.clipboardData;
+    if (!data || e.defaultPrevented || this.drag || this.editing || isField(e.target) || document.querySelector("dialog[open]")) return;
+    if (e.type === "paste") {
+      const clip = this.clipboard;
+      if (!clip || data.files.length || data.types.some(type => type.startsWith("image/"))) return;
+      const token = data.getData(clipType);
+      if (token ? token !== clip.token : data.getData("text/plain") !== clip.text) return;
+      e.preventDefault();
+      this.activate("select");
+      const { items, selection } = pasteSelection(this.book.page, clip.contents);
+      const copies = items.slice(this.items.length);
+      this.commit(items, selection);
+      const b = area(copies), w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+      const x = b.x * this.zoom + this.offset.x, y = b.y * this.zoom + this.offset.y;
+      const width = b.width * this.zoom, height = b.height * this.zoom;
+      if (width > w || height > h) this.fit(copies);
+      else if (x < 0 || y < 0 || x + width > w || y + height > h) {
+        this.offset.x += Math.max(0, -x) + Math.min(0, w - x - width);
+        this.offset.y += Math.max(0, -y) + Math.min(0, h - y - height);
+        this.paint();
+      }
+      return;
+    }
+    if (!this.selection.size || document.getSelection()?.isCollapsed === false) return;
+    const contents = copySelection(this.items, this.selection);
+    const text = contents.items.filter(i => contents.selection.has(idOf(i))).map(label).join("\n");
+    const token = crypto.randomUUID();
+    // 系统剪贴板只放名称和本页标记，不读入外部对象数据或写出图片、行为等扩展。
+    data.setData("text/plain", text);
+    data.setData(clipType, token);
+    e.preventDefault();
+    this.clipboard = { token, text, contents };
+    if (e.type === "cut") this.commit(removeItems(this.items, contents.selection), new Set());
+    this.hint(`${e.type === "cut" ? "已剪切" : "已复制"} ${contents.selection.size} 个对象`);
   }
   private group(ungroup: boolean) {
     if (this.selection.size >= (ungroup ? 1 : 2)) this.commit(groupItems(this.items, this.selection, ungroup));
@@ -318,14 +376,23 @@ export class Board {
     return item ?? (target ? undefined : this.items.findLast(i => i.kind === "frame" && hit(i, p, 7 / this.zoom)));
   }
   private handle(p: Point) {
-    return this.selected ? handles(this.selected).findIndex(v => distance(p, v) <= 9 / this.zoom) : -1;
+    if (!this.selected) return -1;
+    let nearest = -1, radius = 9 / this.zoom;
+    for (const [index, point] of handles(this.selected).entries()) {
+      const d = distance(p, point);
+      if (d <= radius) { nearest = index; radius = d; }
+    }
+    return nearest;
   }
   private down(e: PointerEvent) {
     if (this.drag || e.button > 1) return;
     this.canvas.focus({ preventScroll: true });
     const screen = this.screen(e), start = this.world(screen);
     const pan = this.space || e.button === 1 || this.tool === "pan";
-    if (!pan && this.tool === "text") return this.editText(start);
+    if (!pan && this.tool === "text") {
+      e.preventDefault();
+      return this.editText(start);
+    }
     this.canvas.setPointerCapture(e.pointerId);
     const g: Gesture = this.drag = { pointer: e.pointerId, mode: "pan", start, screen, offset: this.offset,
       handle: this.handle(start), selection: new Set(this.selection) };
@@ -369,17 +436,13 @@ export class Board {
     this.refresh();
   }
 
-  private resize(item: Item, handle: number, p: Point): Item {
+  private resize(item: Item, g: Gesture, p: Point): Item {
     if (item.kind === "arrow") {
       const target = this.pick(p, true)?.designer.id ?? "";
-      return handle === 0 ? detail({ ...item, from: { ...item.from, ...p } }, { start: target }) :
+      return g.handle === 0 ? detail({ ...item, from: { ...item.from, ...p } }, { start: target }) :
         detail({ ...item, to: { ...item.to, ...p } }, { end: target });
     }
-    if (item.kind === "stroke") return item;
-    const fixed = handles(item)[(handle + 2) % 4]!, angle = item.designer.angle ?? 0;
-    const c = center(rectangle(fixed, p));
-    const b = rectangle(rotate(fixed, c, -angle), rotate(p, c, -angle));
-    return { ...item, ...b, width: Math.max(1, b.width), height: Math.max(1, b.height) };
+    return resizeBox(item, g.handle, g.start, p);
   }
   private draw(draft: Item, start: Point, p: Point): Item {
     if (draft.kind === "stroke") return { ...draft, points: [...draft.points, p] };
@@ -411,8 +474,10 @@ export class Board {
   private move(e: PointerEvent) {
     const g = this.drag, screen = this.screen(e), p = this.world(screen);
     if (!g) {
-      if (!this.space && this.tool === "select") this.canvas.style.cursor =
-        this.handle(p) >= 0 ? "nwse-resize" : this.pick(p) ? "move" : "default";
+      if (!this.space && this.tool === "select") {
+        const handle = this.handle(p);
+        this.canvas.style.cursor = handle >= 0 ? handleCursor(this.selected!, handle) : this.pick(p) ? "move" : "default";
+      }
       return;
     }
     if (g.pointer !== e.pointerId) return;
@@ -437,7 +502,7 @@ export class Board {
       g.preview = reconnect([...this.items, g.draft], new Set([idOf(g.draft)]));
     } else if (g.mode === "resize" && this.selected) {
       const selected = this.selected;
-      const item = attachFrame(this.resize(selected, g.handle, p), this.items);
+      const item = attachFrame(this.resize(selected, g, p), this.items);
       g.preview = reconnect(this.items.map(i => i === selected ? item : i), this.selection);
     } else if (g.mode === "move" && this.selection.size && (g.last || distance(g.screen, screen) > 2)) {
       this.moveSelection(g, p, e.ctrlKey || e.metaKey);
@@ -479,26 +544,39 @@ export class Board {
     this.cursor();
   }
 
-  private editText(p: Point, item?: Item) {
-    const target = item && (this.items.find(i => i.designer.parent === idOf(item) && i.kind === "text") ?? item);
-    const dialog = modal("text-editor"), input = get("caption") as HTMLTextAreaElement;
-    input.value = target?.kind === "text" ? target.text : target?.designer.caption ?? target?.name ?? "";
-    dialog.returnValue = "";
-    dialog.onclose = () => {
-      this.activate("select");
-      if (dialog.returnValue !== "apply") return;
-      const text = input.value;
-      if (target) this.commit(this.items.map(i => i !== target ? i :
-        target.kind === "text" ? { ...target, text } : detail(target, { caption: text })));
-      else if (text.trim()) {
-        const lines = text.split("\n"), ctx = this.canvas.getContext("2d")!;
-        ctx.font = "20px 'Segoe UI', 'Microsoft YaHei', sans-serif";
-        const width = lines.reduce((w, s) => Math.max(w, ctx.measureText(s).width + 4), 32);
-        this.insert({ kind: "text", ...p, text, width, height: lines.length * 28, color: this.color }, false);
-      }
+  private editText(p: Point, target?: Item) {
+    this.activate("select");
+    const editor = this.editor = new InlineText(this.canvas, p, target, this.color);
+    const input = editor.input;
+    let composing = false;
+    input.addEventListener("compositionstart", () => { composing = true; });
+    input.addEventListener("compositionend", () => { composing = false; });
+    input.oninput = () => editor.position(this.offset, this.zoom);
+    input.onblur = () => this.finishEditing();
+    input.onkeydown = e => {
+      if (composing || e.isComposing || e.keyCode === 229) return;
+      if (e.key !== "Escape" && (e.key !== "Enter" || e.shiftKey)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.finishEditing(e.key === "Escape");
+      this.canvas.focus({ preventScroll: true });
     };
-    dialog.showModal();
+    this.refresh();
+    input.focus({ preventScroll: true });
     input.select();
+  }
+  finishEditing(cancel = false) {
+    const editor = this.editor;
+    if (!editor) return;
+    const result = cancel ? undefined : editor.result();
+    this.editor = undefined;
+    editor.input.onblur = null;
+    editor.input.remove();
+    if (!result) return this.refresh();
+    const existing = this.items.find(i => idOf(i) === idOf(result));
+    const item = result.kind === "text" ? attachFrame(result, this.items) : result;
+    if (existing) this.commit(this.items.map(i => i === existing ? item : i));
+    else this.commit([...this.items, item], new Set([idOf(item)]));
   }
   private key(e: KeyboardEvent) {
     if (e.isComposing || isField(e.target) || document.querySelector("dialog[open]")) return;
@@ -511,7 +589,7 @@ export class Board {
     else if (ctrl && k === "a") {
       this.selection = new Set(this.items.filter(i => !i.designer.parent).map(idOf));
       this.refresh();
-    } else if (ctrl && k === "d") this.copy();
+    } else if (ctrl && k === "d") this.duplicate();
     else if (ctrl && k === "g") this.group(e.shiftKey);
     else if (ctrl || e.altKey) return;
     else if (k === "delete" || k === "backspace") this.remove();

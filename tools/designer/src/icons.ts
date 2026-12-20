@@ -1,4 +1,8 @@
 const paths: Record<string, string> = {
+  return: "M20 12H4m7-7-7 7 7 7",
+  landscape: "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Z",
+  portrait: "M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2Z",
+  swap: "M3 8h18l-4-4M21 16H3l4 4",
   smart: "M3 9V3h6M3 15v6h6M21 15v6h-6M21 9V3h-6M12 6q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z",
   line: "M4 20 20 4",
   triangle: "M12 3 22 20H2Z",

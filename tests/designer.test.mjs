@@ -10,18 +10,20 @@ import { editable, extent, markdown, moveItem } from "@game-studio-lite/designer
 import { createDesignerServer } from "@game-studio-lite/designer/server";
 import example from "../examples/sprout/design/brief.json" with { type: "json" };
 
-async function editor(t, name) {
+async function editor(t, name, workbenchUrl) {
   const directory = await mkdtemp(join(tmpdir(), "designer-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  await cp(new URL(`../examples/${name}/`, import.meta.url), directory, { recursive: true });
-  const server = createDesignerServer(directory);
+  const source = new URL(`../examples/${name}/`, import.meta.url);
+  if (name === "minimal") await cp(new URL("game.json", source), join(directory, "game.json"));
+  else await cp(source, directory, { recursive: true });
+  const server = createDesignerServer(directory, directory, null, undefined, workbenchUrl);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => new Promise(resolve => server.close(resolve)));
   const origin = `http://127.0.0.1:${server.address().port}`;
   const url = `${origin}/api/design`;
   return {
-    directory,
+    directory, origin,
     read: async () => (await fetch(url)).json(),
     save: (draft, source = origin) => fetch(url, {
       method: "PUT", headers: { origin: source, "content-type": "application/json" },
@@ -109,6 +111,7 @@ test("不指定项目时打开空白画布，保存为独立项目并按 ID 重�
   assert.equal((await save(url, { ...first, name: "海运" })).status, 200);
   assert.equal((await save(url, first)).status, 409);
   assert.equal((await read(url)).name, "海运");
+  assert.deepEqual(await read(`${origin}/api/projects`), [{ id: first.id, name: "海运" }]);
   const second = await (await save(api, { ...blank, name: "第二个设计" })).json();
   assert.notEqual(second.id, first.id);
   assert.deepEqual((await read(url)).sketch, draft.sketch);
@@ -118,6 +121,35 @@ test("不指定项目时打开空白画布，保存为独立项目并按 ID 重�
   assert.match(md, /\(-370, 840\) → \(20, 40\)/);
   assert.doesNotMatch(md, /base64|跳跃/);
   assert.deepEqual(extent(first.sketch.items), { x: -532, y: -90, width: 2764, height: 1402 });
+});
+
+test("工作台固定项目可改名，兼容旧请求，拒绝过期修订和访问项目库", async t => {
+  const workbenchUrl = "http://127.0.0.1:4321/?project=examples%2Fminimal";
+  const { directory, origin, read, save } = await editor(t, "minimal", workbenchUrl);
+  const draft = await read();
+  assert.equal(draft.workbenchUrl, workbenchUrl);
+  assert.equal(draft.id, undefined);
+  for (const name of ["  ", null, 42]) assert.equal((await save({ ...draft, name })).status, 400);
+  const result = await save({ ...draft, name: "  岛屿运输  ", workbenchUrl: "https://example.org" });
+  assert.equal(result.status, 200);
+  const renamed = await result.json();
+  assert.equal(renamed.name, "岛屿运输");
+  assert.equal(renamed.workbenchUrl, workbenchUrl);
+  assert.deepEqual(await read(), renamed);
+  assert.equal((await save(draft)).status, 409);
+  const { revision, sketch } = renamed;
+  assert.equal((await save({ revision, sketch, notes: "避开暗礁" })).status, 200);
+  const project = await openProject(directory);
+  assert.equal(project.manifest.name, "岛屿运输");
+  assert.equal(project.design.notes, "避开暗礁");
+  assert.equal(project.design.workbenchUrl, undefined);
+
+  const id = `draft-${"a".repeat(36)}`;
+  await cp(join(directory, "game.json"), join(directory, id, "game.json"));
+  assert.equal((await fetch(`${origin}/api/projects`)).status, 404);
+  const other = `${origin}/api/design/${id}`;
+  assert.equal((await fetch(other)).status, 404);
+  assert.equal((await fetch(other, { method: "PUT", headers: { origin }, body: JSON.stringify(draft) })).status, 404);
 });
 
 test("通用草图不接受预制游戏对象、非法尺寸、非本地参考图或无效行为", () => {

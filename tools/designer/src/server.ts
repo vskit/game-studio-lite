@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createAssistant, type Assistant, type DesignInput } from "@game-studio-lite/ai";
-import { openProject, type GameProject } from "@game-studio-lite/core";
+import { createProject, openProject, type GameProject } from "@game-studio-lite/core";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { editable, type DocumentState } from "./document.js";
 
@@ -39,8 +39,9 @@ async function readDraft(request: IncomingMessage) {
   if (!draft || typeof draft !== "object" || !("notes" in draft) || typeof draft.notes !== "string" ||
     !("revision" in draft) || !("sketch" in draft)) throw new TypeError("缺少设计说明、草图或修订号");
   assertSketch(draft.sketch);
-  const name = "name" in draft && typeof draft.name === "string" ? draft.name.trim() : "";
-  return { name, notes: draft.notes, sketch: draft.sketch, revision: draft.revision };
+  const name = "name" in draft ? draft.name : undefined;
+  if (name !== undefined && (typeof name !== "string" || !name.trim())) throw new TypeError("请输入项目名称");
+  return { name: name?.trim(), notes: draft.notes, sketch: draft.sketch, revision: draft.revision };
 }
 
 async function readInput(request: IncomingMessage): Promise<DesignInput> {
@@ -86,7 +87,8 @@ async function rememberColor(directory: string, path: string, color: string) {
 
 /** 显式启动时只服务指定目录；默认模式只枚举本工具创建的项目。 */
 export function createDesignerServer(directory?: string, library = resolve("games"),
-  assistant: Assistant | null = createAssistant() ?? null, preferences = resolve(homedir(), ".game-studio-lite")) {
+  assistant: Assistant | null = createAssistant() ?? null, preferences = resolve(homedir(), ".game-studio-lite"),
+  workbenchUrl?: string) {
   const colorsFile = resolve(preferences, "designer-colors.json");
   async function entries() {
     try {
@@ -156,32 +158,29 @@ export function createDesignerServer(directory?: string, library = resolve("game
         let root = directory ?? (id ? resolve(library, id) : undefined);
         if (method === "GET") {
           if (!root) return send(200, {
-            id: "", name: "未命名设计", revision: "", notes: "", sketch: editable(), assets: [], warnings: [],
+            id: "", name: "未命名设计", revision: "", notes: "", sketch: editable(), assets: [], warnings: [], workbenchUrl,
           });
-          return send(200, { ...snapshot(await openProject(root)), id });
+          return send(200, { ...snapshot(await openProject(root)), id, workbenchUrl });
         }
         const draft = await readDraft(request);
         if (saving) return send(409, "正在保存，请稍后重试");
         saving = true;
         try {
           if (!root) {
-            if (draft.revision !== "" || !draft.name) return send(400, "请输入设计名称");
-            id = `draft-${randomUUID()}`;
+            if (draft.revision !== "" || !draft.name) return send(400, "请输入项目名称");
+            id = await createProject(library, draft.name);
             root = resolve(library, id);
-            await mkdir(library, { recursive: true });
-            await mkdir(root);
-            await writeFile(resolve(root, "game.json"), JSON.stringify({ formatVersion: 1, name: draft.name }), { flag: "wx" });
           }
           const project = await openProject(root);
           if ((directory || endpoint[1]) && snapshot(project).revision !== draft.revision) {
             return send(409, "项目文件已被修改，请先导出当前草稿，再刷新页面");
           }
-          if (!directory && draft.name) project.manifest.name = draft.name;
+          if (draft.name !== undefined) project.manifest.name = draft.name;
           project.design ??= { formatVersion: 1, notes: "", assets: [] };
           project.design.notes = draft.notes;
           project.design.sketch = draft.sketch;
           await project.save();
-          return send(200, { ...snapshot(project), id });
+          return send(200, { ...snapshot(project), id, workbenchUrl });
         } finally {
           saving = false;
         }

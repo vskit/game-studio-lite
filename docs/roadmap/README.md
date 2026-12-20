@@ -6,11 +6,12 @@
 2. **项目读写（已完成）**：确定[设计文件、素材引用和路径规则](../specifications/design-brief.md)。[集成测试](../../tests/project.test.mjs)验证打开并保存示例项目，移动目录后能再次打开，未知字段不丢失。
 3. **Framework 源码整合与分层（已完成）**：[packages/framework](../../packages/framework/README.md) 保留 `game-framework-lite` 1.0.0 的公开入口，将 Runtime、渲染器、平台宿主与开发期的验收和构建工具分开。以[工作区入口与发布隔离](../../tests/framework.test.mjs)、[云芽跳跳固定输入回放](../../tests/sprout.test.mjs)和[仓库外安装验证](../../packages/framework/build/verify-package.mjs)检查集成与独立分发。原仓库保留；[多后端切换和原生平台发布](../architecture/runtime.md)尚未接入工作台。
 4. **Designer（自研画布与可选 AI 助手已接入）**：从空白画布开始，用画框、手绘、图形、箭头、文字和参考图描述游戏，自定义对象语义和行为。离线可重开编辑并导出 PNG、Markdown 与 JSON。配置模型后可完善策划、生成视觉稿，用户确认后追加到项目。[画布测试](../../tests/designer-board.test.mjs)覆盖旧稿、分组、连线、画框和撤销重做；[项目测试](../../tests/designer.test.mjs)覆盖项目读写和冲突；[助手测试](../../tests/assistant.test.mjs)使用模拟响应。浏览器已核对空白项目创建、保存、重开、PNG 导出与两个示例的加载。
-5. **Workbench（已接入三项工具）**：通过[本地工作台](../../tools/workbench/)打开设计、审阅并确认方案、生成试玩、运行测试和复现报告。已在浏览器用「灯塔信号」验证原型生成、打开试玩、测试、历史复现与窄屏布局。[集成测试](../../tests/workbench.test.mjs)覆盖旧窗口冲突、失败报告、服务复用、停止和重试。
+   - **编辑体验**：支持项目改名、文件菜单、画框方向切换、双击原位编辑、八点缩放和同一编辑器内的跨场景复制粘贴。已用浏览器验证改名回写、原位中文输入、单边缩放和横竖切换。粘贴使用模拟剪贴板验证，仍需人工核对不同桌面浏览器的系统快捷键。
+5. **Workbench（项目流水线已接入）**：[项目库](../../tools/workbench/)新建真实项目，项目页组织设计、开发、测试、发布，统一内嵌试玩。在浏览器用临时项目验证设计改名、离线分支创作、试玩、测试打包和窄屏布局。[集成测试](../../tests/workbench.test.mjs)覆盖保存冲突、失败阻断、历史报告、服务复用和 ZIP 交付。
 6. **Developer（CLI 与工作台支持两种玩法模型）**：通过[开发方案](../specifications/development-plan.md)交接、确认、回放、生成源码和独立网页。v1 支持点击分支与定时切换，已验证「灯塔信号」和[纯文字过桥游戏](../../tests/developer.test.mjs)。v2 支持单屏俯视移动、平台跳跃、静态矩形碰撞、收集与出口。已从工作台生成[星港快递](../../examples/star-port/development/plan.json)，浏览器验证触电、重试、两次跳跃通关和 375 像素布局。[移动回归](../../tests/motion.test.mjs)覆盖俯视绕墙、薄障碍、顶头、漏拿、错帧定位和脱离项目重放。在线提案仅用模拟响应验证，暂不支持动态物体、通用刚体或已有源码增量编辑。
    - **画框交接**：v2 可引用已保存的 Designer 画框和对象 ID。用[薄荷迷径](../../examples/mint-garden/development/plan.json)验证工作台对象定位、碰撞框、生成原型与浏览器俯视通关。该样例在同一浏览器中审阅预览和试玩首帧的画布像素一致，不代表逐像素复刻 Designer。[交接测试](../../tests/layout.test.mjs)覆盖场景隔离、坐标换算、样式导出、设计过期和独立报告。尚未支持旋转、笔迹、擦除、参考图绑定或图形化改绑。
 7. **Tester（首版 CLI 与工作台已实现）**：[离线回放](../../tools/tester/README.md)支持内置云芽跳跳和已确认的 Developer 原型。每条用例执行两次，比较全部检查点快照并保存可重放报告。[集成测试](../../tests/tester.test.mjs)覆盖错帧定位、未断言字段的漂移、移除原项目后复现和版本不匹配。尚不支持截图对比和真机测试。
-8. **自动化与发布**：根据实际重复工作引入 Artist、Publisher。
+8. **发布（本地 Web 首版）**：发布前重新回放，成功后构建并下载静态 ZIP。尚无远程部署、平台上架或独立 Publisher；后续按实际重复工作引入 Artist、Publisher。
 
 ## 跨工具验收目标
 

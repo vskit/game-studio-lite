@@ -19,7 +19,9 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 ## Workbench
 
-[Workbench](../../tools/workbench/) 是可选的本机图形入口。服务通过 `core` 读取 `games/`、`examples/` 的直接子目录，通过 `@game-studio-lite/designer/server` 打开空白设计或指定项目。仅内置 `examples/sprout` 可使用自身的 Vite 配置和游戏入口。原型项目由独立工作线程调用 Developer 生成并预览 `web/`，不执行扫描目录中的脚本。
+[Workbench](../../tools/workbench/) 是可选的本机图形入口。服务通过 `core` 读取 `games/`、`examples/` 的直接子目录，创建项目与 Designer 共用 `createProject`。项目名可改，目录标识不变。工作台通过 `@game-studio-lite/designer/server` 绑定项目并提供返回链接。仅内置 `examples/sprout` 可使用自身的 Vite 配置和游戏入口。原型项目由独立工作线程调用 Developer 生成并试玩 `web/`，不执行扫描目录中的脚本。
+
+项目页按设计、开发、测试、发布组织。分支编辑器调用 Developer 的 `branches` 入口生成候选；草稿不作为项目进度。进度来源是实际设计、方案校验、与测试来源和版本相符的最近报告及 `dist/` 下对应 ZIP，不另外保存阶段标记。报告只反映玩法验收，不验证美术或页面变化。发布总是重新测试和构建，只打包静态站点，不将项目文件上传到外部。
 
 工作台通过 Developer 的公开入口取得交接文字、检查候选与确认方案。确认时同时比对设计指纹和原方案内容摘要，拒绝旧窗口写入；同一工作台串行保护同一项目的确认操作，不提供跨进程写锁。Tester 提供按项目运行、报告列表与重放入口；浏览器只传已发现的项目标识和报告文件名，不能指定任意输入脚本、报告路径或输出位置。
 

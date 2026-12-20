@@ -2,7 +2,7 @@ import type { DesignResult } from "@game-studio-lite/ai";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { kindName, label, markdown, type DocumentState } from "./document.js";
 import { Board } from "./board.js";
-import { detail, idOf, savePages, type Page } from "./model.js";
+import { detail, idOf, savePages, visualBox, type Page } from "./model.js";
 import { ink } from "./paint.js";
 import { icon } from "./icons.js";
 import "../style.css";
@@ -12,9 +12,11 @@ const field = (id: string) => get<HTMLInputElement | HTMLTextAreaElement>(id);
 const button = (id: string) => get<HTMLButtonElement>(id);
 const dialog = (id: string) => get<HTMLDialogElement>(id);
 const title = field("title"), notes = field("notes");
+const files = get<HTMLDetailsElement>("files");
 const endpoint = (id?: string) => `/api/design${id ? "/" + encodeURIComponent(id) : ""}`;
 let board: Board;
-let project: DocumentState;
+type Project = DocumentState & { workbenchUrl?: string };
+let project: Project;
 let saving = false;
 let saved: { title: string; notes: string; pages: Page[] };
 let ready = false;
@@ -41,12 +43,12 @@ function dirty() {
 }
 
 function status() {
-  const changed = dirty();
+  const changed = dirty() || board.editing;
   get("status").textContent = saving ? "保存中…" : changed ? "未保存" : project.id === "" ? "新草稿" : "已保存";
   get("status").classList.toggle("dirty", changed);
-  get("status").title = project.id ? `games/${project.id}/design/brief.json` : "";
-  button("save").disabled = saving || !changed;
-  document.title = `${title.value} · Designer`;
+  get("status").title = project.id ? `games/${project.id}` : "";
+  button("save-project").disabled = button("save").disabled = saving || (!changed && project.id !== "");
+  document.title = `${title.value.trim() || "未命名设计"} · Designer`;
 }
 
 function renderLayers() {
@@ -88,6 +90,13 @@ function onChange() {
     const box = selected.kind !== "arrow" && selected.kind !== "stroke" ? selected : undefined;
     get("dimensions").hidden = !box;
     get("angle-field").hidden = !box || box.kind === "frame";
+    get("frame-options").hidden = selected.kind !== "frame";
+    for (const [key, id] of [["w", "width"], ["h", "height"]] as const) {
+      const input = get<HTMLInputElement>(key), limit = get<HTMLInputElement>(id);
+      input.min = selected.kind === "frame" ? limit.min : "1";
+      input.max = selected.kind === "frame" ? limit.max : "";
+    }
+    if (selected.kind === "frame") showDirections();
     const values = { name: selected.name ?? "", behavior: selected.behavior ?? "",
       angle: Math.round((selected.designer.angle ?? 0) * 180 / Math.PI),
       w: box && Math.round(box.width), h: box && Math.round(box.height) };
@@ -108,7 +117,7 @@ function boot() {
   }).catch(() => { get("color-warning").textContent = "最近颜色仅在本页保留"; });
   saved = signature();
   ready = true;
-  button("export").disabled = false;
+  files.hidden = button("rename").disabled = button("export").disabled = false;
   board.refresh();
 }
 
@@ -125,7 +134,27 @@ function resources() {
 }
 
 for (const el of document.querySelectorAll<HTMLElement>("[data-icon]")) el.prepend(icon(el.dataset.icon!));
-title.oninput = notes.oninput = status;
+notes.oninput = status;
+title.oninput = () => { title.setCustomValidity(""); status(); };
+title.onkeydown = event => {
+  if (event.isComposing) return;
+  if (event.key === "Enter") { title.blur(); void save(); }
+  if (event.key === "Escape") { title.value = saved.title; title.setCustomValidity(""); title.blur(); status(); }
+};
+button("rename").onclick = button("rename-project").onclick = () => { title.focus(); title.select(); };
+files.addEventListener("click", event => {
+  if (event.target instanceof Element && event.target.closest("button, a")) files.open = false;
+});
+files.onkeydown = event => {
+  if (!files.open && event.key !== " ") return;
+  event.stopPropagation();
+  if (event.key === "Escape") { files.open = false; files.querySelector("summary")!.focus(); }
+};
+for (const type of ["pointerdown", "focusin"]) {
+  document.addEventListener(type, event => {
+    if (files.open && event.target instanceof Node && !files.contains(event.target)) files.open = false;
+  });
+}
 button("deselect").onclick = () => board.select();
 for (const key of ["name", "behavior"] as const) {
   field(key).oninput = () => {
@@ -167,28 +196,100 @@ function chooseColor(color: string) {
   }).catch(() => { get("color-warning").textContent = "最近颜色仅在本页保留"; });
 }
 field("color").onchange = () => chooseColor(field("color").value);
+
+const frameWidth = get<HTMLInputElement>("width"), frameHeight = get<HTMLInputElement>("height");
+const presets = document.querySelectorAll<HTMLButtonElement>("[data-size]");
+const directions = document.querySelectorAll<HTMLButtonElement>("[data-direction]");
+const limits = `宽 ${frameWidth.min}–${frameWidth.max}、高 ${frameHeight.min}–${frameHeight.max} 像素`;
+function validSize(w: number, h: number) {
+  return Number.isInteger(w) && Number.isInteger(h) && w >= +frameWidth.min && w <= +frameWidth.max &&
+    h >= +frameHeight.min && h <= +frameHeight.max;
+}
+function direction(w: number, h: number) {
+  return w === h ? "square" : w > h ? "landscape" : "portrait";
+}
+
+function resizeFrame(width: number, height: number) {
+  const frame = board.selected;
+  if (frame?.kind !== "frame") return;
+  const name = frame.name === `游戏画框 ${frame.width} × ${frame.height}` ? { name: `游戏画框 ${width} × ${height}` } : {};
+  board.update({ ...frame, ...name, width, height });
+}
+
+function showDirections() {
+  const frame = board.selected;
+  if (frame?.kind !== "frame") return;
+  const { width, height } = frame;
+  const w = Math.round(width), h = Math.round(height);
+  for (const option of directions) {
+    const target = option.dataset.direction, current = target === direction(w, h);
+    // 优先保留自定义比例；旧稿或交换后超出 Developer 范围时，明确显示将采用的预设。
+    let [x, y] = [w, h];
+    if (!current || !validSize(w, h)) {
+      if (target === direction(h, w) && validSize(h, w)) [x, y] = [h, w];
+      else if (target === "square") x = y = Math.min(+frameHeight.max, Math.max(+frameWidth.min, w, h));
+      else [x, y] = target === "landscape" ? [960, 540] : [540, 960];
+    }
+    option.setAttribute("aria-pressed", String(current));
+    option.disabled = x === w && y === h;
+    option.querySelector("small")!.textContent = `${x} × ${y}`;
+    option.onclick = () => resizeFrame(x, y);
+  }
+  const outside = board.items.filter(item => {
+    if (item.designer.frameId !== idOf(frame)) return false;
+    const b = visualBox(item);
+    return b.x < frame.x || b.y < frame.y || b.x + b.width > frame.x + width || b.y + b.height > frame.y + height;
+  }).length;
+  const hint = get("frame-hint");
+  hint.classList.toggle("warning", !!outside || !validSize(w, h));
+  hint.textContent = !validSize(w, h) ? `当前尺寸不适用于开发，请调整为${limits}。` :
+    outside ? `${outside} 个对象超出画框，已保留在画布上，开发时不会导入。` : "切换方向只改画框尺寸，框内对象保持原位。";
+}
+
 for (const key of ["w", "h", "angle"]) {
   field(key).onchange = () => {
     const item = board.selected, value = Number(field(key).value);
-    if (!item || !field(key).checkValidity() || !Number.isFinite(value)) return;
+    if (!item) return;
+    if (!field(key).reportValidity() || !Number.isFinite(value)) {
+      if (item.kind === "frame") field(key).value = String(Math.round(key === "w" ? item.width : item.height));
+      return;
+    }
     if (key === "angle") board.update(detail(item, { angle: value * Math.PI / 180 }));
+    else if (item.kind === "frame") resizeFrame(key === "w" ? value : item.width, key === "h" ? value : item.height);
     else if (item.kind !== "arrow" && item.kind !== "stroke") {
       board.update({ ...item, [key === "w" ? "width" : "height"]: value });
     }
   };
 }
 
-button("frame").onclick = button("add-frame").onclick = () => dialog("frames").showModal();
-for (const button of document.querySelectorAll<HTMLButtonElement>("[data-size]")) {
-  button.onclick = () => {
-    const [w, h] = button.dataset.size!.split(",");
-    field("width").value = w!;
-    field("height").value = h!;
+function syncPreset(custom = false) {
+  const w = frameWidth.valueAsNumber, h = frameHeight.valueAsNumber;
+  const size = `${w},${h}`;
+  const preset = !custom && [...presets].some(el => el.dataset.size === size) ? size : "";
+  for (const el of presets) el.setAttribute("aria-pressed", String(el.dataset.size === preset));
+  const canSwap = validSize(h, w) && h !== w;
+  button("swap").disabled = !canSwap;
+  get("size-hint").textContent = validSize(w, h) && w !== h && !canSwap ? `交换后超出范围。${limits}。` : `${limits}。`;
+}
+button("frame").onclick = button("add-frame").onclick = () => { syncPreset(); dialog("frames").showModal(); };
+frameWidth.oninput = frameHeight.oninput = () => syncPreset();
+button("swap").onclick = () => {
+  [frameWidth.value, frameHeight.value] = [frameHeight.value, frameWidth.value];
+  syncPreset();
+};
+for (const option of presets) {
+  option.onclick = () => {
+    if (option.dataset.size) {
+      const [w, h] = option.dataset.size.split(",");
+      frameWidth.value = w!;
+      frameHeight.value = h!;
+    } else { frameWidth.focus(); frameWidth.select(); }
+    syncPreset(!option.dataset.size);
   };
 }
 get("create-frame").onsubmit = event => {
   event.preventDefault();
-  const width = Number(field("width").value), height = Number(field("height").value);
+  const width = frameWidth.valueAsNumber, height = frameHeight.valueAsNumber;
   dialog("frames").close();
   board.insert({ kind: "frame", name: `游戏画框 ${width} × ${height}`, ...board.nextPosition(), width, height });
 };
@@ -216,46 +317,74 @@ get("board").ondrop = event => {
   event.preventDefault();
   readImage(event.dataTransfer?.files[0]);
 };
-document.onpaste = event => {
-  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
-  if (event.clipboardData?.files.length) { event.preventDefault(); readImage(event.clipboardData.files[0]); }
-};
+document.addEventListener("paste", event => {
+  if (!ready || event.defaultPrevented || board.editing || document.querySelector("dialog[open]") ||
+    event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  const image = [...(event.clipboardData?.files ?? [])].find(file => file.type.startsWith("image/"));
+  if (image) { event.preventDefault(); readImage(image); }
+});
 
+const search = field("search"), list = get("list");
 button("library").onclick = async () => {
+  search.value = "";
+  search.oninput = null;
+  list.replaceChildren();
+  get("matches").textContent = "正在读取项目…";
+  dialog("projects").showModal();
   try {
-    const list = await request<{ id: string; name: string }[]>("/api/projects");
-    get("list").replaceChildren();
-    for (const doc of list) {
-      const link = document.createElement("a");
-      link.href = `/?id=${encodeURIComponent(doc.id)}`;
-      link.title = `games/${doc.id}`;
-      link.append(icon("board"), doc.name);
-      get("list").append(link);
+    const projects = await request<{ id: string; name: string }[]>("/api/projects");
+    projects.sort((a, b) => a.name.localeCompare(b.name, "zh-CN", { numeric: true }));
+    function filter() {
+      const query = search.value.trim().toLowerCase();
+      const matches = projects.filter(doc => `${doc.name} games/${doc.id}`.toLowerCase().includes(query));
+      get("matches").textContent = !projects.length ? "还没有项目，保存后会显示在这里。" :
+        !matches.length ? "没有匹配的项目，试试其他名称或目录。" : `${matches.length} 个项目`;
+      list.replaceChildren(...matches.map(doc => {
+        const link = document.createElement("a"), caption = document.createElement("div");
+        const path = document.createElement("small");
+        path.textContent = `games/${doc.id}`;
+        caption.append(doc.name, path);
+        link.append(icon("board"), caption);
+        if (doc.id === project.id) {
+          link.setAttribute("aria-current", "page");
+          const current = document.createElement("span");
+          current.textContent = "当前";
+          link.append(current);
+        } else link.href = `/?id=${encodeURIComponent(doc.id)}`;
+        return link;
+      }));
     }
-    dialog("projects").showModal();
-  } catch (reason) { report(reason); }
+    search.oninput = filter;
+    filter();
+  } catch (reason) { get("matches").textContent = `读取失败：${String(reason)}`; }
 };
 
-button("save").onclick = async () => {
-  if (!title.value.trim()) return report("请输入设计名称");
+async function save() {
+  if (!ready || saving) return;
+  board.finishEditing();
+  if (!title.value.trim()) { title.setCustomValidity("请输入项目名称"); title.reportValidity(); return; }
+  if (!dirty() && project.id !== "") return;
   const revision = signature();
   saving = true;
   status();
   try {
-    project = await request<DocumentState>(endpoint(project.id), {
+    project = await request<Project>(endpoint(project.id), {
       method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...snapshot(), revision: project.revision }),
     });
     if (project.id) history.replaceState(null, "", `/?id=${project.id}`);
-    saved = revision;
+    if (title.value === revision.title) title.value = project.name;
+    saved = { ...revision, title: project.name };
     resources();
     report("");
   } catch (reason) { report(reason); }
   finally { saving = false; status(); }
-};
+}
+button("save").onclick = button("save-project").onclick = save;
 
-button("export").onclick = async () => {
-  button("export").disabled = true;
+button("export").onclick = button("export-project").onclick = async () => {
+  board.finishEditing();
+  button("export").disabled = button("export-project").disabled = true;
   try {
     const { name, ...draft } = snapshot();
     const md = markdown({ name, ...draft, assets: project.assets });
@@ -278,7 +407,7 @@ button("export").onclick = async () => {
     };
     dialog("outputs").showModal();
   } catch (reason) { report(reason); }
-  finally { button("export").disabled = false; }
+  finally { button("export").disabled = button("export-project").disabled = false; }
 };
 
 async function generate(task: "review" | "visual") {
@@ -332,22 +461,27 @@ document.addEventListener("keydown", event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && !document.querySelector("dialog[open]")) {
     event.preventDefault();
     event.stopPropagation();
-    button("save").click();
+    files.open = false;
+    void save();
   }
 }, true);
 window.onbeforeunload = event => {
-  if (dirty() || saving) {
+  if (dirty() || saving || (ready && board.editing)) {
     event.preventDefault();
     event.returnValue = true;
   }
 };
 try {
-  project = await request<DocumentState>(endpoint(new URLSearchParams(location.search).get("id") ?? ""));
+  project = await request<Project>(endpoint(new URLSearchParams(location.search).get("id") ?? ""));
   title.value = project.name;
   notes.value = project.notes;
   title.disabled = false;
-  title.readOnly = project.id === undefined;
-  button("library").hidden = title.readOnly;
+  get("library-actions").hidden = project.id === undefined;
+  if (project.workbenchUrl) {
+    const back = get<HTMLAnchorElement>("workbench");
+    back.href = project.workbenchUrl;
+    back.hidden = false;
+  }
   get("workspace").hidden = false;
   resources();
   boot();

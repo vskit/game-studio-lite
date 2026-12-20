@@ -29,6 +29,30 @@ export interface GameProject {
 const manifestFile = "game.json";
 const designFile = "design/brief.json";
 
+/** 显示名称不参与路径拼接；沿用 Designer 能独立打开的项目目录格式。 */
+export async function createProject(library: string, name: string, notes = "") {
+  name = name.trim();
+  if (!name || name.length > 100 || /[\u0000-\u001f]/.test(name)) throw Error("项目名称需要 1–100 个可显示字符");
+  await mkdir(library, { recursive: true });
+  if (!(await lstat(library)).isDirectory()) throw Error("项目库必须是普通目录");
+  const id = `draft-${randomUUID()}`;
+  const directory = join(library, id);
+  await mkdir(directory);
+  try {
+    if (notes.trim()) {
+      await mkdir(join(directory, "design"));
+      await writeFile(join(directory, designFile),
+        JSON.stringify({ formatVersion: 1, notes, assets: [] }, null, 2) + "\n", { flag: "wx" });
+    }
+    // 最后写入清单，避免工作台发现未完成的项目。
+    await writeFile(join(directory, manifestFile), JSON.stringify({ formatVersion: 1, name }, null, 2) + "\n", { flag: "wx" });
+  } catch (error) {
+    await rm(directory, { recursive: true, force: true });
+    throw error;
+  }
+  return id;
+}
+
 // 只接收固定的文档路径或已经过协议校验的素材路径。逐段检查，避免跟随中间目录的链接。
 async function existingFile(root: string, relative: string): Promise<string> {
   const parts = relative.split("/");

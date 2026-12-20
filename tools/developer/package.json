@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./dist/index.js",
+    "./branches": "./dist/branches.js",
     "./model": "./dist/model.js",
     "./motion": "./dist/motion.js",
     "./layout": "./dist/layout.js"

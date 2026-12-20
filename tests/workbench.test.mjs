@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { createWorkbenchServer } from "@game-studio-lite/workbench/server";
+import { createBranchPlan } from "@game-studio-lite/developer/branches";
+import { unzipSync } from "fflate";
 
 async function workbench(t, assistant) {
   const root = await mkdtemp(join(tmpdir(), "workbench-"));
@@ -25,8 +27,59 @@ async function workbench(t, assistant) {
     await writeFile(join(directory, "game.json"), JSON.stringify({ formatVersion: 1, name }));
     return directory;
   }
-  return { add, state, post };
+  return { add, state, post, origin };
 }
+
+test("从新建项目、设计页改名到离线制作、测试与下载，旧版本不冒充当前进度", async t => {
+  const { post, state, origin } = await workbench(t);
+  const create = (name, source) => post("create", { project: "../" }, source, { name, notes: "走哪边？" });
+  assert.equal((await create("测试", "https://example.org")).status, 403);
+  assert.equal((await create("  ")).status, 400);
+  assert.equal((await create("a".repeat(101))).status, 400);
+  const { id: project } = await (await create("../ 测试")).json();
+  assert.match(project, /^games\/draft-[a-f0-9-]{36}$/);
+  const current = async () => (await state()).projects[0];
+  assert.equal((await current()).name, "../ 测试");
+  assert.equal((await current()).ready, false);
+  assert.equal((await post("publish", { project })).status, 400);
+  const service = await (await post("launch", { project, tool: "designer" })).json();
+  const url = new URL("api/design", service.url);
+  const design = await (await fetch(url)).json();
+  assert.equal(design.notes, "走哪边？");
+  assert.equal(design.workbenchUrl, `${origin}/?project=${encodeURIComponent(project)}`);
+  const save = async draft => (await fetch(url, {
+    method: "PUT", headers: { origin: url.origin, "content-type": "application/json" }, body: JSON.stringify(draft),
+  })).json();
+  const renamed = await save({ ...design, name: "迷路" });
+  assert.equal((await current()).name, "迷路");
+  const { revision } = await (await post("plan", { project })).json();
+  const text = createBranchPlan("迷路", [
+    { prompt: design.notes, choices: [{ label: "往左", to: null, result: "找到出口" }] },
+  ], revision);
+  assert.ok((await post("confirm", { project }, undefined, { text, etag: null })).ok);
+  assert.equal((await current()).ready, true);
+  const { output } = await (await post("publish", { project })).json();
+  assert.match(output, /^dist\/web-[a-f0-9]+-\d+\.zip$/);
+  const download = file => fetch(`${origin}/api/download?${new URLSearchParams({ project, file })}`);
+  assert.equal((await download("game.json")).status, 404);
+  const response = await download(output);
+  assert.equal(response.headers.get("content-type"), "application/zip");
+  const files = unzipSync(new Uint8Array(await response.arrayBuffer()));
+  assert.ok(files["index.html"]);
+  assert.ok(Object.keys(files).some(file => file.endsWith(".js")));
+  assert.ok(Object.keys(files).every(file => file === "index.html" || file.startsWith("assets/")));
+  assert.ok((await post("test", { project })).ok);
+  assert.equal((await current()).check.ok, true);
+  assert.equal((await current()).release, output);
+  await save({ ...renamed, notes: "新的路线" });
+  const changed = await current();
+  assert.ok(changed.problem);
+  assert.equal(changed.ready, false);
+  assert.equal(changed.check, undefined);
+  assert.equal(changed.release, undefined);
+  assert.equal((await download(output)).status, 404);
+  await post("stop", { id: service.id });
+});
 
 async function prototype(t, assistant) {
   const wb = await workbench(t, assistant);
@@ -93,7 +146,7 @@ test("工作台离线生成、复用与停止原型服务，不加载项目脚�
 
 test("工作台展示断言失败并复现历史报告，只允许当前项目和同源请求", async t => {
   const { post, project, root, text, confirm } = await prototype(t);
-  for (const cmd of ["history", "replay", "test", "confirm", "suggest", "plan"]) {
+  for (const cmd of ["history", "replay", "test", "confirm", "suggest", "plan", "publish"]) {
     assert.equal((await post(cmd, { project }, "https://example.org")).status, 403);
     assert.equal((await post(cmd, { project: "games/../" + project })).status, 404);
   }
@@ -105,9 +158,10 @@ test("工作台展示断言失败并复现历史报告，只允许当前项目�
   assert.equal(run.result.passed, 1);
   assert.equal(run.result.cases[0].result.at, 55);
   assert.equal(run.result.cases[0].result.actual, "right");
+  assert.equal((await post("publish", { project })).status, 400);
   const files = await (await post("history", { project })).json();
-  assert.equal(files.length, 1);
-  assert.equal(files[0].name, run.name);
+  assert.equal(files.length, 2);
+  assert.ok(files.some(file => file.name === run.name));
   assert.equal((await post("replay", { project, report: "../development/plan.json" })).ok, false);
   await rm(join(root, "development"), { recursive: true });
   const replay = await (await post("replay", { project, report: run.name })).json();

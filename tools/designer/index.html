@@ -16,10 +16,25 @@
         <strong>Designer</strong>
       </div>
       <span class="divider"></span>
-      <button id="library" aria-label="打开设计" title="打开设计" data-icon="folder" hidden></button>
-      <input id="title" aria-label="设计名称" maxlength="100" value="正在打开…" disabled>
+      <a id="workbench" data-icon="return" hidden>返回项目</a>
+      <details id="files" hidden>
+        <summary data-icon="folder">文件</summary>
+        <nav aria-label="项目文件">
+          <div id="library-actions" hidden>
+            <a href="/" data-icon="plus">新建项目</a>
+            <button id="library" data-icon="folder">打开项目…</button>
+          </div>
+          <button id="rename-project" data-icon="stroke">重命名项目</button>
+          <button id="save-project" data-icon="save">保存项目<kbd>Ctrl / ⌘ S</kbd></button>
+          <button id="export-project" data-icon="export">导出设计…</button>
+        </nav>
+      </details>
+      <div class="project-name">
+        <input id="title" aria-label="项目名称" title="编辑项目名称，按 Enter 保存" placeholder="项目名称" maxlength="100" value="正在打开…" disabled>
+        <button id="rename" aria-label="编辑项目名称" title="编辑项目名称" data-icon="stroke" disabled></button>
+      </div>
       <span id="status" role="status"></span>
-      <button id="save" class="border" disabled title="保存 (Ctrl+S)" data-icon="save">保存</button>
+      <button id="save" class="border" disabled title="保存 (Ctrl/Cmd+S)" data-icon="save">保存</button>
       <button id="export" class="primary" disabled data-icon="export">导出设计</button>
     </header>
     <p id="error" role="alert" hidden></p>
@@ -131,6 +146,14 @@
         <section id="inspector" hidden>
           <h2><span id="kind"></span>属性<button id="deselect" aria-label="取消选择" data-icon="close"></button></h2>
           <label>对象名称<input id="name" placeholder="这个对象是什么？"></label>
+          <div id="frame-options" hidden>
+            <div class="directions" role="group" aria-label="画框方向">
+              <button data-direction="landscape" data-icon="landscape">横屏<small></small></button>
+              <button data-direction="portrait" data-icon="portrait">竖屏<small></small></button>
+              <button data-direction="square" data-icon="rect">方形<small></small></button>
+            </div>
+            <div id="frame-hint" role="status"></div>
+          </div>
           <div class="row" id="dimensions">
             <label>宽<input id="w" type="number" min="1" required></label>
             <label>高<input id="h" type="number" min="1" required></label>
@@ -184,21 +207,28 @@
     </dialog>
     <dialog class="studio" id="frames" aria-label="添加游戏画框">
       <form method="dialog"><h2>添加游戏画框</h2><button aria-label="关闭" data-icon="close"></button></form>
-      <div class="row">
-        <button class="border" data-size="1280,720">横屏 16:9</button>
-        <button class="border" data-size="720,1280">竖屏 9:16</button>
-        <button class="border" data-size="960,960">方形 1:1</button>
+      <div class="directions" role="group" aria-label="画框预设">
+        <button data-size="960,540" data-icon="landscape" aria-pressed="true">横屏<small>16:9</small></button>
+        <button data-size="540,960" data-icon="portrait" aria-pressed="false">竖屏<small>9:16</small></button>
+        <button data-size="960,960" data-icon="rect" aria-pressed="false">方形<small>1:1</small></button>
+        <button data-size="" data-icon="settings" aria-pressed="false">自定义<small>像素</small></button>
       </div>
       <form id="create-frame">
-        <label>宽<input id="width" type="number" min="1" max="32768" required value="1280"></label>
-        <label>高<input id="height" type="number" min="1" max="32768" required value="720"></label>
-        <button class="primary">添加</button>
+        <div class="row">
+          <label>宽（px）<input id="width" type="number" min="160" max="1920" required value="960"></label>
+          <button id="swap" type="button" data-icon="swap" aria-label="交换宽高" title="交换宽高"></button>
+          <label>高（px）<input id="height" type="number" min="120" max="1080" required value="540"></label>
+        </div>
+        <p id="size-hint" role="status"></p>
+        <button class="primary">添加画框</button>
       </form>
     </dialog>
-    <dialog class="studio" id="projects" aria-label="我的设计">
-      <form method="dialog"><h2>我的设计</h2><button aria-label="关闭" data-icon="close"></button></form>
-      <a href="/" data-icon="plus">新建设计</a>
+    <dialog class="studio" id="projects" aria-label="打开项目">
+      <form method="dialog"><h2>打开项目</h2><button aria-label="关闭" data-icon="close"></button></form>
+      <input id="search" type="search" placeholder="搜索项目名称或目录" aria-label="搜索项目名称或目录" autofocus>
+      <div id="matches" role="status"></div>
       <div id="list"></div>
+      <a href="/" data-icon="plus">新建项目</a>
     </dialog>
     <dialog class="studio" id="outputs" aria-label="导出设计">
       <form method="dialog"><h2>导出设计</h2><button aria-label="关闭" data-icon="close"></button></form>
@@ -208,20 +238,11 @@
       <a download="brief.json" data-icon="layers">brief.json<span>结构化数据</span></a>
       <button id="copy" data-icon="copy" class="border">复制 AI 设计说明</button>
     </dialog>
-    <dialog class="studio" id="text-editor" aria-label="编辑画布文字">
-      <form method="dialog">
-        <h2>画布文字</h2>
-        <textarea id="caption" rows="4" aria-label="画布文字" autofocus></textarea>
-        <div class="row">
-          <button value="cancel">取消</button>
-          <button class="primary" value="apply">确定</button>
-        </div>
-      </form>
-    </dialog>
     <dialog class="studio" id="shortcuts" aria-label="画布操作">
       <form method="dialog"><h2>画布操作</h2><button aria-label="关闭" data-icon="close"></button></form>
       <p>按住空格拖动画布，滚轮缩放，按 0 查看全部。按 Esc 取消操作或回到选择工具。</p>
-      <p>拖动绘制图形，双击图形编辑画面文字。箭头从一个对象拖到另一个对象即可绑定。拖动画框标题或边缘可移动其中的对象。</p>
+      <p>拖动绘制图形，双击原位编辑文字。按 Enter 确认，Shift+Enter 换行，Esc 取消。</p>
+      <p>箭头从一个对象拖到另一个对象即可绑定。拖动画框标题或边缘可移动其中的对象。</p>
       <p>拖动空白处框选，Shift 点击多选。移动时按住 Ctrl（Mac 用 ⌘），选区左上角吸附最近的网格交点，松开恢复自由移动。方向键微调，按住 Shift 每次移动 10 像素。</p>
       <p>按 S 智能框选，完整框住手绘直线或单笔闭合图形，松开后转成可编辑图形。未识别或局部擦除过的笔画保持原样。</p>
       <p>按 E 调整橡皮大小，点按或拖动只擦掉圆圈经过的部分，不影响画框。要删除整个对象，请选中后按 Delete。</p>
@@ -229,10 +250,11 @@
         <dt>选择 / 平移</dt><dd>V / H</dd>
         <dt>矩形 / 椭圆 / 箭头</dt><dd>R / O / A</dd>
         <dt>直线 / 画笔 / 橡皮擦 / 文字</dt><dd>L / P / E / T</dd>
+        <dt>复制 / 剪切 / 粘贴</dt><dd>Ctrl/Cmd+C / X / V</dd>
         <dt>组合 / 取消组合</dt><dd>Ctrl+G / Ctrl+Shift+G</dd>
         <dt>创建副本 / 删除</dt><dd>Ctrl+D / Delete</dd>
         <dt>撤销 / 重做</dt><dd>Ctrl+Z / Ctrl+Shift+Z</dd>
-        <dt>保存</dt><dd>Ctrl+S</dd>
+        <dt>保存</dt><dd>Ctrl/Cmd+S</dd>
       </dl>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

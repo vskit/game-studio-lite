@@ -1,22 +1,14 @@
 import type { Box, Point } from "@game-studio-lite/protocol";
 import { bounds, extent } from "./document.js";
-import { arrowWings, center, eraserSpace, gridStep, idOf, polygon, rotate, visualBox, type Grid, type Ids, type Item, type Page } from "./model.js";
+import { arrowWings, center, eraserSpace, gridStep, handles, idOf, polygon, visualBox, type Grid, type Ids, type Item, type Page } from "./model.js";
 
 export const ink = "#354562";
 const accent = "#6151df";
 type Context = CanvasRenderingContext2D;
-const font = (size: number) => `500 ${size}px "Segoe UI", "Microsoft YaHei", sans-serif`;
+export const font = (size: number) => `500 ${size}px "Segoe UI", "Microsoft YaHei", sans-serif`;
 
 export function area(items: Item[]) {
   return extent(items.map(i => ({ ...visualBox(i), kind: "rect" })));
-}
-
-export function handles(item: Item) {
-  const box = bounds(item), c = center(box);
-  const points = item.kind === "arrow" ? [item.from, item.to] : item.kind === "stroke" ? [] :
-    [box, { x: box.x + box.width, y: box.y }, { x: box.x + box.width, y: box.y + box.height },
-      { x: box.x, y: box.y + box.height }];
-  return points.map(p => rotate(p, c, item.designer.angle ?? 0));
 }
 
 function write(ctx: Context, text: string, box: Box, size: number, centered = false) {
@@ -222,8 +214,13 @@ export class Painter {
     ctx.lineWidth = 1.5 / zoom;
     for (const item of items) {
       if (!selection.has(idOf(item))) continue;
-      const b = visualBox(item);
+      const b = bounds(item), c = center(b);
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(item.designer.angle ?? 0);
+      ctx.translate(-c.x, -c.y);
       ctx.strokeRect(b.x, b.y, b.width, b.height);
+      ctx.restore();
       if (selection.size !== 1) continue;
       ctx.fillStyle = "white";
       for (const p of handles(item)) {

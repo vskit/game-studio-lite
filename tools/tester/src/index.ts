@@ -63,6 +63,21 @@ async function projectSuite(root: string) {
   return prepare({ kind: "prototype", revision, plan: raw }, frames);
 }
 
+/** 旧报告仍可复现，但设计、方案、驱动或验收标准变化后不能代表当前进度。 */
+export async function latestCheck(directory: string) {
+  const [latest] = await listReports(directory);
+  if (!latest) return;
+  const suite = await projectSuite(await realpath(directory));
+  const report = await json(join(directory, "reports", latest.name));
+  if (!report || typeof report !== "object" || !("formatVersion" in report) || report.formatVersion !== 1 ||
+      !("source" in report) || !isDeepStrictEqual(report.source, suite.source) ||
+      !("versions" in report) || !isDeepStrictEqual(report.versions, suite.versions) ||
+      !("result" in report) || !report.result || typeof report.result !== "object" ||
+      !("ok" in report.result) || typeof report.result.ok !== "boolean") return;
+  const fingerprint = createHash("sha256").update(JSON.stringify([suite.source, suite.versions])).digest("hex");
+  return { ...latest, ok: report.result.ok, fingerprint };
+}
+
 export async function testProject(directory: string, out?: string) {
   const root = await realpath(directory);
   const suite = await projectSuite(root);

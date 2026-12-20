@@ -4,8 +4,9 @@ import { assertSketch } from "@game-studio-lite/protocol";
 import { editable, markdown } from "@game-studio-lite/designer/document";
 import { regularize } from "@game-studio-lite/designer/regularize";
 import {
-  History, SceneBook, duplicate, erase, gridStep, groupItems, groupMembers, hit, idOf, loadItems, polygon,
-  reconnect, removeItems, savePages, snapMove, translate, visualBox,
+  History, SceneBook, copySelection, distance, duplicate, erase, gridStep, groupItems, groupMembers, handleCursor,
+  handles, hit, idOf, loadItems, pasteSelection, polygon, reconnect, removeItems, resizeBox, rotate, savePages,
+  snapMove, translate, visualBox,
 } from "@game-studio-lite/designer/model";
 import route from "../examples/route-map/design/brief.json" with { type: "json" };
 import sprout from "../examples/sprout/design/brief.json" with { type: "json" };
@@ -14,6 +15,109 @@ import flow from "../examples/scene-flow/design/brief.json" with { type: "json" 
 const sketch = items => ({ formatVersion: 2, items });
 const ids = (...values) => new Set(values);
 const port = { kind: "rect", x: -100, y: 0, width: 80, height: 40, name: "起点" };
+
+test("八向手柄随对象旋转，边拖动锁定另一轴和整条对边，角拖动锁定对角", () => {
+  for (const kind of ["rect", "ellipse", "frame", "text", "image"]) {
+    const item = { ...port, kind, designer: { id: kind } };
+    assert.deepEqual(handles(item).map(p => [p.x, p.y]), [
+      [-100, 0], [-60, 0], [-20, 0], [-20, 20], [-20, 40], [-60, 40], [-100, 40], [-100, 20],
+    ]);
+    assert.deepEqual(handles(item).map((_, i) => handleCursor(item, i)),
+      Array(2).fill(["nwse-resize", "ns-resize", "nesw-resize", "ew-resize"]).flat());
+    for (const angle of [-Math.PI / 2, -.7, 0, Math.PI / 4, Math.PI]) {
+      const original = { ...item, designer: { id: kind, angle } };
+      const before = handles(original);
+      for (const [i, point] of before.entries()) {
+        const start = { x: point.x + 3, y: point.y - 2 };
+        const end = rotate({ x: start.x + 13, y: start.y + 17 }, start, angle);
+        const resized = resizeBox(original, i, start, end), after = handles(resized);
+        const fixed = (i + 4) % 8;
+        assert.ok(distance(before[fixed], after[fixed]) < 1e-8);
+        if (i % 2) for (const k of [(fixed + 7) % 8, (fixed + 1) % 8]) {
+          assert.ok(distance(before[k], after[k]) < 1e-8);
+        }
+        assert.ok(Math.abs(resized.width - (80 + [-13, 0, 13, 13, 13, 0, -13, -13][i])) < 1e-8);
+        assert.ok(Math.abs(resized.height - (40 + [-17, -17, -17, 0, 17, 17, 17, 0][i])) < 1e-8);
+      }
+    }
+    assert.equal(handleCursor({ ...item, designer: { angle: -Math.PI / 2 } }, 3), "ns-resize");
+    const tiny = resizeBox(item, 7, { x: -100, y: 0 }, { x: 500, y: 500 });
+    assert.equal(tiny.width, 1);
+    assert.deepEqual(handles(tiny)[3], handles(item)[3]);
+  }
+  const [arrow, stroke] = loadItems(sketch([
+    { kind: "arrow", from: { x: 1, y: 3 }, to: { x: 11, y: 33 } },
+    { kind: "stroke", points: [{ x: 1, y: 2 }] },
+  ]));
+  assert.deepEqual(handles(arrow), [arrow.from, arrow.to]);
+  assert.deepEqual(handles(stroke), []);
+});
+
+test("从图层剪切整组，跨场景粘贴重建内部绑定、解除外部绑定，剪切与粘贴分别撤销", () => {
+  const book = new SceneBook(sketch([
+    { ...port, kind: "frame", x: -200, y: -100, width: 600, height: 200, designer: { id: "f" } },
+    { ...port, designer: { id: "a", groups: ["inner", "g"], frameId: "f" } },
+    { ...port, kind: "text", text: "文字", designer: { id: "caption", parent: "a" } },
+    { ...port, kind: "ellipse", x: 100, designer: { id: "b", groups: ["inner", "g"], frameId: "f" } },
+    { kind: "arrow", from: { x: -20, y: 20 }, to: { x: 100, y: 20 },
+      designer: { id: "arrow", groups: ["g"], start: "a", end: "b", frameId: "f", custom: 7 } },
+    { kind: "arrow", from: { x: 180, y: 20 }, to: { x: 300, y: 20 },
+      designer: { id: "out", groups: ["g"], start: "b", end: "c", frameId: "f" } },
+    { ...port, x: 300, designer: { id: "c", frameId: "f" } },
+  ]));
+  book.add("empty", ids());
+  book.switchTo(0);
+  const original = book.pages;
+  const clip = copySelection(book.page.items, ids("a"));
+  assert.deepEqual(clip.selection, ids("a", "b", "arrow", "out"));
+  book.change({ ...book.page, items: removeItems(book.page.items, clip.selection) });
+  assert.deepEqual(book.page.items.map(idOf), ["f", "c"]);
+  book.switchTo(1);
+  const { items, selection } = pasteSelection(book.page, clip);
+  book.change({ ...book.page, items });
+  const [a, caption, b, arrow, out] = items;
+  assert.deepEqual(selection, ids(idOf(a), idOf(b), idOf(arrow), idOf(out)));
+  assert.equal(caption.designer.parent, idOf(a));
+  assert.deepEqual(a.designer.groups, b.designer.groups);
+  assert.equal(arrow.designer.groups[0], b.designer.groups[1]);
+  assert.notEqual(arrow.designer.groups[0], "g");
+  assert.equal(arrow.designer.start, idOf(a));
+  assert.equal(arrow.designer.end, idOf(b));
+  assert.equal(arrow.designer.custom, 7);
+  assert.equal(out.designer.start, idOf(b));
+  assert.equal(out.designer.end, undefined);
+  assert.ok(items.every(i => !i.designer.frameId && i.designer.sceneId === book.page.info.id));
+  assert.equal(clip.items[0], original[0].items[1]);
+  assert.equal(clip.items.at(-1).designer.end, "c");
+  book.history.step(false);
+  assert.equal(book.page.items.length, 0);
+  book.history.step(false);
+  assert.equal(book.pages, original);
+});
+
+test("重复粘贴画框避开已有对象及副本，子项保持相对坐标和独立画框归属", () => {
+  const book = new SceneBook(sketch([
+    { ...port, kind: "frame", x: -150, y: -40, width: 240, height: 140, designer: { id: "f" } },
+    { ...port, designer: { id: "p", frameId: "f", angle: .5 } },
+  ]));
+  const clip = copySelection(book.page.items, ids("f"));
+  for (let i = 0; i < 6; i++) {
+    const { items, selection } = pasteSelection(book.page, clip);
+    const [frame, child] = items.slice(-2);
+    assert.deepEqual(selection, ids(idOf(frame)));
+    assert.equal(child.designer.frameId, idOf(frame));
+    assert.equal(child.x - frame.x, 50);
+    assert.equal(child.y - frame.y, 40);
+    for (const other of book.page.items.map(visualBox)) {
+      assert.ok(frame.x > other.x + other.width || other.x > frame.x + frame.width ||
+        frame.y > other.y + other.height || other.y > frame.y + frame.height);
+    }
+    book.change({ ...book.page, items });
+  }
+  const saved = savePages(sketch([]), book.pages);
+  assertSketch(saved);
+  assert.equal(new SceneBook(saved).page.items.length, 14);
+});
 
 test("Ctrl 拖动按当前网格吸附，覆盖负坐标、缩放、旋转选区和组内相对位置", () => {
   const items = loadItems(sketch([

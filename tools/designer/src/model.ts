@@ -127,6 +127,35 @@ export function visualBox(item: Item): Box {
   return { x: b.x + (b.width - width) / 2, y: b.y + (b.height - height) / 2, width, height };
 }
 
+// 从左上角顺时针排列。0 表示这条边拖动时锁定对应的局部轴。
+const grips = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]] as const;
+
+export function handles(item: Item): Point[] {
+  if (item.kind === "stroke") return [];
+  const c = center(bounds(item));
+  const points = item.kind === "arrow" ? [item.from, item.to] :
+    grips.map(([x, y]) => ({ x: c.x + x * item.width / 2, y: c.y + y * item.height / 2 }));
+  return points.map(p => rotate(p, c, item.designer.angle ?? 0));
+}
+
+export function handleCursor(item: Item, index: number) {
+  if (item.kind === "arrow") return "crosshair";
+  const step = Math.round((item.designer.angle ?? 0) / (Math.PI / 4));
+  return ["nwse-resize", "ns-resize", "nesw-resize", "ew-resize"][((index + step) % 4 + 4) % 4]!;
+}
+
+/** 从按下位置计算增量，指针不必精确落在手柄中心。对边（角）在世界坐标中固定。 */
+export function resizeBox(item: Item, index: number, start: Point, end: Point): Item {
+  if (item.kind === "arrow" || item.kind === "stroke" || !grips[index]) return item;
+  const [sx, sy] = grips[index], angle = item.designer.angle ?? 0;
+  const delta = rotate({ x: end.x - start.x, y: end.y - start.y }, { x: 0, y: 0 }, -angle);
+  const width = sx ? Math.max(1, item.width + sx * delta.x) : item.width;
+  const height = sy ? Math.max(1, item.height + sy * delta.y) : item.height;
+  const c = center(item);
+  const next = rotate({ x: c.x + sx * (width - item.width) / 2, y: c.y + sy * (height - item.height) / 2 }, c, angle);
+  return { ...item, x: next.x - width / 2, y: next.y - height / 2, width, height };
+}
+
 /** 从拖动起点计算绝对位移，避免反复舍入产生漂移；多选只对齐一个共同锚点。 */
 export function snapMove(items: Item[], ids: Ids, delta: Point, zoom: number) {
   const step = gridStep(zoom);
@@ -327,22 +356,72 @@ export function erase(items: Item[], from: Point, to: Point, radius: number, ori
 }
 
 export function duplicate(items: Item[], ids: Ids, offset = 24) {
-  const all = descendants(items, ids), keys = new Map<string, string>();
-  const remap = (id: string) => {
-    if (!keys.has(id)) keys.set(id, crypto.randomUUID());
-    return keys.get(id)!;
+  const all = descendants(items, ids), keys = new Map<string, string>(), groups = new Map<string, string>();
+  const remap = (id: string, map = keys) => {
+    if (!map.has(id)) map.set(id, crypto.randomUUID());
+    return map.get(id)!;
   };
   const copies = items.filter(i => all.has(idOf(i))).map(item => {
     const d = { ...item.designer, id: remap(idOf(item)) };
-    if (d.groups) d.groups = d.groups.map(remap);
+    if (d.groups) d.groups = d.groups.map(g => remap(g, groups));
     for (const key of ["parent", "start", "end", "frameId"] as const) {
       const id = d[key];
-      if (id && all.has(id)) d[key] = remap(id);
+      if (!id) continue;
+      if (all.has(id)) d[key] = remap(id);
+      else delete d[key];
     }
     return { ...item, designer: d };
   });
-  const selection = new Set([...ids].map(remap));
+  const selection = new Set([...ids].map(id => remap(id)));
   return { items: offset ? translate([...items, ...copies], selection, offset, offset) : copies, selection };
+}
+
+/** 和历史一样持有不可变快照。即使从图层列表只选中了组中一项，也复制整个组。 */
+export function copySelection(items: Item[], ids: Ids) {
+  const groups = new Set(items.filter(i => ids.has(idOf(i))).flatMap(i => i.designer.groups?.slice(-1) ?? []));
+  const selection = new Set(items.filter(i => ids.has(idOf(i)) || i.designer.groups?.some(g => groups.has(g))).map(idOf));
+  const all = descendants(items, selection);
+  return { items: items.filter(i => all.has(idOf(i))), selection };
+}
+
+/** 沿四个方向找最近的空位。复制画框时避开其他画框，普通对象则可以粘进画框。 */
+function pasteOffset(items: Item[], copies: Item[]) {
+  const hasFrame = copies.some(i => i.kind === "frame");
+  const gap = hasFrame ? 48 : 24;
+  const obstacles = items.filter(i => hasFrame || i.kind !== "frame").map(visualBox);
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const b of copies.map(visualBox)) {
+    left = Math.min(left, b.x); right = Math.max(right, b.x + b.width);
+    top = Math.min(top, b.y); bottom = Math.max(bottom, b.y + b.height);
+  }
+  // 合并会造成遮挡的位移区间，若原位被占则选择离零最近的边界。
+  function nearest(blocked: { from: number; to: number }[]) {
+    let low = -Infinity, high = -Infinity;
+    for (const { from, to } of blocked.sort((a, b) => a.from - b.from)) {
+      if (from >= high) {
+        if (high > 0) break;
+        low = from;
+      }
+      high = Math.max(high, to);
+    }
+    if (low >= 0 || high <= 0) return 0;
+    return high <= -low ? high : low;
+  }
+  const x = nearest(obstacles.filter(b => b.y <= bottom && b.y + b.height >= top)
+    .map(b => ({ from: b.x - right - gap, to: b.x + b.width - left + gap })));
+  const y = nearest(obstacles.filter(b => b.x <= right && b.x + b.width >= left)
+    .map(b => ({ from: b.y - bottom - gap, to: b.y + b.height - top + gap })));
+  return Math.abs(x) <= Math.abs(y) ? { x, y: 0 } : { x: 0, y };
+}
+
+export function pasteSelection(page: Page, clip: ReturnType<typeof copySelection>) {
+  const { items, selection } = duplicate(clip.items, clip.selection, 0);
+  const delta = pasteOffset(page.items, items);
+  const copies = items.map(i => {
+    const moved = detail(moveItem(i, delta.x, delta.y) as Item, { sceneId: page.info.id });
+    return moved.designer.frameId ? moved : attachFrame(moved, page.items);
+  });
+  return { items: [...page.items, ...copies], selection };
 }
 
 /** 拖动预览不入栈；一次提交保存一个不可变快照，图片和未编辑的对象共享引用。 */

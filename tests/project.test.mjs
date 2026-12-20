@@ -3,7 +3,7 @@ import { cp, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { openProject } from "@game-studio-lite/core";
+import { createProject, openProject } from "@game-studio-lite/core";
 
 async function copyExample(t, name = "sprout") {
   const parent = await mkdtemp(join(tmpdir(), "game-studio-lite-"));
@@ -33,7 +33,9 @@ test("保存、移动并重开项目：保留扩展字段，按新目录查找�
 });
 
 test("旧项目保存后仍只有清单，首次添加设计说明后可反复保存", async (t) => {
-  const root = await copyExample(t, "minimal");
+  const library = await mkdtemp(join(tmpdir(), "gsl-library-"));
+  t.after(() => rm(library, { recursive: true, force: true }));
+  const root = join(library, await createProject(library, "最小项目"));
   const project = await openProject(root);
   assert.equal(project.design, undefined);
   project.manifest.design = { file: "sketch.png" };
