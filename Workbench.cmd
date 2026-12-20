@@ -7,7 +7,10 @@ if errorlevel 1 (
   echo Please install Node.js 24+ with npm 11+ first.
   goto failed
 )
-if not exist "node_modules\@game-studio-lite\workbench\package.json" (
+set "install="
+if not exist "node_modules\@game-studio-lite\workbench\package.json" set "install=1"
+if not exist "node_modules\game-framework-lite\src\index.ts" set "install=1"
+if defined install (
   echo Installing Game Studio Lite dependencies...
   call npm.cmd install --no-audit --no-fund || goto failed
 )

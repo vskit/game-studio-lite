@@ -4,7 +4,7 @@
 
 1. **工程骨架（已完成）**：从锁文件安装依赖，构建公共包，通过公开入口校验最小项目和错误输入。
 2. **项目读写（已完成）**：确定[设计文件、素材引用和路径规则](../specifications/design-brief.md)。[集成测试](../../tests/project.test.mjs)验证打开并保存示例项目，移动目录后能再次打开，未知字段不丢失。
-3. **Runtime 基础接入（已完成）**：使用 `game-framework-lite` 1.0.0 构建 [Canvas 示例云芽跳跳](../../examples/sprout/)，以[固定输入回放](../../tests/sprout.test.mjs)验证不同显示刷新率下的结果。保留原仓库，迁移源码单独决策。[原框架的多后端、原生宿主和验收器](../architecture/runtime.md)不等于 Studio 已集成这些流程。
+3. **Runtime 源码整合（已完成）**：[packages/runtime](../../packages/runtime/README.md) 以 `game-framework-lite` 1.0.0 工作区提供核心、Web 后端、原生宿主和玩法验收器。以[工作区入口](../../tests/runtime.test.mjs)、[云芽跳跳固定输入回放](../../tests/sprout.test.mjs)和[仓库外安装验证](../../packages/runtime/scripts/verify-package.mjs)检查集成与独立分发。原仓库保留；[多后端切换和原生平台发布](../architecture/runtime.md)尚未接入工作台。
 4. **Designer（自研画布与可选 AI 助手已接入）**：从空白画布开始，用画框、手绘、图形、箭头、文字和参考图描述游戏，自定义对象语义和行为。离线可重开编辑并导出 PNG、Markdown 与 JSON。配置模型后可完善策划、生成视觉稿，用户确认后追加到项目。[画布测试](../../tests/designer-board.test.mjs)覆盖旧稿、分组、连线、画框和撤销重做；[项目测试](../../tests/designer.test.mjs)覆盖项目读写和冲突；[助手测试](../../tests/assistant.test.mjs)使用模拟响应。浏览器已核对空白项目创建、保存、重开、PNG 导出与两个示例的加载。
 5. **Workbench（已实现）**：通过[本地工作台](../../tools/workbench/)打开项目和设计、试玩和预览云芽跳跳，管理运行中的服务。[集成测试](../../tests/workbench.test.mjs)验证服务复用、停止和失败重试。
 6. **Tester**：对同一示例重复执行固定输入，比较结果，出现差异时保留输入、运行版本和报告。

@@ -12,6 +12,7 @@
   },
   "files": [],
   "references": [
+    { "path": "./packages/runtime" },
     { "path": "./packages/ai" },
     { "path": "./packages/protocol" },
     { "path": "./packages/core" },

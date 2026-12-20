@@ -13,19 +13,22 @@
   "scripts": {
     "start": "npm run workbench",
     "workbench": "npm run build:workbench && node tools/workbench/dist/server.js",
-    "build:workbench": "npm run build:designer && tsc -b tools/workbench && vite build tools/workbench --outDir dist/web",
-    "dev": "vite examples/sprout",
+    "build:workbench": "npm run build:runtime && npm run build:designer && tsc -b tools/workbench && vite build tools/workbench --outDir dist/web",
+    "dev": "npm run build:runtime && vite examples/sprout",
     "designer": "npm run build:designer && node tools/designer/dist/server.js",
     "build:designer": "tsc -b tools/designer && vite build tools/designer --outDir dist/web",
     "build": "tsc -b",
+    "build:runtime": "tsc -b packages/runtime",
+    "pack:runtime": "npm run pack:framework -w game-framework-lite",
+    "verify:runtime": "npm run verify -w game-framework-lite",
     "build:game": "npm run build && vite build examples/sprout",
     "preview": "vite preview examples/sprout",
     "typecheck": "tsc -b --emitDeclarationOnly && tsc -p examples/sprout",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && npm run check -w game-framework-lite && node --test tests/*.test.mjs",
     "check": "npm run typecheck && npm test && npm run build:workbench && npm run build:game"
   },
   "devDependencies": {
-    "game-framework-lite": "file:vendor/game-framework-lite-1.0.0.tgz",
+    "game-framework-lite": "1.0.0",
     "typescript": "^7.1.2",
     "vite": "8.4.4"
   }

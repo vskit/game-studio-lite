@@ -1,0 +1,49 @@
+{
+  "name": "game-framework-lite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/src/index.d.ts",
+  "files": ["dist/src", "dist/web", "dist/mini", "dist/scripts/acceptance.*", "scripts/render.*", "scripts/laya.mjs"],
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": { "types": "./dist/src/index.d.ts", "import": "./dist/src/index.js" },
+    "./web": { "types": "./dist/web/canvas.d.ts", "import": "./dist/web/canvas.js" },
+    "./web/canvas": { "types": "./dist/web/canvas.d.ts", "import": "./dist/web/canvas.js" },
+    "./web/canvas-view": { "types": "./dist/web/canvas-view.d.ts", "import": "./dist/web/canvas-view.js" },
+    "./web/controls": { "types": "./dist/web/controls.d.ts", "import": "./dist/web/controls.js" },
+    "./web/laya": { "types": "./dist/web/laya.d.ts", "import": "./dist/web/laya.js" },
+    "./web/pixi": { "types": "./dist/web/pixi.d.ts", "import": "./dist/web/pixi.js" },
+    "./web/platform": { "types": "./dist/web/platform.d.ts", "import": "./dist/web/platform.js" },
+    "./web/regions": { "types": "./dist/web/regions.d.ts", "import": "./dist/web/regions.js" },
+    "./web/sprites": { "types": "./dist/web/sprites.d.ts", "import": "./dist/web/sprites.js" },
+    "./mini/api": { "types": "./dist/mini/api.d.ts", "import": "./dist/mini/api.js" },
+    "./mini/host": { "types": "./dist/mini/host.d.ts", "import": "./dist/mini/host.js" },
+    "./mini/services": { "types": "./dist/mini/services.d.ts", "import": "./dist/mini/services.js" },
+    "./acceptance": { "types": "./dist/scripts/acceptance.d.ts", "import": "./dist/scripts/acceptance.js" },
+    "./vite": { "types": "./scripts/render.d.mts", "import": "./scripts/render.mjs" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "pack:framework": "node scripts/pack.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
+    "stress": "node --expose-gc scripts/stress.mjs",
+    "verify:stability": "npm run stress && node scripts/size.mjs",
+    "check": "tsc -p tsconfig.mini.json --noEmit && tsc -p tsconfig.tests.json && npm test",
+    "test": "node --test \"tests/*.test.ts\"",
+    "verify": "npm run build && npm run check && npm run verify:stability && npm run verify:package"
+  },
+  "peerDependencies": { "pixi.js": "^8.23.0" },
+  "peerDependenciesMeta": { "pixi.js": { "optional": true } },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@types/node": "^24.0.0",
+    "pixi.js": "8.23.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4"
+  }
+}
