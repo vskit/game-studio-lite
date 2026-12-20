@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "revision": "29d085a8912c3013b03e1596050ea2c32bbe027aea70d669fe0a0692045b6c71",
+  "layout": {
+    "frame": "map",
+    "speed": 4, "gravity": 0, "jump": 0,
+    "player": "mint", "exit": "home",
+    "walls": ["hedge"],
+    "pickups": ["west", "north", "east"],
+    "hazards": ["thorn1", "thorn2"],
+    "decor": ["lawn", "tree1", "tree2", "tree3", "tree4", "path1", "path2", "path3", "path4", "path5", "leaves", "flower", "roof"]
+  },
+  "spec": {
+    "version": 1,
+    "title": "薄荷迷径",
+    "goal": "收集三颗蜜星，带薄荷团子回到花屋",
+    "controls": "方向键或 WASD 移动",
+    "rules": ["从上方绕过树篱，避开红刺。", "集齐三颗蜜星后，花屋亮起外框。"],
+    "cases": [
+      {
+        "name": "沿小径绕行，集齐后回家",
+        "tape": { "seed": 1, "ticks": 204, "commands": [
+          { "tick": 0, "input": "right" },
+          { "tick": 28, "input": "stopX" }, { "tick": 28, "input": "up" },
+          { "tick": 71, "input": "stopY" }, { "tick": 71, "input": "right" },
+          { "tick": 147, "input": "stopX" }, { "tick": 147, "input": "down" },
+          { "tick": 190, "input": "stopY" }, { "tick": 190, "input": "right" }
+        ] },
+        "checkpoints": [
+          { "at": 0, "expect": { "x": 48, "y": 248, "count": 0 } },
+          { "at": 28, "expect": { "x": 160, "collected": "100" } },
+          { "at": 71, "expect": { "y": 76 } },
+          { "at": 147, "expect": { "x": 464, "collected": "110" } },
+          { "at": 190, "expect": { "y": 248, "count": 3 } },
+          { "at": 204, "expect": { "state": "won", "x": 520 } }
+        ]
+      },
+      {
+        "name": "树篱挡住直行的团子",
+        "tape": { "seed": 1, "ticks": 80, "commands": [{ "tick": 0, "input": "right" }] },
+        "checkpoints": [{ "at": 80, "expect": { "state": "playing", "x": 232, "count": 1 } }]
+      },
+      {
+        "name": "向上误碰红刺",
+        "tape": { "seed": 1, "ticks": 17, "commands": [{ "tick": 0, "input": "up" }] },
+        "checkpoints": [
+          { "at": 16, "expect": { "state": "playing", "y": 184 } },
+          { "at": 17, "expect": { "state": "lost", "y": 180 } }
+        ]
+      }
+    ]
+  }
+}

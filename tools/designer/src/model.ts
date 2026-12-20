@@ -1,5 +1,5 @@
 import type { Box, Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
-import { bounds, moveItem, shapes } from "./document.js";
+import { bounds, label, moveItem, shapes } from "./document.js";
 
 export type Shape = keyof typeof shapes;
 export type Brush = "pen" | "marker" | "dashed";
@@ -396,6 +396,39 @@ export function loadPages(sketch: Sketch): Page[] {
 export function savePages(sketch: Sketch, pages: Page[]): Sketch {
   return { ...sketch, designerScenes: pages.map(p => p.info),
     items: pages.flatMap(p => p.items.map(item => detail(item, { sceneId: p.info.id }))) };
+}
+
+/** 只交接已保存的稳定 ID。几何和外观按白名单投影，不传参考图、行为或编辑器扩展。 */
+export function designFrames(sketch: Sketch) {
+  const saved = new Set(sketch.items.flatMap(item => {
+    const id = record(item.designer).id;
+    return typeof id === "string" ? [id] : [];
+  }));
+  if (!saved.size) return [];
+  return loadPages(sketch).flatMap(page => page.items.flatMap(frame => {
+    if (frame.kind !== "frame" || !saved.has(idOf(frame)) || frame.designer.angle) return [];
+    const width = Math.round(frame.width), height = Math.round(frame.height);
+    const items = page.items.flatMap(item => {
+      const d = item.designer;
+      if (!saved.has(d.id) || d.frameId !== idOf(frame) || d.angle || d.erasures?.length ||
+        (item.kind !== "rect" && item.kind !== "ellipse" && item.kind !== "text")) return [];
+      // 分别取整两端，相邻矩形共用同一条边。
+      const x = Math.round(item.x - frame.x), y = Math.round(item.y - frame.y);
+      const right = Math.round(item.x - frame.x + item.width);
+      const bottom = Math.round(item.y - frame.y + item.height);
+      if (x < 0 || y < 0 || right > width || bottom > height || right <= x || bottom <= y) return [];
+      const color = item.color ?? "#354562";
+      const fill = d.fill && /^(?:#[a-f\d]{6}(?:[a-f\d]{2})?|transparent)$/i.test(d.fill) ? d.fill : `${color}10`;
+      const box = { x, y, width: right - x, height: bottom - y };
+      const path = polygon(item)?.map(p => ({ x: (p.x - item.x) / item.width, y: (p.y - item.y) / item.height }));
+      const style = { kind: item.kind, color, fill, weight: Math.max(.5, Math.min(32, d.weight ?? 2.5)),
+        caption: item.kind === "text" ? item.text : d.caption ?? item.name ?? "",
+        fontSize: item.kind === "text" ? Math.max(1, Math.min(256, d.fontSize ?? 20)) : 18,
+        ...(path ? { path } : {}) };
+      return [{ id: d.id, name: label(item), box, style }];
+    });
+    return [{ id: idOf(frame), name: label(frame), scene: page.info.name, width, height, items }];
+  }));
 }
 
 /** 场景切换不产生历史。跨页移动、复制或删除和普通绘制一样，一次撤销恢复整个项目。 */

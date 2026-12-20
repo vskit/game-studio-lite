@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createLayoutView, resolveLayout, type Frames } from "@game-studio-lite/developer/layout";
 import { api } from "./api.js";
 import type { History, Project, Review, Service, TestRun } from "./server.js";
 import "./workflow.css";
@@ -10,21 +11,66 @@ interface Props {
   close(): void;
 }
 
-function summary(text: string) {
+function summary(text: string, frames: Frames) {
   try {
-    const { version, spec, states, world } = JSON.parse(text);
+    const plan = JSON.parse(text);
+    const { version, spec, states } = plan;
     if (typeof spec?.goal !== "string" || typeof spec.controls !== "string" ||
       !Array.isArray(spec.rules) || !spec.rules.every((rule: unknown) => typeof rule === "string") ||
       !Array.isArray(spec.cases)) return;
     let details: string;
+    let layout: ReturnType<typeof resolveLayout> | undefined;
+    if (version === 2 && "layout" in plan) {
+      if ("world" in plan) return { problem: "不能同时使用 layout 和 world。" };
+      try { layout = resolveLayout(plan.layout, frames); }
+      catch (error) { return { problem: error instanceof Error ? error.message : "无法读取画框" }; }
+    }
+    const world = layout?.world ?? plan.world;
     if (version === 1 && Array.isArray(states)) details = `${states.length} 个状态`;
     else if (version === 2 && [world.width, world.height, world.gravity, world.jump, world.speed].every(Number.isInteger)
       && [world.walls, world.hazards, world.pickups].every(Array.isArray)) {
       details = `${world.gravity ? `平台跳跃 · 重力 ${world.gravity} · 起跳 ${world.jump}` : "俯视移动"} · ${world.width} × ${world.height} · 速度 ${world.speed} · ${world.walls.length} 个障碍 · ${world.hazards.length} 个危险区 · ${world.pickups.length} 个收集物`;
     } else return;
     return { goal: spec.goal as string, controls: spec.controls as string, rules: spec.rules as string[],
-      cases: spec.cases.length, details };
+      cases: spec.cases.length, details, layout };
   } catch { return; }
+}
+
+const roles = { player: "玩家", exit: "出口", walls: "障碍", hazards: "危险区", pickups: "收集物", decor: "装饰" };
+
+function LayoutReview({ layout }: { layout: ReturnType<typeof resolveLayout> }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [boxes, setBoxes] = useState(false);
+  const [selected, setSelected] = useState("");
+  const { frame, world, layers, bindings } = layout;
+  useEffect(() => {
+    const el = canvas.current!;
+    const draw = createLayoutView(el, world, layers);
+    draw({ ...world.player, count: 0, collected: "" });
+    const c = el.getContext("2d")!;
+    for (const { id, layer } of bindings) {
+      if (id !== selected && (!boxes || layer.role === "decor")) continue;
+      const { x, y, width, height } = layer.box;
+      c.setLineDash(id === selected ? [] : [6, 4]);
+      c.strokeStyle = "#fff"; c.lineWidth = 4; c.strokeRect(x, y, width, height);
+      c.strokeStyle = "#5633df"; c.lineWidth = 2; c.strokeRect(x, y, width, height);
+    }
+  }, [layout, boxes, selected]);
+  return <div className="layout-review">
+    <div className="workflow-row">
+      <strong>{frame.scene} / {frame.name}</strong>
+      <label><input type="checkbox" checked={boxes} onChange={e => setBoxes(e.target.checked)} />显示碰撞框</label>
+    </div>
+    <canvas ref={canvas} role="img" aria-label={`${frame.name} 初始画面`} />
+    <details onToggle={e => { if (!e.currentTarget.open) setSelected(""); }}>
+      <summary>核对对象映射（{bindings.length}）</summary>
+      <div className="bindings">{bindings.map(({ id, name, layer }) =>
+        <button key={id} aria-pressed={id === selected} title={id} onClick={() => setSelected(id === selected ? "" : id)}>
+          <span>{name}</span><small>{roles[layer.role]}{layer.role === "pickups" && ` ${layer.index + 1}`}</small>
+        </button>)}</div>
+      <p className="muted">点选对象定位。只有列出的对象会进入游戏，装饰不参与碰撞。</p>
+    </details>
+  </div>;
 }
 
 function Results({ run }: { run: TestRun }) {
@@ -68,7 +114,7 @@ export function Workflow({ project, service, refresh, close }: Props) {
   const params = { project: project.id };
   const dirty = text !== (review?.text ?? "");
   const ready = project.playable || (!!review?.text && !review.problem && !dirty);
-  const info = summary(text);
+  const info = useMemo(() => summary(text, review?.frames ?? []), [text, review]);
 
   async function perform(label: string, task: () => Promise<void>) {
     setError("");
@@ -108,7 +154,7 @@ export function Workflow({ project, service, refresh, close }: Props) {
     if (next) void perform("正在读取报告…", loadHistory);
   }
   function propose() {
-    if (!review || !confirm("将向模型发送设计说明、对象和交互、坐标与素材路径，不上传图片或代码。可能产生费用，继续生成候选方案？")) return;
+    if (!review || !confirm("将向模型发送设计说明、对象和交互、画框与对象 ID、坐标、样式与素材路径，不上传图片或代码。可能产生费用，继续生成候选方案？")) return;
     void perform("正在生成候选方案…", async () => {
       const candidate = await api<string>("suggest", { ...params, revision: review.revision });
       setText(candidate);
@@ -163,11 +209,12 @@ export function Workflow({ project, service, refresh, close }: Props) {
           <span className={ready ? "good" : "muted"}>{dirty ? "待确认" : ready ? "已确认" : review.problem ? "需更新" : "尚无方案"}</span>
         </div>
         {review.problem && !dirty && <p className="warning">{review.problem}</p>}
-        {info ? <div className="rules">
+        {info?.problem !== undefined ? <p className="warning">{info.problem}</p> : info ? <div className="rules">
           <strong>{info.goal}</strong><p>{info.controls}</p>
           <ul>{info.rules.map((rule, i) => <li key={i}>{rule}</li>)}</ul>
           <p>{info.details} · {info.cases} 条验收用例</p>
         </div> : <p>{text ? "请检查 JSON 格式和方案字段。" : "将设计任务交给编程助手，把返回的 JSON 方案粘贴到下方，核对后再确认。"}</p>}
+        {info?.layout && <LayoutReview layout={info.layout} />}
         <div className="workflow-row actions-row">
           <button disabled={!!busy} onClick={() => perform("正在复制…", async () => {
             await navigator.clipboard.writeText(review.brief);

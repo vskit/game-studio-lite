@@ -1,6 +1,7 @@
 import { evaluate, parseSpec, type AcceptanceDriver } from "game-framework-lite/acceptance";
 import { createGame, type Game, type Phase } from "./model.js";
 import { commands, createMotion, overlaps, type MotionGame, type World } from "./motion.js";
+import { resolveLayout, type Frames } from "./layout.js";
 
 function object(value: unknown, path: string, keys?: string[]) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error(`${path} 必须是对象`);
@@ -66,14 +67,16 @@ function parseWorld(raw: unknown): World {
 }
 
 /** 方案只能表达数据。禁止将模型输出、用户脚本或测试驱动作为代码加载。 */
-export function parsePlan(raw: unknown, revision: string) {
+export function parsePlan(raw: unknown, revision: string, frames: Frames = []) {
   const { version } = object(raw, "plan");
   if (version !== 1 && version !== 2) throw Error("仅支持版本 1 和 2 的开发方案");
-  const plan = object(raw, "plan", ["version", "revision", "spec", ...(version === 1 ? ["actions", "states"] : ["world"])]);
+  const plan = object(raw, "plan", ["version", "revision", "spec", ...(version === 1 ? ["actions", "states"] : ["world", "layout"])]);
   if (plan.revision !== revision) throw Error("设计稿已变更，请重新核对方案和验收预期，再更新 revision");
   const spec = parseSpec(plan.spec);
   if (version === 2) {
-    const world = parseWorld(plan.world);
+    if (("world" in plan) === ("layout" in plan)) throw Error("移动方案必须且只能选择 world 或 layout 之一");
+    const layout = "layout" in plan ? resolveLayout(plan.layout, frames) : undefined;
+    const world = parseWorld(layout?.world ?? plan.world);
     if (!spec.cases.some(c => c.checkpoints.at(-1)?.expect.state === "won")) {
       throw Error("移动方案至少需要一条最终断言 state 为 won 的通关用例");
     }
@@ -86,7 +89,7 @@ export function parsePlan(raw: unknown, revision: string) {
       },
       async create() { return { ...createMotion(world), dispose() {} }; },
     };
-    return { game, spec, driver };
+    return { game, spec, driver, layers: layout?.layers };
   }
   const actionIds = new Set<string>(), stateIds = new Set<string>();
   const actions = list(plan.actions, "actions", 12).map(value => {
@@ -138,9 +141,9 @@ export function parsePlan(raw: unknown, revision: string) {
   return { game, spec, driver };
 }
 
-export async function checkPlan(raw: unknown, revision: string) {
-  const { game, spec, driver } = parsePlan(raw, revision);
+export async function checkPlan(raw: unknown, revision: string, frames: Frames = []) {
+  const { game, spec, driver, layers } = parsePlan(raw, revision, frames);
   const report = await evaluate(spec, driver);
   if (!report.ok) throw Error(`玩法验收未通过：${JSON.stringify(report.cases.filter(c => !c.ok))}`);
-  return { game, spec, report };
+  return { game, spec, report, layers };
 }

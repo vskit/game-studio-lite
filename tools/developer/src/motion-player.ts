@@ -1,8 +1,10 @@
 import { FixedStep } from "game-framework-lite";
-import { createMotion, type MotionGame } from "./motion.js";
-import { createView } from "./motion-view.js";
+import { createMotion, type MotionGame, type World } from "./motion.js";
 
-export function mount(game: MotionGame) {
+type Snapshot = ReturnType<ReturnType<typeof createMotion>["snapshot"]>;
+type View = (canvas: HTMLCanvasElement, world: World) => (state: Snapshot) => void;
+
+export function mount(game: MotionGame, createView: View) {
   const { world } = game;
   const clock = new FixedStep(60);
   let model = createMotion(world);

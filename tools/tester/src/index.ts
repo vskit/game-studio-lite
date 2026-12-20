@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parseSpec, type AcceptanceDriver } from "game-framework-lite/acceptance";
 import { parsePlan, readPlan } from "@game-studio-lite/developer";
+import type { Frames } from "@game-studio-lite/developer/layout";
 import { runSuite } from "./runner.js";
 
 export { runSuite };
@@ -27,7 +28,7 @@ async function versions(files: URL[]) {
 }
 
 // 不依据报告里的路径、模块名或脚本加载代码，只允许内置驱动和已校验的声明式方案。
-async function prepare(source: unknown) {
+async function prepare(source: unknown, frames: Frames = []) {
   if (!source || typeof source !== "object" || !("kind" in source)) throw Error("缺少测试来源");
   if (source.kind === "sprout" && "spec" in source) {
     const entry = new URL("src/acceptance.ts", sprout);
@@ -41,7 +42,7 @@ async function prepare(source: unknown) {
   }
   if (source.kind === "prototype" && "plan" in source && "revision" in source && typeof source.revision === "string") {
     const { revision } = source;
-    const { game, spec, driver } = parsePlan(source.plan, revision);
+    const { game, spec, driver } = parsePlan(source.plan, revision, frames);
     const plan = "world" in game ? { version: 2, revision, world: game.world, spec }
       : { version: 1, revision, actions: game.actions, states: game.states, spec };
     const model = "world" in game ? import.meta.resolve("@game-studio-lite/developer/motion")
@@ -55,15 +56,16 @@ async function prepare(source: unknown) {
   throw Error("不支持的测试来源");
 }
 
-async function projectSource(root: string) {
-  if (root === await realpath(sprout)) return { kind: "sprout", spec: await json(join(root, "game.spec.json")) };
-  const { raw, revision } = await readPlan(root);
-  return { kind: "prototype", revision, plan: raw };
+async function projectSuite(root: string) {
+  if (root === await realpath(sprout)) return prepare({ kind: "sprout", spec: await json(join(root, "game.spec.json")) });
+  const { raw, revision, frames } = await readPlan(root);
+  // 在当前项目中解析引用，报告只保留可独立重放的世界坐标，不带画布或样式。
+  return prepare({ kind: "prototype", revision, plan: raw }, frames);
 }
 
 export async function testProject(directory: string, out?: string) {
   const root = await realpath(directory);
-  const suite = await prepare(await projectSource(root));
+  const suite = await projectSuite(root);
   const result = await suite.execute();
   const report = {
     formatVersion: 1, createdAt: new Date().toISOString(), node: process.version,

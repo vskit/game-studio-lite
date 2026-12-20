@@ -30,6 +30,20 @@
 .rules { background: #f6f7fb; line-height: 1.7; }
 .rules p { color: #586077; margin-top: 4px; }
 .rules ul { padding-left: 20px; margin: 10px 0; }
+.layout-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.layout-review .workflow-row { justify-content: space-between; }
+.layout-review label { display: flex; gap: 6px; align-items: center; white-space: nowrap; cursor: pointer; }
+.layout-review input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.layout-review input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layout-review canvas { max-height: 30dvh; max-width: 100%; justify-self: center; border: 1px solid var(--border); border-radius: 10px; }
+.bindings {
+  display: grid; gap: 6px; margin-block: 10px; max-height: 154px; overflow: auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); padding: 3px;
+}
+.bindings button { justify-content: space-between; min-width: 0; padding-inline: 10px; }
+.bindings span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bindings small { flex: none; }
+.bindings button[aria-pressed=true] { background: #f0efff; border-color: var(--accent); }
 .workflow .progress { background: #f0efff; color: #4639ac; }
 .workflow .warning, .test-summary.fail { background: #fff2ea; color: #943c20; }
 .workflow-row.end { justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--border); }

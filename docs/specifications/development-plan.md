@@ -18,13 +18,23 @@
 
 ## version 2：单屏移动与碰撞
 
-见[星港快递](../../examples/star-port/development/plan.json)与[俯视绕墙测试](../../tests/motion.test.mjs)。在共有字段外只定义 `world`，不能混入 `actions` 或 `states`。所有数值为整数，坐标按逻辑像素计算，不随画面缩放。
+见[星港快递](../../examples/star-port/development/plan.json)与[俯视绕墙测试](../../tests/motion.test.mjs)。在共有字段外二选一：直接定义 `world`，或通过 `layout` 引用已保存的设计对象。不能混入 `actions` 或 `states`。世界参数使用整数，坐标按逻辑像素计算，不随画面缩放。
 
 - `width` 为 160–1920，`height` 为 120–1080。左上角为原点，向右、向下为正，四边阻挡移动。`player` 和 `exit` 各为一个矩形，`walls`、`hazards`、`pickups` 各为 0–64 个矩形的数组。矩形字段为 `x`、`y`、`width`、`height`，宽高为正且不越界。出生处不得与任何物体重叠，触发区不得嵌入墙体。
 - `speed` 为 1–32 像素/步。`left`、`right`、`stopX` 分别设置水平速度为负、正、零。方向持续生效，直到同轴新指令覆盖。俯视模式 `gravity` 和 `jump` 均为 0，用 `up`、`down`、`stopY` 控制纵向，支持两轴同时移动。
 - 平台模式 `gravity` 为 1–8 像素/步²，`jump` 大于 `gravity` 且不大于 48。仅落地时接受 `jump` 指令，设置 `vy = -jump`；每步先更新水平位置，再给 `vy` 加重力并更新纵向位置。被地面或墙体截断的纵向物理速度归零。水平方向和俯视方向在贴墙时保留。
 - 每步按先横后纵的实际路径检测，矩形边界相切不算触发。碰到危险区即 `lost`；否则拾取沿途所有未拿的收集物，集齐并在该步经过出口即 `won`。不需要收集时可直接到达出口。终局冻结直到重开。
 - 快照含 `state`（`playing`、`won`、`lost`）、`x`、`y`、`vx`、`vy`、`grounded`（俯视始终为 `false`）、`count` 和 `collected`（按收集物顺序排列的 `0`/`1` 字符串）。至少有一条用例的最终检查点断言 `state: "won"`，用真实输入验证关卡可通关。建议另测失败与出口未解锁。
+
+### 用 layout 引用一个画框
+
+对照薄荷迷径的[设计稿](../../examples/mint-garden/design/brief.json)和[确认方案](../../examples/mint-garden/development/plan.json)。此写法与直接定义 `world` 共享输入、碰撞、通关验收和快照格式，不改变设计文件版本。
+
+- `layout.frame` 指定画框的 `designer.id`。`player`、`exit` 各为一个图元 ID，`walls`、`hazards`、`pickups` 为 ID 数组，可选的 `decor` 为纯装饰 ID 数组。每组至多 64 项，同一对象只能出现一次。`speed`、`gravity`、`jump` 仍由方案指定。名称和形状没有默认角色。
+- 只接受同场景、显式指向该画框 `frameId`、有稳定 ID 的矩形、椭圆和文字；文字只能作为装饰。支持矩形扩展的三角形、菱形、六边形、星形。旋转、带擦痕、参考图、笔迹、连线和未持久化 ID 的图元不提供绑定。画框自身也不能旋转。以交接任务中列出的 ID 为准。
+- 以画框左上角为原点，宽高以及相对坐标的左右、上下端点分别用 `Math.round` 取整。取整后必须有正面积且在框内，画框和障碍仍受上述 `world` 约束。碰撞使用外接矩形，与轮廓、线宽和透明度无关。收集位序取 `pickups` 的排列顺序。
+- 绘制按设计层叠顺序，只导出已绑定对象的几何、描边、填色及画面文字。默认白底，可用底层 `decor` 铺色。未设置 `caption` 时图形默认显示名称，设为空串可隐藏。填色支持 `#RRGGBB`、`#RRGGBBAA` 和 `transparent`，其他填色回退为半透明描边色。出口解锁后加外框，拾取后的对象不再绘制。
+- 设计变化后须重新核对 `revision`、映射和检查点。Tester 报告写入展开后的 `world`，不带 `layout`、样式、图元 ID 或设计文件；报告验证玩法，不验证画面。
 
 ## 兼容性
 

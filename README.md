@@ -66,6 +66,8 @@ npm run check
 
 ## 用 Developer 生成可玩原型
 
+要看草图如何变成游戏，在工作台打开「薄荷迷径」→「开发与测试」。核对画框预览、对象用途和碰撞框，再生成原型并打开试玩。也可运行 `npm run developer -- play examples/mint-garden`。该示例的[开发方案](examples/mint-garden/development/plan.json)直接引用[草图](examples/mint-garden/design/brief.json)中的对象 ID，不重复填写坐标。详见[按设计稿制作关卡](tools/developer/README.md#按设计稿制作关卡)。
+
 运行 `npm run developer -- play examples/scene-flow`，打开终端中的本机地址即可试玩「灯塔信号」。工具读取多场景设计对应的确认方案，先用 Runtime 回放成功和失败用例，再生成 TypeScript 源码与可单独部署的 `web/`。示例离线可用，不改变云芽跳跳的启动入口。
 
 运行 `npm run developer -- play examples/star-port` 试玩[星港快递](examples/star-port/development/plan.json)。按住 `→` 或 `D`，拿到第一枚晶片后按空格跳过电网，落地后再跳上货台。收齐三枚后抵达右侧传送门。也可用屏幕按键，按 Esc 重开。

@@ -6,7 +6,8 @@
   "exports": {
     ".": "./dist/index.js",
     "./model": "./dist/model.js",
-    "./motion": "./dist/motion.js"
+    "./motion": "./dist/motion.js",
+    "./layout": "./dist/layout.js"
   },
   "dependencies": {
     "@game-studio-lite/ai": "0.0.0",

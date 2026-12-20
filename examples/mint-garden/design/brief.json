@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "notes": "按花园画框做一个俯视寻路游戏。用方向键或 WASD 带薄荷团子沿小径收集三颗蜜星，绕过中间的树篱，到右下角的花屋。不能穿过树篱；碰到红刺立即失败。小径和草坪只是装饰，可以离开小径。按草图保留位置、颜色和造型，所有碰撞按外接矩形计算。",
+  "assets": [],
+  "sketch": {
+    "formatVersion": 2,
+    "designerScenes": [{ "id": "garden", "name": "薄荷庭院" }],
+    "items": [
+      { "kind": "frame", "name": "花园", "x": 0, "y": 0, "width": 640, "height": 360, "designer": { "id": "map" } },
+      { "kind": "rect", "name": "草坪", "x": 0, "y": 0, "width": 640, "height": 360, "color": "#d6efce", "designer": { "id": "lawn", "frameId": "map", "caption": "", "fill": "#d6efce" } },
+      { "kind": "ellipse", "name": "左侧树冠", "x": 10, "y": 10, "width": 88, "height": 88, "color": "#a1d8ab", "designer": { "id": "tree1", "frameId": "map", "caption": "", "fill": "#a1d8ab" } },
+      { "kind": "ellipse", "name": "左侧嫩芽", "x": 74, "y": 16, "width": 42, "height": 42, "color": "#b6deb1", "designer": { "id": "tree2", "frameId": "map", "caption": "", "fill": "#b6deb1" } },
+      { "kind": "ellipse", "name": "右侧树冠", "x": 530, "y": 16, "width": 94, "height": 94, "color": "#a1d8ab", "designer": { "id": "tree3", "frameId": "map", "caption": "", "fill": "#a1d8ab" } },
+      { "kind": "ellipse", "name": "右侧嫩芽", "x": 574, "y": 81, "width": 52, "height": 52, "color": "#b6deb1", "designer": { "id": "tree4", "frameId": "map", "caption": "", "fill": "#b6deb1" } },
+      { "kind": "rect", "name": "起点小径", "x": 24, "y": 230, "width": 184, "height": 68, "color": "#fff6dc", "designer": { "id": "path1", "frameId": "map", "caption": "", "fill": "#fff6dc" } },
+      { "kind": "rect", "name": "西侧小径", "x": 140, "y": 58, "width": 68, "height": 234, "color": "#fff6dc", "designer": { "id": "path2", "frameId": "map", "caption": "", "fill": "#fff6dc" } },
+      { "kind": "rect", "name": "北侧小径", "x": 140, "y": 58, "width": 374, "height": 68, "color": "#fff6dc", "designer": { "id": "path3", "frameId": "map", "caption": "", "fill": "#fff6dc" } },
+      { "kind": "rect", "name": "东侧小径", "x": 446, "y": 58, "width": 68, "height": 240, "color": "#fff6dc", "designer": { "id": "path4", "frameId": "map", "caption": "", "fill": "#fff6dc" } },
+      { "kind": "rect", "name": "终点小径", "x": 446, "y": 230, "width": 162, "height": 68, "color": "#fff6dc", "designer": { "id": "path5", "frameId": "map", "caption": "", "fill": "#fff6dc" } },
+      { "kind": "rect", "name": "树篱", "behavior": "阻止团子穿过。", "x": 264, "y": 144, "width": 96, "height": 216, "color": "#24644b", "designer": { "id": "hedge", "frameId": "map", "caption": "", "fill": "#57b07b", "weight": 4 } },
+      { "kind": "ellipse", "name": "叶丛", "x": 276, "y": 158, "width": 72, "height": 68, "color": "#79c98e", "designer": { "id": "leaves", "frameId": "map", "caption": "", "fill": "#79c98e" } },
+      { "kind": "text", "text": "✿", "x": 296, "y": 170, "width": 40, "height": 42, "color": "#fff6dc", "designer": { "id": "flower", "frameId": "map", "fontSize": 30 } },
+      { "kind": "rect", "name": "西侧红刺", "x": 64, "y": 134, "width": 54, "height": 50, "color": "#ac383f", "designer": { "id": "thorn1", "frameId": "map", "shape": "triangle", "fill": "#ff7963", "caption": "!" } },
+      { "kind": "rect", "name": "东侧红刺", "x": 380, "y": 160, "width": 52, "height": 48, "color": "#ac383f", "designer": { "id": "thorn2", "frameId": "map", "shape": "triangle", "fill": "#ff7963", "caption": "!" } },
+      { "kind": "rect", "name": "西侧蜜星", "x": 156, "y": 246, "width": 36, "height": 36, "color": "#c07b0d", "designer": { "id": "west", "frameId": "map", "shape": "star", "fill": "#ffce42", "caption": "" } },
+      { "kind": "rect", "name": "北侧蜜星", "x": 294, "y": 74, "width": 36, "height": 36, "color": "#c07b0d", "designer": { "id": "north", "frameId": "map", "shape": "star", "fill": "#ffce42", "caption": "" } },
+      { "kind": "rect", "name": "东侧蜜星", "x": 462, "y": 246, "width": 36, "height": 36, "color": "#c07b0d", "designer": { "id": "east", "frameId": "map", "shape": "star", "fill": "#ffce42", "caption": "" } },
+      { "kind": "rect", "name": "花屋", "behavior": "拿齐三颗蜜星才允许通关。", "x": 550, "y": 230, "width": 62, "height": 68, "color": "#684624", "designer": { "id": "home", "frameId": "map", "caption": "花屋", "fill": "#ffdfa0", "weight": 3 } },
+      { "kind": "rect", "name": "屋顶", "x": 539, "y": 196, "width": 84, "height": 44, "color": "#964939", "designer": { "id": "roof", "frameId": "map", "caption": "", "fill": "#ff966c", "shape": "triangle", "weight": 3 } },
+      { "kind": "ellipse", "name": "薄荷团子", "behavior": "玩家控制，四向移动。", "x": 48, "y": 248, "width": 32, "height": 32, "color": "#10483d", "designer": { "id": "mint", "frameId": "map", "caption": "•ᴗ•", "fill": "#56e3b5", "weight": 3 } }
+    ]
+  }
+}

@@ -39,7 +39,9 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 Node 验收器与浏览器复用同一份玩法。v1 [状态模型](../../tools/developer/src/model.ts)描述离散事件，v2 [移动模型](../../tools/developer/src/motion.ts)按 60 Hz 处理整数位移、静态矩形和触发区。连续坐标不展开为大量离散状态，两版分开打包和计算模型指纹。碰撞顺序、落地和收集条件是该原型协议的规则，不修改 Runtime 通用相交语义。键盘、指针及 Canvas 绘制留在浏览器。
 
-通过校验后仅将规则数据填入工具控制的模板，在临时目录用 Vite 编译，不加载项目脚本、配置或插件。每次导出独立源码和 Web 包，避免覆盖作者代码。新题材应优先更改项目方案，不向通用工具添加示例分支。
+v2 的 `layout` 是交接方式，不是第三套玩法模型。Designer 通过公开的 `model` 入口提供已保存画框的可用对象、局部几何与样式。Developer 的 [resolveLayout](../../tools/developer/src/layout.ts) 按方案引用同时生成 `world` 和绘制图层，防止一份坐标写在草图、另一份写在方案。Tester 只依赖展开后的玩法，工作台预览与游戏共享[图层绘制](../../tools/developer/src/layout-view.ts)。对象绑定显式写在开发方案中，Designer 不添加玩家、障碍等预制工具。
+
+通过校验后仅将规则与必要的画面数据填入工具控制的模板，在临时目录用 Vite 编译，不加载项目脚本、配置或插件。每次导出独立源码和 Web 包，避免覆盖作者代码。新题材应优先更改项目方案，不向通用工具添加示例分支。
 
 ## Tester
 
