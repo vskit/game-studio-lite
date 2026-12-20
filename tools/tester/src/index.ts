@@ -26,7 +26,7 @@ async function versions(files: URL[]) {
   };
 }
 
-// 不依据报告里的路径、模块名或脚本加载代码，只允许内置驱动和已校验的状态机。
+// 不依据报告里的路径、模块名或脚本加载代码，只允许内置驱动和已校验的声明式方案。
 async function prepare(source: unknown) {
   if (!source || typeof source !== "object" || !("kind" in source)) throw Error("缺少测试来源");
   if (source.kind === "sprout" && "spec" in source) {
@@ -42,10 +42,13 @@ async function prepare(source: unknown) {
   if (source.kind === "prototype" && "plan" in source && "revision" in source && typeof source.revision === "string") {
     const { revision } = source;
     const { game, spec, driver } = parsePlan(source.plan, revision);
-    const plan = { version: 1, revision, actions: game.actions, states: game.states, spec };
+    const plan = "world" in game ? { version: 2, revision, world: game.world, spec }
+      : { version: 1, revision, actions: game.actions, states: game.states, spec };
+    const model = "world" in game ? import.meta.resolve("@game-studio-lite/developer/motion")
+      : import.meta.resolve("@game-studio-lite/developer/model");
     return {
       source: { kind: "prototype", revision, plan },
-      versions: await versions([new URL(import.meta.resolve("@game-studio-lite/developer/model"))]),
+      versions: await versions([new URL(model)]),
       execute: () => runSuite(spec, driver),
     };
   }

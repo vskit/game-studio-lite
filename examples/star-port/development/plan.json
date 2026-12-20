@@ -1,0 +1,69 @@
+{
+  "version": 2,
+  "revision": "7bf4f3dc442af86ab7bf40b8d473e86b12770b166e277e1ad5bd3949f1df04cd",
+  "world": {
+    "width": 640, "height": 360, "speed": 4, "gravity": 1, "jump": 16,
+    "player": { "x": 36, "y": 268, "width": 28, "height": 32 },
+    "walls": [
+      { "x": 0, "y": 300, "width": 640, "height": 60 },
+      { "x": 306, "y": 252, "width": 104, "height": 48 }
+    ],
+    "hazards": [{ "x": 174, "y": 276, "width": 44, "height": 24 }],
+    "pickups": [
+      { "x": 96, "y": 260, "width": 22, "height": 26 },
+      { "x": 348, "y": 206, "width": 22, "height": 26 },
+      { "x": 474, "y": 260, "width": 22, "height": 26 }
+    ],
+    "exit": { "x": 552, "y": 232, "width": 48, "height": 68 }
+  },
+  "spec": {
+    "version": 1,
+    "title": "星港快递",
+    "goal": "集齐三枚晶片，抵达右侧传送门",
+    "controls": "← → 或 A / D 移动，空格跳跃",
+    "rules": ["落地后才能再次跳跃。", "避开红色电网，触碰即失败。", "拿齐晶片后进入传送门，漏拿可以折返。"],
+    "cases": [
+      {
+        "name": "跃过电网，登上货台，集齐后交付",
+        "tape": { "seed": 1, "ticks": 130, "commands": [
+          { "tick": 0, "input": "right" },
+          { "tick": 24, "input": "jump" },
+          { "tick": 56, "input": "jump" }
+        ] },
+        "checkpoints": [
+          { "at": 0, "expect": { "x": 36, "y": 268, "grounded": true, "count": 0 } },
+          { "at": 24, "expect": { "x": 132, "count": 1 } },
+          { "at": 39, "expect": { "x": 192, "y": 148, "grounded": false } },
+          { "at": 85, "expect": { "x": 376, "y": 220, "grounded": true, "collected": "110" } },
+          { "at": 122, "expect": { "state": "playing", "count": 3 } },
+          { "at": 130, "expect": { "state": "won", "x": 528, "count": 3 } }
+        ]
+      },
+      {
+        "name": "直行触电，终局冻结",
+        "tape": { "seed": 1, "ticks": 60, "commands": [{ "tick": 0, "input": "right" }] },
+        "checkpoints": [
+          { "at": 27, "expect": { "state": "playing" } },
+          { "at": 28, "expect": { "state": "lost", "x": 148 } },
+          { "at": 60, "expect": { "state": "lost", "x": 148, "count": 1 } }
+        ]
+      },
+      {
+        "name": "漏拿首枚，传送门保持关闭",
+        "tape": { "seed": 1, "ticks": 140, "commands": [
+          { "tick": 0, "input": "right" },
+          { "tick": 0, "input": "jump" },
+          { "tick": 25, "input": "stopX" },
+          { "tick": 31, "input": "right" },
+          { "tick": 31, "input": "jump" },
+          { "tick": 62, "input": "jump" }
+        ] },
+        "checkpoints": [
+          { "at": 62, "expect": { "x": 260, "grounded": true, "count": 0 } },
+          { "at": 130, "expect": { "state": "playing", "collected": "011", "x": 532 } },
+          { "at": 140, "expect": { "state": "playing", "count": 2 } }
+        ]
+      }
+    ]
+  }
+}

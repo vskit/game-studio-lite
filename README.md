@@ -11,7 +11,7 @@
 Windows 安装 Node.js 24+ 和 npm 11+ 后，双击根目录的 [Workbench.cmd](Workbench.cmd)。首次缺少工作区依赖时会自动安装，可能需要联网。工作台会在默认浏览器打开，使用期间请保留启动窗口。其他系统在根目录执行 `npm ci` 后运行 `npm start` 或 `npm run workbench`。
 
 - 「新建设计」打开空白 Designer。保存后回到工作台，在「我的项目」中重新打开。项目库列出 `games/` 和 `examples/` 下一级目录中含 `game.json` 的项目，可按名称或目录搜索。打开示例后保存会修改示例本身。
-- 有设计内容的项目可进入「开发与测试」。先用「灯塔信号」体验：点击「生成原型」→「打开试玩」，再切换到「自动测试」→「运行测试」。展开用例查看每个检查点，选中历史报告后可「复现并查看」。
+- 有设计内容的项目可进入「开发与测试」。用「星港快递」体验平台跳跃，或用「灯塔信号」体验点击玩法。点击「生成原型」→「打开试玩」，再切换到「自动测试」→「运行测试」。展开用例查看每个检查点，选中历史报告后可「复现并查看」。
 - 自己的设计可以「复制设计任务」交给编程助手，再粘贴 JSON；配置模型后也可以「AI 生成方案」。核对方案和用例后点击「验收并确认方案」，才会保存为 `development/plan.json`。详见 [Developer](tools/developer/README.md)。
 - 「云芽跳跳」使用已有游戏源码。「试玩」启动开发服务，「预览」校验素材并构建到 `examples/sprout/dist/`，「测试」运行固定输入回放。空项目请先打开设计，填写说明或绘图并保存。
 - 重复启动会复用服务。浏览器拦截新标签页时，可在「运行中的服务」点击「打开」。要重新构建，请先停止预览再启动。关闭浏览器标签页不会停止服务；保存设计后，可单独停止服务，或在启动窗口按 `Ctrl+C` 全部退出。
@@ -68,7 +68,9 @@ npm run check
 
 运行 `npm run developer -- play examples/scene-flow`，打开终端中的本机地址即可试玩「灯塔信号」。工具读取多场景设计对应的确认方案，先用 Runtime 回放成功和失败用例，再生成 TypeScript 源码与可单独部署的 `web/`。示例离线可用，不改变云芽跳跳的启动入口。
 
-自己的项目从 `npm run --silent developer -- brief "项目目录"` 开始。可以自行编写方案，也可显式运行 `propose` 请求模型生成候选。确认后保存到 `development/plan.json`，再用 `check`、`build` 或 `play`。首版支持点击、分支与定时切换；详见 [Developer 使用说明](tools/developer/README.md)。
+运行 `npm run developer -- play examples/star-port` 试玩[星港快递](examples/star-port/development/plan.json)。按住 `→` 或 `D`，拿到第一枚晶片后按空格跳过电网，落地后再跳上货台。收齐三枚后抵达右侧传送门。也可用屏幕按键，按 Esc 重开。
+
+自己的项目从 `npm run --silent developer -- brief "项目目录"` 开始。可以自行编写方案，也可显式运行 `propose` 请求模型生成候选。确认后保存到 `development/plan.json`，再用 `check`、`build` 或 `play`。v1 支持点击、分支与定时切换，v2 支持单屏俯视移动或平台跳跃；详见 [Developer 使用说明](tools/developer/README.md)。
 
 ## 用 Tester 复现玩法问题
 

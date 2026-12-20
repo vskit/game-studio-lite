@@ -12,12 +12,18 @@ interface Props {
 
 function summary(text: string) {
   try {
-    const { spec, states } = JSON.parse(text);
+    const { version, spec, states, world } = JSON.parse(text);
     if (typeof spec?.goal !== "string" || typeof spec.controls !== "string" ||
       !Array.isArray(spec.rules) || !spec.rules.every((rule: unknown) => typeof rule === "string") ||
-      !Array.isArray(spec.cases) || !Array.isArray(states)) return;
+      !Array.isArray(spec.cases)) return;
+    let details: string;
+    if (version === 1 && Array.isArray(states)) details = `${states.length} 个状态`;
+    else if (version === 2 && [world.width, world.height, world.gravity, world.jump, world.speed].every(Number.isInteger)
+      && [world.walls, world.hazards, world.pickups].every(Array.isArray)) {
+      details = `${world.gravity ? `平台跳跃 · 重力 ${world.gravity} · 起跳 ${world.jump}` : "俯视移动"} · ${world.width} × ${world.height} · 速度 ${world.speed} · ${world.walls.length} 个障碍 · ${world.hazards.length} 个危险区 · ${world.pickups.length} 个收集物`;
+    } else return;
     return { goal: spec.goal as string, controls: spec.controls as string, rules: spec.rules as string[],
-      cases: spec.cases.length, states: states.length };
+      cases: spec.cases.length, details };
   } catch { return; }
 }
 
@@ -160,7 +166,7 @@ export function Workflow({ project, service, refresh, close }: Props) {
         {info ? <div className="rules">
           <strong>{info.goal}</strong><p>{info.controls}</p>
           <ul>{info.rules.map((rule, i) => <li key={i}>{rule}</li>)}</ul>
-          <p>{info.states} 个状态 · {info.cases} 条验收用例</p>
+          <p>{info.details} · {info.cases} 条验收用例</p>
         </div> : <p>{text ? "请检查 JSON 格式和方案字段。" : "将设计任务交给编程助手，把返回的 JSON 方案粘贴到下方，核对后再确认。"}</p>}
         <div className="workflow-row actions-row">
           <button disabled={!!busy} onClick={() => perform("正在复制…", async () => {

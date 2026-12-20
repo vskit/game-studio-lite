@@ -1,5 +1,6 @@
 import { evaluate, parseSpec, type AcceptanceDriver } from "game-framework-lite/acceptance";
 import { createGame, type Game, type Phase } from "./model.js";
+import { commands, createMotion, overlaps, type MotionGame, type World } from "./motion.js";
 
 function object(value: unknown, path: string, keys?: string[]) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error(`${path} 必须是对象`);
@@ -26,12 +27,67 @@ function register(value: unknown, ids: Set<string>) {
   return id;
 }
 
+function integer(value: unknown, path: string, min: number, max: number) {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max) {
+    throw Error(`${path} 需要 ${min}–${max} 的整数`);
+  }
+  return value;
+}
+
+function parseWorld(raw: unknown): World {
+  const w = object(raw, "world", ["width", "height", "player", "speed", "gravity", "jump",
+    "walls", "hazards", "pickups", "exit"]);
+  const width = integer(w.width, "width", 160, 1920);
+  const height = integer(w.height, "height", 120, 1080);
+  const speed = integer(w.speed, "speed", 1, 32);
+  const gravity = integer(w.gravity, "gravity", 0, 8);
+  const jump = integer(w.jump, "jump", gravity ? gravity + 1 : 0, gravity ? 48 : 0);
+  function rect(value: unknown, name: string) {
+    const r = object(value, name, ["x", "y", "width", "height"]);
+    const x = integer(r.x, `${name}.x`, 0, width - 1);
+    const y = integer(r.y, `${name}.y`, 0, height - 1);
+    return { x, y, width: integer(r.width, `${name}.width`, 1, width - x),
+      height: integer(r.height, `${name}.height`, 1, height - y) };
+  }
+  function rects(key: string) {
+    const items = w[key];
+    if (!Array.isArray(items) || items.length > 64) throw Error(`${key} 需要 0–64 个矩形`);
+    return items.map((r, i) => rect(r, `${key}[${i}]`));
+  }
+  const player = rect(w.player, "player"), exit = rect(w.exit, "exit");
+  const walls = rects("walls"), hazards = rects("hazards"), pickups = rects("pickups");
+  if ([...walls, ...hazards, ...pickups, exit].some(r => overlaps(player, r))) {
+    throw Error("玩家出生位置不能与其他物体重叠");
+  }
+  if ([...hazards, ...pickups, exit].some(r => walls.some(wall => overlaps(wall, r)))) {
+    throw Error("危险区、收集物和出口不能与墙体重叠");
+  }
+  return { width, height, speed, gravity, jump, player, walls, hazards, pickups, exit };
+}
+
 /** 方案只能表达数据。禁止将模型输出、用户脚本或测试驱动作为代码加载。 */
 export function parsePlan(raw: unknown, revision: string) {
-  const plan = object(raw, "plan", ["version", "revision", "actions", "states", "spec"]);
-  if (plan.version !== 1) throw Error("仅支持版本 1 的开发方案");
+  const { version } = object(raw, "plan");
+  if (version !== 1 && version !== 2) throw Error("仅支持版本 1 和 2 的开发方案");
+  const plan = object(raw, "plan", ["version", "revision", "spec", ...(version === 1 ? ["actions", "states"] : ["world"])]);
   if (plan.revision !== revision) throw Error("设计稿已变更，请重新核对方案和验收预期，再更新 revision");
   const spec = parseSpec(plan.spec);
+  if (version === 2) {
+    const world = parseWorld(plan.world);
+    if (!spec.cases.some(c => c.checkpoints.at(-1)?.expect.state === "won")) {
+      throw Error("移动方案至少需要一条最终断言 state 为 won 的通关用例");
+    }
+    const allowed = commands(world);
+    const game: MotionGame = { title: spec.title, goal: spec.goal, controls: spec.controls, world };
+    const driver: AcceptanceDriver<string> = {
+      decode(input) {
+        if (typeof input !== "string" || !allowed.includes(input)) throw Error(`未知移动操作：${String(input)}`);
+        return input;
+      },
+      async create() { return { ...createMotion(world), dispose() {} }; },
+    };
+    return { game, spec, driver };
+  }
   const actionIds = new Set<string>(), stateIds = new Set<string>();
   const actions = list(plan.actions, "actions", 12).map(value => {
     const a = object(value, "action", ["id", "label", "color"]);

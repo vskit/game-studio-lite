@@ -38,7 +38,7 @@ Runtime 是框架在 Studio 中承担的职责，实际包名仍为 `game-framew
 
 根依赖和锁文件将 `game-framework-lite` 1.0.0 链接至本仓库工作区。Studio 示例使用 Canvas 和固定步长回放；[构建配置](../../examples/sprout/vite.config.mjs)在构建期用 `core` 校验素材。浏览器不加载 `core`、Designer、AI 服务或测试驱动。
 
-三套 Web 后端、Vite 渲染配置、小游戏宿主和玩法验收器已随源码迁入，不代表 Studio 已提供相应的切换、导出或通用测试入口。Workbench 可启动内置云芽跳跳的试玩与构建预览，也可预览 Developer 生成的独立网页。Tester 回放内置玩法或已确认的有限状态方案，不加载任意带 `game.json` 的目录中的游戏代码。
+三套 Web 后端、Vite 渲染配置、小游戏宿主和玩法验收器已随源码迁入，不代表 Studio 已提供相应的切换、导出或通用测试入口。Workbench 可启动内置云芽跳跳的试玩与构建预览，也可预览 Developer 生成的独立网页。Tester 回放内置玩法或已确认的状态转换、二维移动方案，不加载任意带 `game.json` 的目录中的游戏代码。
 
 ## 如何让 AI 写的游戏可以验收
 

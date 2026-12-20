@@ -7,9 +7,10 @@
 ```sh
 npm run --silent tester -- run examples/sprout
 npm run --silent tester -- run examples/scene-flow
+npm run --silent tester -- run examples/star-port
 ```
 
-第一条使用[云芽跳跳的规格](../../examples/sprout/game.spec.json)和[内置驱动](../../examples/sprout/src/acceptance.ts)，直接推进游戏模型。第二条适用于任何已确认 [Developer 方案](../../docs/specifications/development-plan.md)的项目，使用原型的同一状态机，不要求先构建网页。只有设计稿时请先准备方案。Tester 不执行扫描目录中的脚本，也不加载用户提供的驱动路径。
+第一条使用[云芽跳跳的规格](../../examples/sprout/game.spec.json)和[内置驱动](../../examples/sprout/src/acceptance.ts)，直接推进游戏模型。后两条分别验证 [Developer 方案](../../docs/specifications/development-plan.md)的 v1 状态转换和 v2 移动碰撞，调用与原型相同的逻辑，不要求先构建网页。只有设计稿时请先准备方案。Tester 不执行扫描目录中的脚本，也不加载用户提供的驱动路径。
 
 ## 交给其他人复现
 

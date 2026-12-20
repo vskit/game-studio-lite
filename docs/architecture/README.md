@@ -35,9 +35,11 @@ Game Studio Lite 是整个产品。根目录使用 npm workspaces 管理 `tools/
 
 ## Developer
 
-[Developer CLI](../../tools/developer/README.md) 通过 `core` 读取本地项目，复用 Designer 公开的 `document` 入口生成交接文字。只有显式 `propose` 请求 `packages/ai`，候选与人确认的[开发方案](../specifications/development-plan.md)分开保存。设计指纹用于检测过期方案，不从画框顺序或形状猜测规则。
+[Developer](../../tools/developer/README.md) 通过 `core` 读取本地项目，复用 Designer 公开的 `document` 入口生成交接文字。只有显式 `propose` 或工作台「AI 生成方案」请求 `packages/ai`，候选与人确认的[开发方案](../specifications/development-plan.md)分开。设计指纹用于检测过期方案，不从画框顺序或形状猜测规则。
 
-Node 验收器与浏览器复用同一份 [model.ts](../../tools/developer/src/model.ts)。通过校验后仅将规则数据填入工具控制的模板，在临时目录用 Vite 编译，不加载项目脚本、配置或插件。每次导出独立源码和 Web 包，避免覆盖作者代码。新题材应优先更改项目方案，不向通用工具添加示例分支。
+Node 验收器与浏览器复用同一份玩法。v1 [状态模型](../../tools/developer/src/model.ts)描述离散事件，v2 [移动模型](../../tools/developer/src/motion.ts)按 60 Hz 处理整数位移、静态矩形和触发区。连续坐标不展开为大量离散状态，两版分开打包和计算模型指纹。碰撞顺序、落地和收集条件是该原型协议的规则，不修改 Runtime 通用相交语义。键盘、指针及 Canvas 绘制留在浏览器。
+
+通过校验后仅将规则数据填入工具控制的模板，在临时目录用 Vite 编译，不加载项目脚本、配置或插件。每次导出独立源码和 Web 包，避免覆盖作者代码。新题材应优先更改项目方案，不向通用工具添加示例分支。
 
 ## Tester
 

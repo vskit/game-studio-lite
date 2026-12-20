@@ -7,7 +7,7 @@
 3. **Runtime 源码整合（已完成）**：[packages/runtime](../../packages/runtime/README.md) 以 `game-framework-lite` 1.0.0 工作区提供核心、Web 后端、原生宿主和玩法验收器。以[工作区入口](../../tests/runtime.test.mjs)、[云芽跳跳固定输入回放](../../tests/sprout.test.mjs)和[仓库外安装验证](../../packages/runtime/scripts/verify-package.mjs)检查集成与独立分发。原仓库保留；[多后端切换和原生平台发布](../architecture/runtime.md)尚未接入工作台。
 4. **Designer（自研画布与可选 AI 助手已接入）**：从空白画布开始，用画框、手绘、图形、箭头、文字和参考图描述游戏，自定义对象语义和行为。离线可重开编辑并导出 PNG、Markdown 与 JSON。配置模型后可完善策划、生成视觉稿，用户确认后追加到项目。[画布测试](../../tests/designer-board.test.mjs)覆盖旧稿、分组、连线、画框和撤销重做；[项目测试](../../tests/designer.test.mjs)覆盖项目读写和冲突；[助手测试](../../tests/assistant.test.mjs)使用模拟响应。浏览器已核对空白项目创建、保存、重开、PNG 导出与两个示例的加载。
 5. **Workbench（已接入三项工具）**：通过[本地工作台](../../tools/workbench/)打开设计、审阅并确认方案、生成试玩、运行测试和复现报告。已在浏览器用「灯塔信号」验证原型生成、打开试玩、测试、历史复现与窄屏布局。[集成测试](../../tests/workbench.test.mjs)覆盖旧窗口冲突、失败报告、服务复用、停止和重试。
-6. **Developer（首版 CLI 与工作台已实现）**：通过[开发方案](../specifications/development-plan.md)交接、确认、回放、生成源码和独立网页。已在浏览器验证「灯塔信号」开始、点错、重试和通关；[集成测试](../../tests/developer.test.mjs)另覆盖纯文字过桥游戏、过期指纹和错误预期。仅支持有限状态玩法。在线提案使用模拟响应验证；真实模型效果尚未验收，暂不支持已有游戏增量编辑。
+6. **Developer（CLI 与工作台支持两种玩法模型）**：通过[开发方案](../specifications/development-plan.md)交接、确认、回放、生成源码和独立网页。v1 支持点击分支与定时切换，已验证「灯塔信号」和[纯文字过桥游戏](../../tests/developer.test.mjs)。v2 支持单屏俯视移动、平台跳跃、静态矩形碰撞、收集与出口。已从工作台生成[星港快递](../../examples/star-port/development/plan.json)，浏览器验证触电、重试、两次跳跃通关和 375 像素布局。[移动回归](../../tests/motion.test.mjs)覆盖俯视绕墙、薄障碍、顶头、漏拿、错帧定位和脱离项目重放。在线提案仅用模拟响应验证，俯视模式未手动试玩，暂不支持动态物体、通用刚体或已有源码增量编辑。
 7. **Tester（首版 CLI 与工作台已实现）**：[离线回放](../../tools/tester/README.md)支持内置云芽跳跳和已确认的 Developer 原型。每条用例执行两次，比较全部检查点快照并保存可重放报告。[集成测试](../../tests/tester.test.mjs)覆盖错帧定位、未断言字段的漂移、移除原项目后复现和版本不匹配。尚不支持截图对比和真机测试。
 8. **自动化与发布**：根据实际重复工作引入 Artist、Publisher。
 

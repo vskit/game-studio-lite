@@ -16,7 +16,8 @@ export async function handoff(directory: string) {
   if (!design || (!design.notes.trim() && !design.sketch?.items.length)) throw Error("请先在 Designer 保存设计说明或草图");
   const revision = createHash("sha256").update(JSON.stringify([name, design])).digest("hex");
   const description = markdown({ name, notes: design.notes, assets: design.assets, sketch: editable(design.sketch) }, false);
-  const brief = `请依据文末设计编写可试玩的点击或分支游戏方案。只输出以下结构的 JSON，示例内容全部替换为实际规则：
+  const brief = `请依据文末设计选择一种可试玩的方案，只输出一个 JSON。用实际规则替换示例，保留 revision，spec.version 始终为 1。
+点击、分支、计时切换选 version 1：
 ${JSON.stringify({
     version: 1, revision,
     actions: [{ id: "choose", label: "选择", color: "#168477" }],
@@ -29,7 +30,22 @@ ${JSON.stringify({
 最多 12 个操作、128 个状态，id 以小写英文字母开头，只用小写字母、数字、下划线和连字符。第一个状态为起点。
 on 列出显示的操作，值为目标状态，null 表示仅展示。light 可选，用于高亮。after 可选，无有效操作时经过指定帧数后跳转。每秒 60 步，每步最多跳转一次。
 验收输入 tick 从 0 开始；at 为已完成步数，最后一个 at 必须等于 ticks。快照可检查 state、light（无高亮为 null）、elapsed（计时状态已等待的步数）。覆盖成功与失败或重试。
-不把图形自动当作规则。若关键规则不清楚或不能用这些操作表达，只返回 {"question":"待确认问题"}。
+
+俯视移动、平台跳跃选 version 2：
+${JSON.stringify({
+    version: 2, revision,
+    world: { width: 480, height: 270, speed: 4, gravity: 1, jump: 14,
+      player: { x: 20, y: 210, width: 24, height: 24 }, walls: [{ x: 0, y: 234, width: 480, height: 36 }],
+      hazards: [], pickups: [{ x: 180, y: 212, width: 16, height: 16 }], exit: { x: 420, y: 190, width: 40, height: 44 } },
+    spec: { version: 1, title: "游戏名", goal: "收集后到达出口", controls: "左右移动，空格跳跃", rules: ["集齐才能离开"],
+      cases: [{ name: "收集并到达", tape: { seed: 1, ticks: 100, commands: [{ tick: 0, input: "right" }] },
+        checkpoints: [{ at: 100, expect: { state: "won", count: 1 } }] }] },
+  })}
+场地宽160–1920、高120–1080，整数像素，左上原点，向右下为正。每秒60步。矩形不越界、宽高为正；各数组最多64项。出生处不能重叠，触发区不与墙重叠。
+speed 为每步1–32像素。left/right/stopX 持续改变水平速度。俯视版 gravity=jump=0，用 up/down/stopY 控制纵向；平台版 gravity 为1–8，jump 大于重力且不超过48，落地才能用 jump 指令，令 vy=-jump 后每步先加重力。
+每步先横后纵，墙和边界阻挡，路径重叠才触发，贴边不算。碰 hazards 失败，否则收集 pickups，全部收齐且碰 exit 获胜。终局冻结。
+输入 tick 从0开始，at 是已完成步数，最后 at=ticks。可断言 state（playing/won/lost）、x、y、vx、vy、grounded、count、collected（按数组顺序的01字符串）。至少一条最终 state 为 won 的真实通关用例；有危险时另测失败。
+不把图形自动当作规则。若关键规则不清楚或不能用这两种方案表达，只返回 {"question":"待确认问题"}。
 
 ${description}`;
   return { root, project, revision, brief };
@@ -121,9 +137,16 @@ export async function generate(directory: string) {
   try {
     const src = join(stage, "src");
     await mkdir(src);
-    for (const file of ["model.ts", "player.ts"]) await copyFile(join(import.meta.dirname, "../src", file), join(src, file));
-    for (const file of ["index.html", "style.css"]) await copyFile(join(import.meta.dirname, "../template", file), join(src, file));
-    await writeFile(join(src, "main.ts"), `import { mount } from "./player.ts";\n\nmount(${JSON.stringify(game, null, 2)});\n`);
+    const motion = "world" in game;
+    const player = motion ? "motion-player" : "player";
+    const sources = motion ? ["motion.ts", "motion-view.ts", "motion-player.ts"] : ["model.ts", "player.ts"];
+    for (const file of sources) {
+      await copyFile(join(import.meta.dirname, "../src", file), join(src, file));
+    }
+    for (const file of ["index.html", "style.css"]) {
+      await copyFile(join(import.meta.dirname, "../template", motion ? "motion" : "", file), join(src, file));
+    }
+    await writeFile(join(src, "main.ts"), `import { mount } from "./${player}.ts";\n\nmount(${JSON.stringify(game, null, 2)});\n`);
     await writeFile(join(stage, "game.spec.json"), JSON.stringify(spec, null, 2) + "\n");
     await build({
       root: src, configFile: false, envDir: false, publicDir: false, base: "./", logLevel: "error",

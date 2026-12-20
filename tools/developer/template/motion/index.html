@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>游戏</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1></h1><p id="goal"></p></div>
+      <span id="score"></span>
+      <button id="restart" aria-label="重新开始" title="重新开始 (Esc)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+      </button>
+    </header>
+    <section>
+      <canvas role="img"></canvas>
+      <div id="end" hidden>
+        <strong role="status"></strong>
+        <button id="retry">再玩一次</button>
+      </div>
+    </section>
+    <footer>
+      <div id="pad"><button data-key="left" aria-label="向左">←</button><button data-key="right" aria-label="向右">→</button></div>
+      <p id="hint"></p>
+      <div id="vertical"></div>
+    </footer>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
