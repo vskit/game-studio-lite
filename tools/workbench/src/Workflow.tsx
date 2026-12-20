@@ -234,8 +234,8 @@ export function Workflow({ project, service, refresh, offline }: Props) {
   function publish() {
     void perform("正在重新测试并打包网页…", async () => {
       try {
-        await api("publish", params);
-        setNotice("Web 发布包已生成。解压后将全部文件上传至静态网站即可。");
+        const result = await api<{ passed: number; files: string[] }>("publish", params);
+        setNotice(`${result.passed} 条测试通过，已校验包内 ${result.files.length} 个文件。解压后可部署到静态网站。`);
       } finally {
         setRun(undefined);
         await refresh();
@@ -360,10 +360,16 @@ export function Workflow({ project, service, refresh, offline }: Props) {
       </>}
       {stage === "publish" && <>
         <h3>Web 发布包</h3>
-        <p>打包前会重新运行测试。只有全部通过后才会生成静态网站 ZIP，文件保存在本地，不会自动上传。</p>
+        <p>Publisher 将检查素材、重新运行测试，再构建并校验静态网站。ZIP 保存在本地，不会自动上传。</p>
         {!ready && !dirty && <div><button onClick={() => switchTab("develop")}>先完成开发</button></div>}
-        {project.release && <div className="rules"><strong>最近一次打包</strong>
-          <p className="location">{project.id}/{project.release}</p></div>}
+        {project.archive && <div className="rules">
+          <strong>{project.archive.legacy ? "旧版发布包" : "最近一次打包"} · {(project.archive.bytes / 1024).toFixed(1)} KiB</strong>
+          <p>{new Date(project.archive.createdAt).toLocaleString("zh-CN", { hour12: false })}</p>
+          <details><summary>文件位置与校验值</summary>
+            <p className="location">{project.id}/{project.archive.output}</p>
+            <p className="location">SHA-256：{project.archive.sha256}</p>
+          </details>
+        </div>}
         <div className="workflow-row end">
           <button className={project.release ? "" : "primary"} disabled={disabled || !ready} onClick={publish}>
             {project.release ? "重新测试并打包" : "测试并生成发布包"}</button>

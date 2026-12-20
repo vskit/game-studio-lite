@@ -11,5 +11,6 @@ export default async function config({ command }) {
       await project.resolveAsset(`assets/${file}`);
     }
   }
-  return { base: "./" };
+  // 常规构建只能清空本站点，不能清空 Publisher 保留在 dist/ 的交付包。
+  return { base: "./", build: { outDir: "dist/site" } };
 }

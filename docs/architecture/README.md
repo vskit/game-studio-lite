@@ -51,6 +51,12 @@ v2 的 `layout` 是交接方式，不是第三套玩法模型。Designer 通过�
 
 云芽跳跳使用仓库固定路径的薄驱动调用真实玩法，不将测试代码打入游戏。其他项目只接受已确认的声明式方案，报告不决定模块加载路径。[报告](../specifications/test-report.md)带有版本、输入和预期，重放不依赖原型目录。此能力只覆盖模型检查点，不包括渲染和真机验证。
 
+## Publisher
+
+[Publisher](../../tools/publisher/README.md) 负责 Web 发布，Workbench 只调用其公开入口并显示结果。发布先检查素材并通过 Tester 重新验收，再由生产工作线程构建。Developer 通过 `withWebBuild` 提供临时静态目录，不额外生成源码副本；只有内置云芽跳跳的真实目录使用其 Vite 配置。构建输入、验收记录变化或超过包体预算时拒绝交付。
+
+发布 ZIP 只含 `index.html` 与 `assets/`。新包名称包含测试与构建输入指纹、包内容摘要前缀和时间戳；测试指纹不涵盖的原型图层绑定、内置游戏页面及源码也纳入判断。旧版工作台 ZIP 仅按测试指纹兼容识别。命令行的发布包预览从 ZIP 提供本机静态服务，不依赖项目路径，不在工作台另设第二个试玩入口。
+
 ## Framework 与 Runtime 接入
 
 先读 [Runtime 设计沿革与接入范围](runtime.md)。注意两个「核心」：Studio 的 `@game-studio-lite/core` 用 Node.js 管理项目文件；原框架的 `game-framework-lite` 核心推进游戏逻辑，不读 Studio 项目目录。前者可以在构建阶段检查项目，后者随游戏运行。

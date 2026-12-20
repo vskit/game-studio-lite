@@ -85,13 +85,17 @@ npm run check
 
 Tester 可从工作台运行，也可独立离线使用。详见[报告解读与退出码](tools/tester/README.md)。
 
+## 用 Publisher 发布网页
+
+在项目页进入「发布」→「测试并生成发布包」，或独立执行 `npm run --silent publisher -- build examples/mint-garden`。通过后可下载 ZIP，查看压缩体积和 SHA-256。使用 `npm run publisher -- verify "ZIP 路径"` 校验交付文件，或 `npm run publisher -- preview "ZIP 路径"` 直接运行包内站点。详见 [Publisher 使用说明](tools/publisher/README.md)。
+
 ## 试玩云芽跳跳
 
 在根目录运行 `npm run dev`，打开终端显示的本地地址。点击「开始跳跃」后，按住 `→` 或画面右半边起跳，移到第一颗星上方时松开。落地自动弹起，踩中岛心可摘星。用 `←` / `→`、`A` / `D` 或按住画面左右两侧移动，穿过侧边会从另一侧出现。
 
 空格或 `Esc` 暂停和继续。跌落后可回放本局或重新开始。前两座目标岛位置固定，之后随每局种子变化。最佳高度保存在本机，回放不更新纪录。
 
-- `npm run build:game`：检查项目和素材，构建到 `examples/sprout/dist/`。用 `npm run preview` 预览，部署时只需这个目录的内容。
+- `npm run build:game`：检查项目和素材，构建到 `examples/sprout/dist/site/`。用 `npm run preview` 预览，部署时只需 `site/` 的内容。常规构建不清空同级的发布包。
 - `node --test tests/sprout.test.mjs`：无需浏览器，验证框架原示例的[玩法](examples/sprout/src/model.ts)与回放基准。种子 `2026` 连续 24 跳，1,154 帧达到 248 米，收集 24 颗星。
 
 ## 读写本地项目
@@ -118,7 +122,7 @@ console.log(directory, project.assetDiagnostics);
 
 ## 导航
 
-- [tools/](tools/README.md)：Workbench、Designer、Developer、Tester 与后续工具。
+- [tools/](tools/README.md)：Workbench、Designer、Developer、Tester、Publisher 与后续工具。
 - [packages/framework/](packages/framework/README.md)：运行时核心、渲染后端、平台宿主、玩法验收和构建工具。
 - [packages/core/](packages/core/src/index.ts)：本地项目读写和素材定位。
 - [packages/protocol/](packages/protocol/src/index.ts)：校验[项目清单](docs/specifications/game-manifest.md)、[设计说明和素材路径](docs/specifications/design-brief.md)。

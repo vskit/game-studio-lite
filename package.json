@@ -19,6 +19,7 @@
     "build:designer": "tsc -b tools/designer && vite build tools/designer --outDir dist/web",
     "developer": "tsc -b tools/developer && node tools/developer/dist/cli.js",
     "tester": "tsc -b tools/tester && node tools/tester/dist/cli.js",
+    "publisher": "tsc -b tools/publisher && node tools/publisher/dist/cli.js",
     "build": "tsc -b",
     "build:framework": "tsc -b packages/framework",
     "pack:framework": "npm run pack:framework -w game-framework-lite",

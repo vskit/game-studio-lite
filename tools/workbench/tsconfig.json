@@ -16,6 +16,7 @@
     { "path": "../../packages/core" },
     { "path": "../designer" },
     { "path": "../developer" },
+    { "path": "../publisher" },
     { "path": "../tester" }
   ],
   "include": ["src"]

@@ -19,6 +19,7 @@
     { "path": "./tools/designer" },
     { "path": "./tools/developer" },
     { "path": "./tools/tester" },
+    { "path": "./tools/publisher" },
     { "path": "./tools/workbench" }
   ]
 }

@@ -141,7 +141,8 @@ export async function verify(directory: string) {
 }
 
 /** 在工具自己的目录编译固定模板，不加载项目的 Vite 配置、插件或源码。 */
-export async function generate(directory: string) {
+async function compile<T>(directory: string, consume: (root: string, stage: string,
+  report: Awaited<ReturnType<typeof verify>>["report"]) => Promise<T>) {
   const { root, game, spec, report, layers } = await verify(directory);
   const stage = await mkdtemp(join(import.meta.dirname, "build-"));
   try {
@@ -167,6 +168,19 @@ export async function generate(directory: string) {
       root: src, configFile: false, envDir: false, publicDir: false, base: "./", logLevel: "error",
       build: { outDir: join(stage, "web") },
     });
+    return await consume(root, stage, report);
+  } finally {
+    await rm(stage, { recursive: true, force: true });
+  }
+}
+
+/** 发布只消费临时静态站点，不在项目内额外留下可编辑工程。 */
+export function withWebBuild<T>(directory: string, consume: (web: string) => Promise<T>) {
+  return compile(directory, (_, stage) => consume(join(stage, "web")));
+}
+
+export function generate(directory: string) {
+  return compile(directory, async (root, stage, report) => {
     const output = await mkdtemp(join(await folder(root, "dist", true), "developer-"));
     try {
       for (const file of ["src", "web", "game.spec.json"]) {
@@ -177,9 +191,7 @@ export async function generate(directory: string) {
       throw error;
     }
     return { output, report };
-  } finally {
-    await rm(stage, { recursive: true, force: true });
-  }
+  });
 }
 
 /** 只预览本次生成的静态网站，不读取游戏项目自身的配置。 */

@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { once } from "node:events";
-import { lstat, readdir, readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,6 +9,7 @@ import { createAssistant } from "@game-studio-lite/ai";
 import { createProject, openProject } from "@game-studio-lite/core";
 import { createDesignerServer } from "@game-studio-lite/designer/server";
 import { confirmPlan, inspectPlan, suggest } from "@game-studio-lite/developer";
+import { downloadRelease, latestRelease, PublishError, publishProject } from "@game-studio-lite/publisher";
 import { latestCheck, listReports, replayProjectReport, testProject } from "@game-studio-lite/tester";
 
 const host = "127.0.0.1";
@@ -27,6 +28,7 @@ export interface Project {
   version?: string;
   check?: Awaited<ReturnType<typeof latestCheck>>;
   release?: string;
+  archive?: Awaited<ReturnType<typeof latestRelease>>;
   error?: string;
 }
 
@@ -51,10 +53,6 @@ export interface State {
   services: Service[];
 }
 
-function prefix(check: NonNullable<Project["check"]>) {
-  return `web-${check.fingerprint.slice(0, 20)}-`;
-}
-
 async function progress(directory: string, project: Project) {
   project.ready = project.playable;
   if (!project.playable && project.designed) {
@@ -71,12 +69,8 @@ async function progress(directory: string, project: Project) {
   // 历史文件损坏时仍允许打开项目并重新运行测试。
   project.check = await latestCheck(directory).catch(() => undefined);
   if (!project.check?.ok) return;
-  const dist = join(directory, "dist");
-  if (!await lstat(dist).then(s => s.isDirectory(), () => false)) return;
-  const pattern = new RegExp(`^${prefix(project.check)}\\d{13}\\.zip$`);
-  const files = await readdir(dist, { withFileTypes: true }).catch(() => []);
-  const file = files.filter(f => f.isFile() && pattern.test(f.name)).map(f => f.name).sort().at(-1);
-  if (file) project.release = `dist/${file}`;
+  project.archive = await latestRelease(directory, project.check).catch(() => undefined);
+  if (project.archive) project.release = project.archive.output;
 }
 
 async function projectsIn(root: string, folder: string, only?: string) {
@@ -214,7 +208,8 @@ export function createWorkbenchServer(root = resolve("."), assistant = createAss
       if (method === "GET" && pathname === "/api/download") {
         const item = await known();
         if (!item?.release || item.release !== searchParams.get("file")) return send(404, "未找到当前发布包");
-        const data = await readFile(join(root, project, item.release));
+        const data = await downloadRelease(join(root, project), item.release);
+        if (!data) return send(404, "发布包已变更，请刷新项目");
         response.writeHead(200, { "Content-Type": "application/zip",
           "Content-Disposition": `attachment; filename="${basename(item.release)}"` });
         return response.end(data);
@@ -229,18 +224,10 @@ export function createWorkbenchServer(root = resolve("."), assistant = createAss
           if (saving.has(project)) return send(409, "正在更新项目，请稍后重试");
           saving.add(project);
           try {
-            const run = await testProject(directory);
-            if (!run.result.ok) return send(400, "当前版本未通过测试，请查看测试报告");
-            const checked = await latestCheck(directory);
-            if (!checked?.ok || checked.name !== basename(run.path)) return send(409, "项目已变更，请重新测试");
-            const release = `${prefix(checked)}${Date.now()}.zip`;
-            const worker = new Worker(new URL("./game.js", import.meta.url), {
-              workerData: { root: directory, production: true, prototype: !item.playable, release },
-              env: { ...process.env, NODE_ENV: "production" },
-            });
-            const [built] = await once(worker, "message");
-            if ((await known())?.release !== built.output) return send(409, "项目或测试记录已更新，请重新打包");
-            return send(200, built);
+            return send(200, await publishProject(directory));
+          } catch (error) {
+            if (error instanceof PublishError) return send(error.reason === "failed" ? 400 : 409, error.message);
+            throw error;
           } finally {
             saving.delete(project);
           }
