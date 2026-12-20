@@ -1,12 +1,15 @@
 import { execFile } from "node:child_process";
 import { once } from "node:events";
 import { readdir, readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { join, resolve } from "node:path";
+import { createServer, type IncomingMessage } from "node:http";
+import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
+import { createAssistant } from "@game-studio-lite/ai";
 import { openProject } from "@game-studio-lite/core";
 import { createDesignerServer } from "@game-studio-lite/designer/server";
+import { confirmPlan, inspectPlan, suggest } from "@game-studio-lite/developer";
+import { listReports, replayProjectReport, testProject } from "@game-studio-lite/tester";
 
 const host = "127.0.0.1";
 const game = "examples/sprout";
@@ -15,14 +18,24 @@ export interface Project {
   id: string;
   name: string;
   playable: boolean;
+  designed?: boolean;
   error?: string;
 }
 
 export interface Service {
   id: string;
-  tool: "designer" | "play" | "preview";
+  tool: "designer" | "play" | "preview" | "prototype";
   project: string;
   url: string;
+  output?: string;
+}
+
+export type Review = Awaited<ReturnType<typeof inspectPlan>> & { online: boolean };
+export type History = Awaited<ReturnType<typeof listReports>>;
+export interface TestRun {
+  name: string;
+  result: Awaited<ReturnType<typeof testProject>>["result"];
+  reproduced?: boolean;
 }
 
 export interface State {
@@ -40,8 +53,9 @@ async function projectsIn(root: string, folder: string) {
     if (!entry.isDirectory()) continue;
     const id = `${folder}/${entry.name}`;
     try {
-      const { manifest } = await openProject(join(root, id));
-      projects.push({ id, name: manifest.name, playable: id === game });
+      const { manifest, design } = await openProject(join(root, id));
+      projects.push({ id, name: manifest.name, playable: id === game,
+        designed: !!(design?.notes.trim() || design?.sketch?.items.length) });
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
       projects.push({ id, name: entry.name, playable: false,
@@ -69,15 +83,15 @@ async function start(root: string, tool: Service["tool"], project: string) {
   }
 
   // Vite 会修改 NODE_ENV。分开运行，避免先启动的服务决定后续构建模式。
-  const production = tool === "preview";
+  const production = tool !== "play";
   const worker = new Worker(new URL("./game.js", import.meta.url), {
-    workerData: { root: join(root, game), production },
+    workerData: { root: join(root, project), production, prototype: tool === "prototype" },
     env: { ...process.env, NODE_ENV: production ? "production" : "development" },
   });
-  const [url] = await once(worker, "message");
+  const [started] = await once(worker, "message");
   worker.on("error", console.error);
   return {
-    url: url as string,
+    ...started as Pick<Service, "url" | "output">,
     async close() {
       if (worker.threadId === -1) return;
       worker.postMessage("stop");
@@ -86,8 +100,24 @@ async function start(root: string, tool: Service["tool"], project: string) {
   };
 }
 
-export function createWorkbenchServer(root = resolve(".")) {
+async function confirmation(request: IncomingMessage) {
+  const chunks: Buffer[] = [];
+  let length = 0;
+  for await (const chunk of request) {
+    length += chunk.length;
+    if (length > 2 * 1024 * 1024) throw Error("确认方案不能超过 2 MiB");
+    chunks.push(chunk);
+  }
+  const value = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  if (typeof value?.text !== "string" || !(value.etag === null || typeof value.etag === "string")) {
+    throw Error("请提供待确认的方案与原版本");
+  }
+  return { text: value.text as string, etag: value.etag as string | null };
+}
+
+export function createWorkbenchServer(root = resolve("."), assistant = createAssistant()) {
   const running = new Map<string, Promise<Service & { close(): Promise<void> }>>();
+  const saving = new Set<string>();
   const projects = async () => [
     ...await projectsIn(root, "games"),
     ...await projectsIn(root, "examples"),
@@ -123,14 +153,50 @@ export function createWorkbenchServer(root = resolve(".")) {
         await stop(searchParams.get("id") ?? "");
         return send(200, null);
       }
+      const project = searchParams.get("project") ?? "";
+      const known = async () => (await projects()).find(p => p.id === project && !p.error);
+      if (method === "POST" && ["/api/plan", "/api/suggest", "/api/confirm",
+        "/api/history", "/api/test", "/api/replay"].includes(pathname)) {
+        const item = await known();
+        if (!item) return send(404, "项目不存在或无法打开，请刷新项目库");
+        const directory = join(root, project);
+        if (pathname === "/api/history") return send(200, await listReports(directory));
+        if (pathname === "/api/test" || pathname === "/api/replay") {
+          const run = pathname === "/api/test" ? await testProject(directory)
+            : await replayProjectReport(directory, searchParams.get("report") ?? "");
+          return send(200, { name: basename(run.path), result: run.result,
+            ...("reproduced" in run ? { reproduced: run.reproduced } : {}) });
+        }
+        if (item.playable || !item.designed) return send(400, "请选择有设计内容的原型项目");
+        if (pathname === "/api/plan") {
+          return send(200, { ...await inspectPlan(directory), online: !!assistant } satisfies Review);
+        }
+        if (pathname === "/api/suggest") {
+          if (!assistant) return send(400, "尚未配置模型，请使用离线交接");
+          const { text } = await suggest(directory, assistant, searchParams.get("revision") ?? "");
+          return send(200, text);
+        }
+        const { text, etag } = await confirmation(request);
+        if (saving.has(project)) return send(409, "另一窗口正在确认方案，请稍后刷新");
+        saving.add(project);
+        try {
+          const review = await confirmPlan(directory, text, etag);
+          await stop(`prototype:${project}`);
+          return send(200, { ...review, online: !!assistant } satisfies Review);
+        } finally {
+          saving.delete(project);
+        }
+      }
       if (method === "POST" && pathname === "/api/launch") {
         const tool = searchParams.get("tool");
-        const project = searchParams.get("project") ?? "";
-        if (tool !== "designer" && tool !== "play" && tool !== "preview") return send(400, "未知工具");
-        if (tool !== "designer" && project !== game) return send(400, "该项目没有接入游戏运行入口");
-        if (project && !(await projects()).some(p => p.id === project && !p.error)) {
+        if (tool !== "designer" && tool !== "play" && tool !== "preview" && tool !== "prototype") return send(400, "未知工具");
+        if ((tool === "play" || tool === "preview") && project !== game) return send(400, "该项目没有接入游戏运行入口");
+        const item = project ? await known() : undefined;
+        if (project && !item) {
           return send(404, "项目不存在或无法打开，请刷新项目库");
         }
+        if (tool === "prototype" && (!item?.designed || item.playable)) return send(400, "请选择有设计内容的原型项目");
+        if (tool === "prototype" && saving.has(project)) return send(409, "方案正在更新，请稍后重试");
         const id = `${tool}:${project}`;
         let pending = running.get(id);
         if (!pending) {

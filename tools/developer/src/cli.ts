@@ -1,5 +1,4 @@
-import { preview } from "vite";
-import { generate, handoff, propose, verify } from "./index.js";
+import { generate, handoff, previewPrototype, propose, verify } from "./index.js";
 
 async function run() {
   const [command, directory, ...extra] = process.argv.slice(2);
@@ -15,10 +14,7 @@ async function run() {
   const { output, report } = await generate(directory);
   console.log(`验收通过 ${report.passed}/${report.total}，源码和发布包：${output}`);
   if (command === "play") {
-    const server = await preview({
-      root: output, configFile: false, envDir: false, publicDir: false,
-      build: { outDir: "web" }, preview: { host: "127.0.0.1", port: 0, cors: false },
-    });
+    const server = await previewPrototype(output);
     server.printUrls();
   }
 }

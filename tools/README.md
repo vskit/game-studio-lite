@@ -2,7 +2,7 @@
 
 每个工具可以单独运行，使用同一个游戏项目目录交换文件，不要求启动统一工作台。
 
-- [workbench/](workbench/)：双击根目录的 `Workbench.cmd` 或运行 `npm run workbench`，从项目库打开设计、试玩和构建预览，管理已启动的服务。[使用说明](../README.md#打开工作台)。
+- [workbench/](workbench/)：双击根目录的 `Workbench.cmd` 或运行 `npm run workbench`。从项目库打开设计、审阅开发方案、生成并试玩原型、运行测试和复现报告，也可管理运行中的服务。[使用说明](../README.md#打开工作台)。
 - [designer/](designer/)：在根目录运行 `npm run designer`，从空白画布离线创作，导出 PNG、Markdown 和 JSON。[使用说明](../README.md#用-designer-绘制玩法草图)。
 - [developer/](developer/README.md)：从已确认的方案生成点击、分支和定时切换原型，执行回放验收并输出可编辑源码和网页。运行 `npm run developer -- play examples/scene-flow` 试玩。
 - [tester/](tester/README.md)：为云芽跳跳和 Developer 方案重复运行固定输入，记录预期差异和检查点快照。运行 `npm run --silent tester -- run examples/scene-flow` 生成可重放的报告。

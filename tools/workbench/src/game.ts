@@ -1,11 +1,19 @@
 import { parentPort, workerData } from "node:worker_threads";
+import { basename } from "node:path";
 import { build, createServer, preview } from "vite";
 
-const { root, production } = workerData as { root: string; production: boolean };
+const { root, production, prototype } = workerData as { root: string; production: boolean; prototype: boolean };
 const local = { host: "127.0.0.1", port: 0, cors: false };
 const config = { root, logLevel: "warn" as const };
+let output: string | undefined;
 
 async function serve() {
+  if (prototype) {
+    const { generate, previewPrototype } = await import("@game-studio-lite/developer");
+    const built = await generate(root);
+    output = `dist/${basename(built.output)}`;
+    return previewPrototype(built.output);
+  }
   if (production) {
     await build({ ...config, logLevel: "silent" });
     return preview({ ...config, preview: local });
@@ -21,4 +29,4 @@ parentPort!.once("message", async () => {
   await server.close();
   parentPort!.close();
 });
-parentPort!.postMessage(`http://${local.host}:${address.port}/`);
+parentPort!.postMessage({ url: `http://${local.host}:${address.port}/`, output });

@@ -1,14 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
-import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { build } from "vite";
+import { build, preview } from "vite";
 import { openProject } from "@game-studio-lite/core";
 import { createAssistant, type Assistant } from "@game-studio-lite/ai";
 import { editable, markdown } from "@game-studio-lite/designer/document";
-import { checkPlan } from "./plan.js";
+import { checkPlan, parsePlan } from "./plan.js";
 
-export { checkPlan };
-export { parsePlan } from "./plan.js";
+export { checkPlan, parsePlan };
 
 export async function handoff(directory: string) {
   const root = await realpath(directory);
@@ -43,25 +42,68 @@ async function folder(root: string, name: string, create = false) {
   return path;
 }
 
-export async function propose(directory: string, assistant: Assistant | undefined = createAssistant()) {
+export async function suggest(directory: string, assistant: Assistant | undefined = createAssistant(), expectedRevision?: string) {
   if (!assistant) throw Error("请配置 OPENAI_API_KEY，或用 brief 离线交接");
   const { root, brief, revision } = await handoff(directory);
+  if (expectedRevision !== undefined && expectedRevision !== revision) throw Error("设计已变更，请重新打开后再请求方案");
   const response = await assistant({ task: "prototype", brief }, AbortSignal.timeout(180000));
   if (!("text" in response)) throw Error("模型没有返回开发方案");
   const raw = JSON.parse(response.text);
   if (typeof raw?.question === "string") throw Error(`需要确认：${raw.question}`);
   await checkPlan(raw, revision);
+  return { root, text: JSON.stringify(raw, null, 2) + "\n" };
+}
+
+export async function propose(directory: string, assistant?: Assistant) {
+  const { root, text } = await suggest(directory, assistant);
   const path = join(await folder(root, "development", true), `proposal-${randomUUID()}.json`);
-  await writeFile(path, JSON.stringify(raw, null, 2) + "\n", { flag: "wx" });
+  await writeFile(path, text, { flag: "wx" });
   return path;
+}
+
+async function planText(root: string) {
+  const path = join(await folder(root, "development"), "plan.json");
+  if (!(await lstat(path)).isFile()) throw Error("development/plan.json 必须是普通文件");
+  return readFile(path, "utf8");
+}
+
+export async function inspectPlan(directory: string) {
+  const { root, brief, revision } = await handoff(directory);
+  const text = await planText(root).catch(error => {
+    if (error.code !== "ENOENT") throw error;
+    return null;
+  });
+  const etag = text === null ? null : createHash("sha256").update(text).digest("hex");
+  let problem = "";
+  if (text !== null) {
+    try { parsePlan(JSON.parse(text), revision); }
+    catch (error) { problem = error instanceof Error ? error.message : "方案无效"; }
+  }
+  return { brief, revision, text, etag, problem };
+}
+
+/** 确认前离线回放验收用例；写入前重新读取设计和方案，拒绝旧窗口覆盖后续编辑。 */
+export async function confirmPlan(directory: string, text: string, etag: string | null) {
+  const { root, revision } = await handoff(directory);
+  const raw: unknown = JSON.parse(text);
+  await checkPlan(raw, revision);
+  const path = join(await folder(root, "development", true), "plan.json");
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporary, JSON.stringify(raw, null, 2) + "\n", { flag: "wx" });
+    const latest = await inspectPlan(root);
+    if (latest.etag !== etag || latest.revision !== revision) throw Error("设计或方案已变更，请复制草稿后重新打开");
+    await rename(temporary, path);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+  return inspectPlan(root);
 }
 
 /** 读取确认版但不提前执行用例，让 Tester 能保留失败现场。 */
 export async function readPlan(directory: string) {
   const { root, project, revision } = await handoff(directory);
-  const path = join(await folder(root, "development"), "plan.json");
-  if (!(await lstat(path)).isFile()) throw Error("development/plan.json 必须是普通文件");
-  const raw: unknown = JSON.parse(await readFile(path, "utf8"));
+  const raw: unknown = JSON.parse(await planText(root));
   return { root, project, revision, raw };
 }
 
@@ -100,4 +142,12 @@ export async function generate(directory: string) {
   } finally {
     await rm(stage, { recursive: true, force: true });
   }
+}
+
+/** 只预览本次生成的静态网站，不读取游戏项目自身的配置。 */
+export function previewPrototype(output: string) {
+  return preview({
+    root: output, configFile: false, envDir: false, publicDir: false,
+    build: { outDir: "web" }, preview: { host: "127.0.0.1", port: 0, cors: false },
+  });
 }

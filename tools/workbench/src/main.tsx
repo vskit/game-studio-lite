@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Project, Service, State } from "./server.js";
+import { api } from "./api.js";
+import { Workflow } from "./Workflow.js";
 import "./style.css";
 
 const paths = {
@@ -12,6 +14,7 @@ const paths = {
   play: "M6 4.6a1 1 0 0 1 1.5-.9l12 7.4a1 1 0 0 1 0 1.8l-12 7.4a1 1 0 0 1-1.5-.9Z",
   cube: "m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10M8 4.5l9 5",
   activity: "M2 12h5l3-9 4 18 3-9h5",
+  code: "m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
   open: "M14 4h6v6m0-6-9 9m-1-8H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5",
   stop: "M6 6h12v12H6Z",
   close: "m6 6 12 12M6 18 18 6",
@@ -25,18 +28,11 @@ function Icon({ name }: { name: keyof typeof paths }) {
   </svg>;
 }
 
-async function api<T>(path: string, params?: Record<string, string>): Promise<T> {
-  const response = await fetch(`/api/${path}` + (params ? `?${new URLSearchParams(params)}` : ""),
-    { method: params ? "POST" : "GET" });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result);
-  return result;
-}
-
-const tools = { designer: "Designer", play: "游戏试玩", preview: "构建预览" };
+const tools = { designer: "Designer", play: "游戏试玩", preview: "构建预览", prototype: "原型试玩" };
 const filters = ["全部项目", "我的项目", "示例项目"];
 const covers: Record<string, string> = {
   "examples/sprout": "sprout", "examples/route-map": "routes", "examples/minimal": "minimal",
+  "examples/scene-flow": "signals",
 };
 
 function App() {
@@ -46,6 +42,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
+  const [selected, setSelected] = useState<Project>();
 
   async function refresh() {
     try {
@@ -104,14 +101,20 @@ function App() {
       <div className="details">
         <h3 title={p.name}>{p.name}</h3>
         <div className="path"><Icon name="folder" /><span title={p.id}>{p.id}</span></div>
-        {p.error ? <p className="error">{p.error}</p> : <div className="actions">
+        {p.error ? <p className="error">{p.error}</p> : <div className={`actions${p.playable ? " game-actions" : ""}`}>
           <button disabled={disabled} onClick={() => launch("designer", p.id)}>
             <Icon name="pen" />打开设计
           </button>
+          {!p.playable && p.designed && <button className="primary" disabled={disabled} onClick={() => setSelected(p)}>
+            <Icon name="code" />开发与测试
+          </button>}
           {p.playable && <>
             <button disabled={disabled} onClick={() => launch("preview", p.id)}
               title={preview ? "打开已构建的版本，停止服务后可重新构建" : "校验素材并构建到 dist，打开预览"}>
-              <Icon name="cube" />{preview ? "打开预览" : "构建预览"}
+              <Icon name="cube" />预览
+            </button>
+            <button disabled={disabled} onClick={() => setSelected(p)}>
+              <Icon name="activity" />测试
             </button>
             <button disabled={disabled} className="primary" onClick={() => launch("play", p.id)}>
               <Icon name="play" />试玩
@@ -170,6 +173,8 @@ function App() {
         </div>)}
       </section>
     </main>
+    {selected && <Workflow project={selected} refresh={refresh} close={() => setSelected(undefined)}
+      service={services.find(s => s.project === selected.id && s.tool === "prototype")} />}
   </>;
 }
 

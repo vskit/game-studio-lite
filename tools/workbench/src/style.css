@@ -88,6 +88,7 @@ article {
   background-size: 30% auto, 45% auto, cover;
 }
 .routes { background-image: url("./routes.svg"); }
+.signals { background-image: url("./signals.svg"); }
 .minimal, .draft { background-image: url("./blocks.svg"); }
 .draft { filter: hue-rotate(-38deg); }
 .details { padding: 17px 20px 20px; }
@@ -97,6 +98,7 @@ h3 { font-size: 19px; }
 .path svg, .actions svg { width: 16px; height: 16px; }
 .actions { display: flex; gap: 8px; }
 .actions button { flex: 1 1 auto; padding-inline: 8px; }
+.game-actions button { padding-inline: 5px; gap: 4px; }
 @container (width < 350px) {
   .details { padding: 15px; }
   .actions button { padding: 0 5px; gap: 4px; }
@@ -104,6 +106,9 @@ h3 { font-size: 19px; }
 @container (width < 304px) {
   .actions { flex-wrap: wrap; }
   .actions .primary { flex-basis: 100%; }
+}
+@container (width < 326px) {
+  .game-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .services { margin-top: 42px; }
 h2 { gap: 10px; margin-bottom: 16px; font-size: 19px; }

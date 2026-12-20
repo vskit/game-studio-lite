@@ -14,7 +14,9 @@
   },
   "references": [
     { "path": "../../packages/core" },
-    { "path": "../designer" }
+    { "path": "../designer" },
+    { "path": "../developer" },
+    { "path": "../tester" }
   ],
   "include": ["src"]
 }

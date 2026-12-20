@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parseSpec, type AcceptanceDriver } from "game-framework-lite/acceptance";
@@ -7,6 +7,7 @@ import { parsePlan, readPlan } from "@game-studio-lite/developer";
 import { runSuite } from "./runner.js";
 
 export { runSuite };
+export type TestResult = Awaited<ReturnType<typeof runSuite>>;
 
 const sprout = new URL("../../../examples/sprout/", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
@@ -89,4 +90,26 @@ export async function replayReport(path: string) {
   if (!isDeepStrictEqual(report.versions, suite.versions)) throw Error("Tester、Runtime 或玩法模型版本不匹配，不能直接复现");
   const result = await suite.execute();
   return { path: resolve(path), result, reproduced: isDeepStrictEqual(result, report.result) };
+}
+
+/** 工作台只接受当前项目下由 Tester 命名的报告，不接受客户端提供的文件路径。 */
+export async function listReports(directory: string) {
+  const folder = join(directory, "reports");
+  const info = await lstat(folder).catch(error => {
+    if (error.code !== "ENOENT") throw error;
+    return null;
+  });
+  if (!info) return [];
+  if (!info.isDirectory()) throw Error("reports 必须是普通目录，不能使用链接");
+  const files = await readdir(folder, { withFileTypes: true });
+  const reports = await Promise.all(files.filter(file => file.isFile() &&
+    /^tester-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.json$/.test(file.name)).map(async file => ({
+      name: file.name, time: (await lstat(join(folder, file.name))).mtimeMs,
+    })));
+  return reports.sort((a, b) => b.time - a.time);
+}
+
+export async function replayProjectReport(directory: string, name: string) {
+  if (!(await listReports(directory)).some(file => file.name === name)) throw Error("未找到此项目的测试报告");
+  return replayReport(join(directory, "reports", name));
 }
