@@ -30,6 +30,34 @@ async function editor(t, name) {
   };
 }
 
+test("常用色记忆跨本机端口按最近使用去重，最多八色且不写项目", async t => {
+  const root = await mkdtemp(join(tmpdir(), "designer-colors-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  async function start() {
+    const server = createDesignerServer(undefined, join(root, "games"), null, join(root, "preferences"));
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    return {
+      read: () => fetch(`${origin}/api/colors`).then(r => r.json()),
+      put: (color, source = origin) => fetch(`${origin}/api/colors`, {
+        method: "PUT", headers: { origin: source }, body: JSON.stringify(color),
+      }),
+      projects: () => fetch(`${origin}/api/projects`).then(r => r.json()),
+    };
+  }
+  const first = await start();
+  assert.deepEqual(await first.read(), []);
+  for (let i = 0; i < 10; i++) assert.ok((await first.put(`#ABCD0${i}`)).ok);
+  const next = await start();
+  assert.ok((await next.put("#abcd04")).ok);
+  assert.equal((await first.put("red")).status, 400);
+  assert.equal((await next.put("#ffffff", "https://example.org")).status, 403);
+  assert.deepEqual(await first.read(), [4, 9, 8, 7, 6, 5, 3, 2].map(i => `#abcd0${i}`));
+  assert.deepEqual(await first.projects(), []);
+});
+
 test("保留旧草图校验，拒绝未知版本和无效图元", () => {
   for (const sketch of [null, [], {}, { formatVersion: 3, items: [] }, { formatVersion: 1, items: {} }]) {
     assert.throws(() => assertDesignBrief({ ...example, sketch }), /sketch/);

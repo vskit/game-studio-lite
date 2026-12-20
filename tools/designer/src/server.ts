@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
+import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createAssistant, type Assistant, type DesignInput } from "@game-studio-lite/ai";
@@ -59,8 +60,34 @@ async function readInput(request: IncomingMessage): Promise<DesignInput> {
   return input;
 }
 
+// 工作台每次启动的本地端口不同，不能用按来源隔离的 localStorage 保存跨项目偏好。
+const colorPattern = /^#[0-9a-f]{6}$/i;
+async function readColors(path: string): Promise<string[]> {
+  try {
+    const data: unknown = JSON.parse(await readFile(path, "utf8"));
+    if (Array.isArray(data)) return data.filter(c => typeof c === "string" && colorPattern.test(c)).slice(0, 8);
+  } catch (error) {
+    if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  return [];
+}
+
+let colorQueue = Promise.resolve();
+async function rememberColor(directory: string, path: string, color: string) {
+  const colors = [color, ...(await readColors(path)).filter(c => c !== color)].slice(0, 8);
+  await mkdir(directory, { recursive: true });
+  const temp = `${path}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temp, JSON.stringify(colors), { flag: "wx" });
+    await rename(temp, path);
+  } finally { await rm(temp, { force: true }); }
+  return colors;
+}
+
 /** 显式启动时只服务指定目录；默认模式只枚举本工具创建的项目。 */
-export function createDesignerServer(directory?: string, library = resolve("games"), assistant: Assistant | null = createAssistant() ?? null) {
+export function createDesignerServer(directory?: string, library = resolve("games"),
+  assistant: Assistant | null = createAssistant() ?? null, preferences = resolve(homedir(), ".game-studio-lite")) {
+  const colorsFile = resolve(preferences, "designer-colors.json");
   async function entries() {
     try {
       const files = await readdir(library, { withFileTypes: true });
@@ -85,6 +112,14 @@ export function createDesignerServer(directory?: string, library = resolve("game
       return send(403, "仅允许本机 Designer 访问");
     }
     try {
+      if (url === "/api/colors" && method === "GET") return send(200, await readColors(colorsFile));
+      if (url === "/api/colors" && method === "PUT") {
+        const color = await readJSON(request);
+        if (typeof color !== "string" || !colorPattern.test(color)) return send(400, "需要六位十六进制颜色");
+        const result = colorQueue.then(() => rememberColor(preferences, colorsFile, color.toLowerCase()));
+        colorQueue = result.then(() => {}, () => {});
+        return send(200, await result);
+      }
       if (url === "/api/assistant" && method === "GET") return send(200, { enabled: !!assistant });
       if (url === "/api/assistant" && method === "POST") {
         if (!assistant) return send(503, "尚未配置模型，可继续离线编辑和导出");

@@ -74,14 +74,21 @@ function renderLayers() {
 
 function onChange() {
   const selected = board.selected;
+  get("palette").hidden = selected?.kind === "image";
+  get("color-title").textContent = board.selection.size ? "对象颜色" : "绘制颜色";
+  const color = board.color.toLowerCase();
+  get("hex").textContent = color.toUpperCase();
+  field("color").value = color;
+  for (const swatch of document.querySelectorAll<HTMLButtonElement>("[data-color]")) {
+    swatch.setAttribute("aria-pressed", String(swatch.dataset.color === color));
+  }
   get("inspector").hidden = !selected;
   if (selected) {
     get("kind").textContent = kindName(selected);
     const box = selected.kind !== "arrow" && selected.kind !== "stroke" ? selected : undefined;
     get("dimensions").hidden = !box;
     get("angle-field").hidden = !box || box.kind === "frame";
-    get("color-field").hidden = selected.kind === "image";
-    const values = { name: selected.name ?? "", behavior: selected.behavior ?? "", color: selected.color ?? ink,
+    const values = { name: selected.name ?? "", behavior: selected.behavior ?? "",
       angle: Math.round((selected.designer.angle ?? 0) * 180 / Math.PI),
       w: box && Math.round(box.width), h: box && Math.round(box.height) };
     for (const [key, value] of Object.entries(values)) {
@@ -94,6 +101,11 @@ function onChange() {
 
 function boot() {
   board = new Board(project.sketch, onChange, report);
+  swatches("common-colors", [ink, "#6554df", "#3779d1", "#168477", "#70a43b", "#e29a22", "#e76332", "#cf4563",
+    "#151821", "#64748b", "#ac58be", "#49b3ee", "#42cda5", "#f8d864", "#ff96aa", "#ffffff"]);
+  colorRequests = request<string[]>("/api/colors").then(colors => {
+    if (!recent.length) showRecent(colors);
+  }).catch(() => { get("color-warning").textContent = "最近颜色仅在本页保留"; });
   saved = signature();
   ready = true;
   button("export").disabled = false;
@@ -120,9 +132,41 @@ for (const key of ["name", "behavior"] as const) {
     if (board.selected) board.update({ ...board.selected, [key]: field(key).value });
   };
 }
-field("color").onchange = () => {
-  if (board.selected) board.update({ ...board.selected, color: field("color").value });
-};
+let recent: string[] = [];
+let colorRequests = Promise.resolve();
+
+function swatches(id: string, colors: string[]) {
+  get(id).replaceChildren(...colors.map(color => {
+    const swatch = document.createElement("button");
+    swatch.dataset.color = color;
+    swatch.style.setProperty("--swatch", color);
+    swatch.title = color.toUpperCase();
+    swatch.setAttribute("aria-label", swatch.title);
+    swatch.setAttribute("aria-pressed", String(color === board.color.toLowerCase()));
+    swatch.onclick = () => chooseColor(color);
+    return swatch;
+  }));
+}
+
+function showRecent(colors: string[]) {
+  recent = colors;
+  get("recent").hidden = !colors.length;
+  swatches("recent-colors", colors);
+}
+
+function chooseColor(color: string) {
+  board.setColor(color);
+  const next = [color, ...recent.filter(c => c !== color)].slice(0, 8);
+  showRecent(next);
+  colorRequests = colorRequests.then(async () => {
+    const saved = await request<string[]>("/api/colors", {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(color),
+    });
+    if (recent === next) showRecent(saved);
+    get("color-warning").textContent = "";
+  }).catch(() => { get("color-warning").textContent = "最近颜色仅在本页保留"; });
+}
+field("color").onchange = () => chooseColor(field("color").value);
 for (const key of ["w", "h", "angle"]) {
   field(key).onchange = () => {
     const item = board.selected, value = Number(field(key).value);

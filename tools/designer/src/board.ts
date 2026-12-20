@@ -4,7 +4,7 @@ import {
   SceneBook, attachFrame, center, create, detail, distance, duplicate, erase, groupItems, groupMembers, hit, idOf,
   inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Brush, type Grid, type Shape, type Item,
 } from "./model.js";
-import { area, handles, Painter } from "./paint.js";
+import { area, handles, ink, Painter } from "./paint.js";
 import { regularize } from "./regularize.js";
 
 const get = (id: string) => document.getElementById(id)!;
@@ -34,6 +34,7 @@ export class Board {
   private offset = { x: 0, y: 0 };
   private zoom = 1;
   private tool = "select";
+  private drawingColor?: string;
   private hintTimer = 0;
   private space = false;
   private drag: Gesture | undefined;
@@ -41,6 +42,20 @@ export class Board {
   selection = new Set<string>();
   get items() { return this.book.page.items; }
   get selected() { return this.selection.size === 1 ? this.items.find(i => this.selection.has(idOf(i))) : undefined; }
+  get color() {
+    if (this.selected) return this.selected.color ?? ink;
+    return this.drawingColor ?? (this.tool === "arrow" || this.tool === "line" ? "#6554df" : ink);
+  }
+  setColor(color: string) {
+    if (this.selection.size) {
+      const next = this.items.map(i => this.selection.has(idOf(i)) && i.kind !== "image" && i.color !== color ? { ...i, color } : i);
+      if (next.some((i, index) => i !== this.items[index])) this.commit(next);
+    } else {
+      this.drawingColor = color;
+      this.changed();
+    }
+    this.canvas.focus({ preventScroll: true });
+  }
 
   constructor(sketch: Sketch, private changed: () => void, report: (error: unknown) => void) {
     this.book = new SceneBook(sketch);
@@ -208,16 +223,13 @@ export class Board {
     this.tool = tool;
     this.hint(tool === "smart" ? "拖框包住完整笔画，松开自动规整" : "");
     get("brush-settings").hidden = tool !== "stroke";
-    if (tool !== "select" && this.selection.size) {
-      this.selection.clear();
-      this.refresh();
-    }
+    if (tool !== "select") this.selection.clear();
     for (const el of document.querySelectorAll<HTMLElement>("[data-tool]")) {
       el.setAttribute("aria-pressed", String(el.dataset.tool === tool));
     }
     this.canvas.focus({ preventScroll: true });
     this.cursor();
-    this.paint();
+    this.refresh();
   }
 
   refresh() {
@@ -311,14 +323,14 @@ export class Board {
       g.mode = "draw";
       this.selection.clear();
       if (this.tool === "arrow" || this.tool === "line") {
-        g.draft = detail(create({ kind: "arrow", from: start, to: start, color: "#6554df" }), { line: this.tool === "line" });
+        g.draft = detail(create({ kind: "arrow", from: start, to: start, color: this.color }), { line: this.tool === "line" });
       } else if (this.tool === "stroke") {
-        g.draft = detail(create({ kind: "stroke", points: [start] }), {
+        g.draft = detail(create({ kind: "stroke", points: [start], color: this.color }), {
           brush: (get("brush") as HTMLSelectElement).value as Brush,
           weight: Number((get("weight") as HTMLInputElement).value),
         });
       } else {
-        g.draft = create({ kind: this.tool === "ellipse" ? "ellipse" : "rect", ...start, width: 1, height: 1 });
+        g.draft = create({ kind: this.tool === "ellipse" ? "ellipse" : "rect", ...start, width: 1, height: 1, color: this.color });
         if (Object.hasOwn(shapes, this.tool)) g.draft = detail(g.draft, { shape: this.tool as Shape });
       }
     } else if (!pan && g.handle >= 0) g.mode = "resize";
@@ -446,7 +458,7 @@ export class Board {
         const lines = text.split("\n"), ctx = this.canvas.getContext("2d")!;
         ctx.font = "20px 'Segoe UI', 'Microsoft YaHei', sans-serif";
         const width = lines.reduce((w, s) => Math.max(w, ctx.measureText(s).width + 4), 32);
-        this.insert({ kind: "text", ...p, text, width, height: lines.length * 28 }, false);
+        this.insert({ kind: "text", ...p, text, width, height: lines.length * 28, color: this.color }, false);
       }
     };
     dialog.showModal();
