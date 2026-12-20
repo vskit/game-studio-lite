@@ -84,7 +84,7 @@ test("多边形显示、命中与连线使用同一边界，无向线在交接�
   }
 });
 
-test("快速扫过擦除整笔和图形，保护画框且一次撤销恢复笔刷参数", () => {
+test("快速扫过只擦除笔迹和图形的局部，保留对象与画框，一次撤销恢复", () => {
   const original = loadItems(sketch([
     { kind: "frame", x: -120, y: -10, width: 240, height: 100 },
     port, { kind: "stroke", points: [{ x: 40, y: 10 }, { x: 40, y: 50 }],
@@ -93,10 +93,57 @@ test("快速扫过擦除整笔和图形，保护画框且一次撤销恢复笔�
   const h = new History(original);
   assert.ok(hit(original[2], { x: 47, y: 30 }, 0));
   h.commit(erase(original, { x: -180, y: 22 }, { x: 180, y: 22 }, 8));
-  assert.deepEqual(h.items.map(i => i.kind), ["frame"]);
+  assert.deepEqual(h.items.map(idOf), original.map(idOf));
+  assert.equal(h.items[0], original[0]);
+  assert.equal(h.items[1].name, "起点");
+  assert.equal(hit(h.items[1], { x: -60, y: 22 }, 0), false);
+  assert.equal(hit(h.items[1], { x: -60, y: 8 }, 0), true);
+  assert.equal(hit(h.items[2], { x: 40, y: 22 }, 0), false);
+  assert.equal(hit(h.items[2], { x: 40, y: 45 }, 0), true);
+  assert.equal(h.items[2].designer.brush, "marker");
+  assert.deepEqual(h.items[2].points, original[2].points);
   h.step(false);
   assert.equal(h.items, original);
-  assert.equal(h.items[2].designer.brush, "marker");
+  h.step(true);
+  assert.equal(hit(h.items[2], { x: 40, y: 22 }, 0), false);
+});
+
+test("点擦、连续拖动只作用于上层；擦痕跟随移动、旋转、缩放和复制，重开后仍有效", () => {
+  const original = loadItems(sketch([port, { ...port, behavior: "出航", designer: { id: "top" } }]));
+  const p = { x: -80, y: 20 }, q = { x: -60, y: 20 };
+  const dot = erase(original, p, p, 4);
+  assert.equal(dot[0], original[0]);
+  assert.ok(!hit(dot[1], p, 0));
+  assert.ok(hit(dot[1], q, 0));
+  const moved = translate(dot, ids("top"), 10, 20);
+  assert.ok(!hit(moved[1], { x: -70, y: 40 }, 0));
+  const scaled = { ...dot[1], width: 160, designer: { ...dot[1].designer, angle: Math.PI / 2 } };
+  assert.ok(!hit(scaled, { x: -20, y: -20 }, 0));
+  assert.ok(hit(scaled, { x: -20, y: 20 }, 0));
+  const drag = erase(dot, p, q, 4, original);
+  assert.equal(drag[0], original[0]);
+  assert.ok(!hit(drag[1], { x: -70, y: 20 }, 0));
+  const copy = duplicate(drag, ids("top")).items.at(-1);
+  assert.ok(!hit(copy, { x: -46, y: 44 }, 0));
+  const restored = loadItems(JSON.parse(JSON.stringify(sketch(drag))));
+  assert.deepEqual(restored, drag);
+  assert.equal(restored[1].behavior, "出航");
+  assert.ok(!hit(restored[1], p, 0));
+  assert.throws(() => loadItems(sketch([{ ...port, designer: { id: "a", erasures: [{ radius: -1 }] } }])), /无效/);
+});
+
+test("擦断的笔画不会被规整接回，箭头转向后仍保留缺口和绑定", () => {
+  const items = loadItems(sketch([
+    { kind: "stroke", points: [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }] },
+    { kind: "arrow", from: { x: 0, y: 40 }, to: { x: 100, y: 40 }, designer: { id: "a", start: "port" } },
+  ]));
+  const erased = erase(items, { x: 25, y: -10 }, { x: 25, y: 50 }, 5);
+  assert.equal(regularize(erased, { x: -20, y: -20, width: 200, height: 200 }).items, erased);
+  const arrow = { ...erased[1], to: { x: 0, y: 240 } };
+  assert.equal(arrow.designer.start, "port");
+  assert.ok(!hit(arrow, { x: 0, y: 90 }, 0));
+  assert.ok(hit(arrow, { x: 0, y: 160 }, 0));
+  assert.equal(erase(items, { x: -10, y: -10 }, { x: -10, y: 50 }, 2), items);
 });
 
 test("场景独立编辑、重排、复制、删除与空场景往返，切换不产生历史", () => {

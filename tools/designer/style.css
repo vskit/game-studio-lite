@@ -23,7 +23,6 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
 #scene-order { display: block; margin-top: 5px; width: 100%; }
 .editor { min-height: 0; position: relative; overflow: hidden; container-type: inline-size; }
 #board {
-  --eraser: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='white' fill-opacity='.6' stroke='%23494e66' stroke-width='1.5'/%3E%3C/svg%3E") 11 11, crosshair;
   display: block; width: 100%; height: 100%; touch-action: none; outline: none;
   background: #f8f9fd;
 }
@@ -32,10 +31,11 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
   border: 1px solid var(--line); border-radius: 13px; background: #fff;
   box-shadow: 0 3px 12px #27335a0c, 0 1px 3px #27335a08;
 }
-.tools, #brush-settings { top: 18px; left: 50%; transform: translateX(-50%); width: max-content; }
-#brush-settings { top: 74px; gap: 10px; padding: 6px 12px; }
-#weight { width: min(120px, 28cqw); padding: 0; accent-color: var(--accent); }
-#weight-value { width: 42px; font-size: 13px; color: var(--muted); }
+.tools, .tool-settings { top: 18px; left: 50%; transform: translateX(-50%); width: max-content; }
+.tool-settings { top: 74px; gap: 10px; padding: 6px 12px; }
+#eraser-settings label { margin: 6px 0; white-space: nowrap; }
+#weight, #eraser-size { width: min(120px, 28cqw); padding: 0; accent-color: var(--accent); }
+.tool-settings output { width: 42px; font-size: 13px; color: var(--muted); }
 #canvas-hint { position: absolute; pointer-events: none; bottom: 78px; left: 50%; transform: translateX(-50%);
   width: max-content; max-width: 90%; background: #30364b; color: white; border-radius: 8px; padding: 7px 14px; font-size: 13px; }
 .view { left: 18px; bottom: 18px; }
@@ -54,7 +54,7 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
   .tools { top: 10px; gap: 2px; display: grid; grid-template-columns: repeat(8, min(36px, 10.8cqw)); }
   .tools i { display: none; }
   .editor .tools button { width: 100%; }
-  #brush-settings { top: 102px; }
+  .tool-settings { top: 102px; }
   #canvas-hint { bottom: 125px; }
   .dock i { margin: 0 2px; }
 }

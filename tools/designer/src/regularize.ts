@@ -61,7 +61,7 @@ function match(path: Point[]) {
 }
 
 function recognize(item: Item, region: Box): Item {
-  if (item.kind !== "stroke" || item.designer.angle || item.points.length < 3) return item;
+  if (item.kind !== "stroke" || item.designer.angle || item.designer.erasures?.length || item.points.length < 3) return item;
   const box = bounds(item), { x, y, width, height } = box;
   if (!inside(region, box) || !inside(region, { x: x + width, y: y + height })) return item;
   const { points, ...base } = item;

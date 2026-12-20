@@ -29,6 +29,7 @@ interface Gesture {
 
 export class Board {
   private canvas = get("board") as HTMLCanvasElement;
+  private eraserSize = get("eraser-size") as HTMLInputElement;
   private painter: Painter;
   readonly book: SceneBook;
   private views = new Map<string, { offset: Point; zoom: number }>();
@@ -93,6 +94,10 @@ export class Board {
       el.onclick = () => this.activate(el.dataset.tool!);
     }
     const brush = get("brush") as HTMLSelectElement, weight = get("weight") as HTMLInputElement;
+    this.eraserSize.oninput = () => {
+      get("eraser-value").textContent = `${this.eraserSize.value} px`;
+      this.cursor();
+    };
     weight.oninput = () => { get("weight-value").textContent = `${weight.value} px`; };
     brush.onchange = () => {
       weight.value = brush.value === "marker" ? "16" : "3";
@@ -210,8 +215,16 @@ export class Board {
     this.painter.screen(this.canvas, this.drag?.preview ?? this.items, this.selection, this.offset, this.zoom, marquee, this.drag?.guide);
   }
   private cursor() {
+    if (this.tool === "erase" && !this.space && this.drag?.mode !== "pan") {
+      const r = this.eraserSize.valueAsNumber / 2, c = r + 2;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * c}" height="${2 * c}">
+        <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="white" stroke-width="3"/>
+        <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#494e66" stroke-width="1.5"/></svg>`;
+      this.canvas.style.cursor = `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${c} ${c}, crosshair`;
+      return;
+    }
     this.canvas.style.cursor = this.drag?.mode === "pan" ? "grabbing" : this.space || this.tool === "pan" ? "grab" :
-      this.tool === "select" ? "default" : this.tool === "text" ? "text" : this.tool === "erase" ? "var(--eraser)" : "crosshair";
+      this.tool === "select" ? "default" : this.tool === "text" ? "text" : "crosshair";
   }
   private hint(text: string) {
     const el = get("canvas-hint");
@@ -225,6 +238,7 @@ export class Board {
     this.tool = tool;
     this.hint(tool === "smart" ? "拖框包住完整笔画，松开自动规整" : "");
     get("brush-settings").hidden = tool !== "stroke";
+    get("eraser-settings").hidden = tool !== "erase";
     if (tool !== "select") this.selection.clear();
     for (const el of document.querySelectorAll<HTMLElement>("[data-tool]")) {
       el.setAttribute("aria-pressed", String(el.dataset.tool === tool));
@@ -319,7 +333,7 @@ export class Board {
       g.mode = "smart";
     } else if (!pan && this.tool === "erase") {
       g.mode = "erase";
-      g.preview = erase(this.items, start, start, 9 / this.zoom);
+      g.preview = erase(this.items, start, start, this.eraserSize.valueAsNumber / (2 * this.zoom));
       g.last = start;
     } else if (!pan && this.tool !== "select") {
       g.mode = "draw";
@@ -405,7 +419,9 @@ export class Board {
     if (g.mode === "pan") {
       this.offset = { x: g.offset.x + screen.x - g.screen.x, y: g.offset.y + screen.y - g.screen.y };
     } else if (g.mode === "erase") {
-      if (g.last && distance(g.last, p) > 0) g.preview = erase(g.preview ?? this.items, g.last, p, 9 / this.zoom);
+      if (g.last && distance(g.last, p) > 0) {
+        g.preview = erase(g.preview ?? this.items, g.last, p, this.eraserSize.valueAsNumber / (2 * this.zoom), this.items);
+      }
       g.last = p;
     } else if (g.mode === "smart") {
       return this.paint(rectangle(g.start, p));
@@ -431,7 +447,7 @@ export class Board {
   private up(e: PointerEvent) {
     const g = this.drag;
     if (!g || g.pointer !== e.pointerId) return;
-    if (distance(g.screen, this.screen(e)) > 2 || g.mode === "move" && g.last) this.move(e);
+    if (distance(g.screen, this.screen(e)) > 2 || g.last) this.move(e);
     this.drag = undefined;
     if (g.mode === "smart") {
       const result = regularize(this.items, rectangle(g.start, this.world(this.screen(e))));

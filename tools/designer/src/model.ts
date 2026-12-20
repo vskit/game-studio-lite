@@ -5,6 +5,13 @@ export type Shape = keyof typeof shapes;
 export type Brush = "pen" | "marker" | "dashed";
 export type Grid = "dots" | "lines" | "cross" | "paper" | "none";
 
+interface Erasure {
+  width: number;
+  height: number;
+  radius: number;
+  points: Point[];
+}
+
 /** 视口缩放时按二倍级别调整可见网格。绘制和吸附都使用这个世界坐标间距。 */
 export function gridStep(zoom: number) {
   return 24 * 2 ** Math.ceil(Math.log2(.65 / zoom));
@@ -28,6 +35,7 @@ interface Details {
   shape?: Shape;
   line?: boolean;
   brush?: Brush;
+  erasures?: Erasure[];
 }
 export type Item = SketchItem & { designer: Details };
 export type Ids = ReadonlySet<string>;
@@ -47,6 +55,13 @@ function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" ? value as Record<string, unknown> : {};
 }
 
+function validErasure(value: unknown) {
+  const cut = record(value);
+  return [cut.width, cut.height, cut.radius].every(n => typeof n === "number" && Number.isFinite(n) && n > 0) &&
+    Array.isArray(cut.points) && cut.points.length > 0 &&
+    cut.points.every(p => Number.isFinite(p?.x) && Number.isFinite(p?.y));
+}
+
 function readItem(item: SketchItem): Item {
   if ("designer" in item) {
     const d = record(item.designer);
@@ -54,6 +69,7 @@ function readItem(item: SketchItem): Item {
       ("shape" in d && (typeof d.shape !== "string" || !Object.hasOwn(shapes, d.shape))) ||
       ("brush" in d && (typeof d.brush !== "string" || !["pen", "marker", "dashed"].includes(d.brush))) ||
       ("line" in d && typeof d.line !== "boolean") ||
+      ("erasures" in d && (!Array.isArray(d.erasures) || !d.erasures.every(validErasure))) ||
       ["caption", "start", "end", "parent", "frameId", "fill", "sceneId"].some(k => k in d && typeof d[k] !== "string") ||
       ["angle", "weight", "fontSize"].some(k => k in d && !Number.isFinite(d[k])) ||
       ("groups" in d && (!Array.isArray(d.groups) || d.groups.some(g => typeof g !== "string")))) {
@@ -155,13 +171,45 @@ function rayScale(path: Point[], c: Point, dx: number, dy: number) {
   return scale;
 }
 
+/** 擦除轨迹相对对象中心保存。线段使用自身方向作横轴，端点移动时缺口仍在原来的比例位置。 */
+export function eraserSpace(item: Item, b = bounds(item)) {
+  const angle = item.designer.angle ?? 0;
+  if (item.kind === "arrow") {
+    return { ...center(b), angle: angle + Math.atan2(item.to.y - item.from.y, item.to.x - item.from.x),
+      width: distance(item.from, item.to) || 1, height: 1 };
+  }
+  return { ...center(b), angle, width: b.width || 1, height: b.height || 1 };
+}
+
+function localPoint(space: ReturnType<typeof eraserSpace>, p: Point) {
+  const v = rotate(p, space, -space.angle);
+  return { x: v.x - space.x, y: v.y - space.y };
+}
+
+function erased(item: Item, point: Point, box: Box) {
+  if (!item.designer.erasures?.length) return false;
+  const space = eraserSpace(item, box), local = localPoint(space, point);
+  return item.designer.erasures.some(({ points, width, height, radius }) => {
+    const p = { x: local.x * width / space.width, y: local.y * height / space.height };
+    return points.some((v, i) => nearSegment(p, points[i - 1] ?? v, v, radius));
+  });
+}
+
+export function arrowWings(from: Point, to: Point) {
+  const a = Math.atan2(to.y - from.y, to.x - from.x);
+  const length = Math.min(16, distance(from, to) * .4);
+  return [a - .45, a + .45].map(angle => ({ x: to.x - length * Math.cos(angle), y: to.y - length * Math.sin(angle) }));
+}
+
 export function hit(item: Item, point: Point, pad: number) {
   const b = bounds(item), c = center(b), p = rotate(point, c, -(item.designer.angle ?? 0));
   if (item.kind === "frame") return (inside(b, p, pad) && !inside(b, p, -pad)) ||
     inside({ ...b, y: b.y - 26, height: 26 }, p);
   pad += (item.designer.weight ?? 2.5) / 2;
+  if (erased(item, point, b)) return false;
+  if (item.kind === "arrow") return nearSegment(p, item.from, item.to, pad) ||
+    (!item.designer.line && arrowWings(item.from, item.to).some(v => nearSegment(p, item.to, v, pad)));
   if (!inside(b, p, pad)) return false;
-  if (item.kind === "arrow") return nearSegment(p, item.from, item.to, pad);
   if (item.kind === "stroke") return item.points.some((v, i) => nearSegment(p, item.points[i - 1] ?? v, v, pad));
   const x = Math.abs(p.x - c.x) / (b.width / 2 + pad), y = Math.abs(p.y - c.y) / (b.height / 2 + pad);
   const path = polygon(item);
@@ -245,16 +293,37 @@ export function removeItems(items: Item[], ids: Ids) {
   });
 }
 
-/** 沿指针经过的路径采样，快速划过细线也能命中。一次手势只在松开时入栈。 */
-export function erase(items: Item[], from: Point, to: Point, radius: number) {
-  const removed = new Set<string>();
-  const steps = Math.max(1, Math.ceil(distance(from, to) / radius));
-  for (let i = 0; i <= steps; i++) {
-    const p = { x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps };
-    const item = items.findLast(it => it.kind !== "frame" && hit(it, p, radius));
-    if (item) removed.add(item.designer.parent || idOf(item));
+function addCut(item: Item, from: Point, to: Point, radius: number) {
+  const space = eraserSpace(item), { width, height } = space;
+  const a = localPoint(space, from), b = localPoint(space, to);
+  const cuts = [...(item.designer.erasures ?? [])], last = cuts.at(-1);
+  if (last && last.radius === radius && last.width === width && last.height === height &&
+    distance(last.points.at(-1)!, a) < 1e-7) {
+    cuts[cuts.length - 1] = { ...last, points: [...last.points, b] };
+  } else {
+    cuts.push({ width, height, radius, points: distance(a, b) ? [a, b] : [a] });
   }
-  return removed.size ? removeItems(items, removed) : items;
+  return detail(item, { erasures: cuts });
+}
+
+/** 沿轨迹分段命中最上层对象。使用按下时的图层判断，避免同一手势从刚擦开的缺口穿透到底层。 */
+export function erase(items: Item[], from: Point, to: Point, radius: number, original = items) {
+  if (!Number.isFinite(radius) || radius <= 0) return items;
+  const steps = Math.max(1, Math.ceil(distance(from, to) * 2 / radius));
+  const at = (t: number) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+  let next = items, target = -1, start = 0;
+  for (let i = 0; i <= steps; i++) {
+    const p = at((i + .5) / steps);
+    const index = i === steps ? -1 : original.findLastIndex(it => it.kind !== "frame" && hit(it, p, radius));
+    if (index === target) continue;
+    if (target !== -1) {
+      if (next === items) next = items.slice();
+      next[target] = addCut(next[target]!, at(start / steps), at(i / steps), radius);
+    }
+    target = index;
+    start = i;
+  }
+  return next;
 }
 
 export function duplicate(items: Item[], ids: Ids, offset = 24) {

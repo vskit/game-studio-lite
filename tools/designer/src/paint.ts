@@ -1,6 +1,6 @@
 import type { Box, Point } from "@game-studio-lite/protocol";
 import { bounds, extent } from "./document.js";
-import { center, gridStep, idOf, polygon, rotate, visualBox, type Grid, type Ids, type Item, type Page } from "./model.js";
+import { arrowWings, center, eraserSpace, gridStep, idOf, polygon, rotate, visualBox, type Grid, type Ids, type Item, type Page } from "./model.js";
 
 export const ink = "#354562";
 const accent = "#6151df";
@@ -83,11 +83,9 @@ function draw(ctx: Context, item: Item, image?: HTMLImageElement) {
       ctx.moveTo(from.x, from.y);
       ctx.lineTo(to.x, to.y);
       if (d.line) { ctx.stroke(); break; }
-      const a = Math.atan2(to.y - from.y, to.x - from.x);
-      const length = Math.min(16, Math.hypot(w, h) * .4);
-      for (const angle of [a - .45, a + .45]) {
+      for (const wing of arrowWings(from, to)) {
         ctx.moveTo(to.x, to.y);
-        ctx.lineTo(to.x - length * Math.cos(angle), to.y - length * Math.sin(angle));
+        ctx.lineTo(wing.x, wing.y);
       }
       ctx.stroke();
       break;
@@ -140,6 +138,7 @@ function grid(ctx: Context, style: Grid, offset: Point, zoom: number, width: num
 export class Painter {
   gridStyle: Grid = "dots";
   private images = new Map<string, HTMLImageElement>();
+  private layer = document.createElement("canvas");
   constructor(private repaint: () => void, private report: (error: unknown) => void) {}
 
   private image(src: string) {
@@ -153,12 +152,59 @@ export class Painter {
     return this.images.get(src)!;
   }
 
+  /** 单独合成带擦痕的对象。透明缺口露出下层内容，不用白色覆盖，也不擦穿网格或其他图层。 */
+  private masked(ctx: Context, item: Item, image?: HTMLImageElement) {
+    const t = ctx.getTransform(), box = visualBox(item);
+    const margin = (item.designer.weight ?? 2.5) / 2 + (item.kind === "arrow" ? 16 : 0) + 2;
+    const left = Math.max(0, Math.floor(t.e + (box.x - margin) * t.a));
+    const top = Math.max(0, Math.floor(t.f + (box.y - margin) * t.d));
+    const width = Math.min(ctx.canvas.width, Math.ceil(t.e + (box.x + box.width + margin) * t.a)) - left;
+    const height = Math.min(ctx.canvas.height, Math.ceil(t.f + (box.y + box.height + margin) * t.d)) - top;
+    if (width <= 0 || height <= 0) return;
+    const layer = this.layer;
+    if (layer.width < width) layer.width = width;
+    if (layer.height < height) layer.height = height;
+    const mask = layer.getContext("2d")!;
+    mask.clearRect(0, 0, width, height);
+    mask.save();
+    mask.setTransform(t.a, 0, 0, t.d, t.e - left, t.f - top);
+    draw(mask, item, image);
+    const space = eraserSpace(item);
+    mask.translate(space.x, space.y);
+    mask.rotate(space.angle);
+    mask.globalCompositeOperation = "destination-out";
+    mask.lineJoin = mask.lineCap = "round";
+    for (const cut of item.designer.erasures!) {
+      mask.save();
+      mask.scale(space.width / cut.width, space.height / cut.height);
+      mask.lineWidth = 2 * cut.radius;
+      mask.beginPath();
+      const first = cut.points[0]!;
+      if (cut.points.length === 1) {
+        mask.arc(first.x, first.y, cut.radius, 0, Math.PI * 2);
+        mask.fill();
+      } else {
+        mask.moveTo(first.x, first.y);
+        for (const p of cut.points) mask.lineTo(p.x, p.y);
+        mask.stroke();
+      }
+      mask.restore();
+    }
+    mask.restore();
+    ctx.save();
+    ctx.resetTransform();
+    ctx.drawImage(layer, 0, 0, width, height, left, top, width, height);
+    ctx.restore();
+  }
+
   private paint(ctx: Context, items: Item[], backdrop?: () => void) {
     for (const item of items) if (item.kind === "frame") draw(ctx, item);
     backdrop?.();
     for (const item of items) {
       if (item.kind === "frame") continue;
-      draw(ctx, item, item.kind === "image" ? this.image(item.src) : undefined);
+      const image = item.kind === "image" ? this.image(item.src) : undefined;
+      if (item.designer.erasures?.length) this.masked(ctx, item, image);
+      else draw(ctx, item, image);
     }
   }
 

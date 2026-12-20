@@ -53,7 +53,7 @@
           <button data-tool="line" data-icon="line" aria-label="直线" title="直线 (L)"></button>
           <button data-tool="arrow" data-icon="arrow" aria-label="箭头" title="箭头 (A) · 从对象拖到另一个对象进行绑定"></button>
           <button data-tool="stroke" data-icon="stroke" aria-label="画笔" title="画笔 (P)"></button>
-          <button data-tool="erase" data-icon="erase" aria-label="橡皮擦" title="橡皮擦 (E) · 擦除经过的对象，保留画框"></button>
+          <button data-tool="erase" data-icon="erase" aria-label="橡皮擦" title="橡皮擦 (E) · 局部擦除，保留画框"></button>
           <button data-tool="smart" data-icon="smart" aria-label="智能框选" title="智能框选 (S) · 规整框内手绘笔画"></button>
           <button data-tool="text" data-icon="text" aria-label="文字" title="文字 (T)"></button>
           <i></i>
@@ -61,7 +61,7 @@
           <button id="frame" data-icon="frame" aria-label="添加画框" title="添加游戏画框"></button>
         </div>
         <div id="canvas-hint" role="status" hidden></div>
-        <div id="brush-settings" class="dock" hidden>
+        <div id="brush-settings" class="dock tool-settings" hidden>
           <select id="brush" aria-label="画笔类型">
             <option value="pen">签字笔</option>
             <option value="marker">荧光笔</option>
@@ -69,6 +69,11 @@
           </select>
           <input id="weight" aria-label="画笔粗细" type="range" min="1" max="32" value="3">
           <output id="weight-value" for="weight">3 px</output>
+        </div>
+        <div id="eraser-settings" class="dock tool-settings" hidden>
+          <label for="eraser-size">橡皮大小</label>
+          <input id="eraser-size" type="range" min="4" max="64" step="2" value="18">
+          <output id="eraser-value" for="eraser-size">18 px</output>
         </div>
         <div class="dock view" role="group" aria-label="画布视图">
           <button id="zoom-out" data-icon="minus" aria-label="缩小" title="缩小"></button>
@@ -218,7 +223,8 @@
       <p>按住空格拖动画布，滚轮缩放，按 0 查看全部。按 Esc 取消操作或回到选择工具。</p>
       <p>拖动绘制图形，双击图形编辑画面文字。箭头从一个对象拖到另一个对象即可绑定。拖动画框标题或边缘可移动其中的对象。</p>
       <p>拖动空白处框选，Shift 点击多选。移动时按住 Ctrl（Mac 用 ⌘），选区左上角吸附最近的网格交点，松开恢复自由移动。方向键微调，按住 Shift 每次移动 10 像素。</p>
-      <p>按 S 智能框选，完整框住手绘直线或单笔闭合图形，松开后转成可编辑图形。未识别的笔画保持原样。按 E 擦除整个对象，画框不会被擦除。</p>
+      <p>按 S 智能框选，完整框住手绘直线或单笔闭合图形，松开后转成可编辑图形。未识别或局部擦除过的笔画保持原样。</p>
+      <p>按 E 调整橡皮大小，点按或拖动只擦掉圆圈经过的部分，不影响画框。要删除整个对象，请选中后按 Delete。</p>
       <dl>
         <dt>选择 / 平移</dt><dd>V / H</dd>
         <dt>矩形 / 椭圆 / 箭头</dt><dd>R / O / A</dd>
