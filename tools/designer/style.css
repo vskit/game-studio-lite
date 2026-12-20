@@ -7,7 +7,19 @@
 }
 body { margin: 0; display: flex; flex-direction: column; height: 100dvh; background: #fff; }
 [hidden] { display: none !important; }
-#workspace { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(308px, 24vw, 370px); }
+#workspace { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(308px, 24vw, 370px); grid-template-rows: auto minmax(0, 1fr); }
+.scene-bar { grid-column: 1/-1; display: flex; align-items: center; gap: 6px; padding: 6px 18px; border-bottom: 1px solid var(--line); }
+.scene-bar strong { display: flex; align-items: center; gap: 7px; margin-right: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+#scene-tabs { position: relative; display: flex; gap: 3px; overflow: auto; scrollbar-width: thin; }
+#scene-tabs button { display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; flex: none; }
+#scene-tabs [aria-current] { color: var(--accent); background: #eeebff; font-weight: 600; }
+#workspace .scene-bar button { height: 32px; }
+#scene-form { display: block; margin-top: 18px; }
+#scene-form .row { margin-top: 20px; }
+#scene-form .primary { margin-left: auto; }
+#delete-scene { color: #b23e32; }
+.studio select { border: 1px solid #dcdfea; border-radius: 8px; background: white; font: inherit; color: inherit; padding: 7px; }
+#scene-order { display: block; margin-top: 5px; width: 100%; }
 .editor { min-height: 0; position: relative; overflow: hidden; container-type: inline-size; }
 #board {
   display: block; width: 100%; height: 100%; touch-action: none; outline: none;
@@ -28,7 +40,7 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
 .editor .tools button[aria-pressed=true] { background: #ebe8ff; color: #503ac7; }
 #fit { width: 56px; font-size: 13px; font-variant-numeric: tabular-nums; }
 #remove:hover { background: #fff0ed; color: #b23e32; }
-@container (max-width: 610px) {
+@container (max-width: 650px) {
   .actions { bottom: 68px; right: 10px; }
   .view { bottom: 10px; left: 10px; }
   .help { bottom: 10px; right: 10px; }
@@ -119,6 +131,8 @@ dialog.studio a { padding: 14px; margin-top: 10px; }
   #title { width: 10em; }
 }
 @media (max-width: 650px) {
+  .scene-bar { padding: 5px 8px; gap: 2px; }
+  .scene-bar strong { display: none; }
   .brand strong, header .divider, header button:not(#library) .icon { display: none; }
   header.studio { gap: 3px; padding: 0 7px; min-height: 56px; }
   header.studio button:not(#library), #library { padding: 0 7px; font-size: 13px; }

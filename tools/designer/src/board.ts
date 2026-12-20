@@ -1,8 +1,8 @@
 import type { Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
 import { bounds } from "./document.js";
 import {
-  History, attachFrame, center, create, detail, distance, duplicate, groupItems, groupMembers, hit, idOf,
-  inside, loadItems, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Item,
+  SceneBook, attachFrame, center, create, detail, distance, duplicate, groupItems, groupMembers, hit, idOf,
+  inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Item,
 } from "./model.js";
 import { area, handles, Painter } from "./paint.js";
 
@@ -27,7 +27,8 @@ interface Gesture {
 export class Board {
   private canvas = get("board") as HTMLCanvasElement;
   private painter: Painter;
-  private history: History;
+  readonly book: SceneBook;
+  private views = new Map<string, { offset: Point; zoom: number }>();
   private offset = { x: 0, y: 0 };
   private zoom = 1;
   private tool = "select";
@@ -35,11 +36,11 @@ export class Board {
   private drag: Gesture | undefined;
   private background: string;
   selection = new Set<string>();
-  get items() { return this.history.items; }
+  get items() { return this.book.page.items; }
   get selected() { return this.selection.size === 1 ? this.items.find(i => this.selection.has(idOf(i))) : undefined; }
 
   constructor(sketch: Sketch, private changed: () => void, report: (error: unknown) => void) {
-    this.history = new History(loadItems(sketch));
+    this.book = new SceneBook(sketch);
     this.painter = new Painter(() => this.paint(), report);
     this.background = typeof sketch.background === "string" ? sketch.background : "#ffffff";
     if (sketch.background) this.canvas.style.backgroundColor = this.background;
@@ -76,6 +77,35 @@ export class Board {
     button("ungroup").onclick = () => this.group(true);
     button("front").onclick = () => this.order(true);
     button("back").onclick = () => this.order(false);
+    button("new-scene").onclick = () => this.sceneAction(() => this.book.add("empty", this.selection));
+    button("split-scene").onclick = () => this.sceneAction(() => this.book.add("split", this.selection));
+    button("manage-scene").onclick = () => {
+      const dialog = modal("scene-settings"), name = get("scene-name") as HTMLInputElement;
+      name.value = this.book.page.info.name;
+      const order = get("scene-order") as HTMLSelectElement;
+      order.replaceChildren(...this.book.pages.map((_, i) => new Option(`第 ${i + 1} 个`, String(i))));
+      order.selectedIndex = this.book.active;
+      button("delete-scene").disabled = this.book.pages.length === 1;
+      get("scene-form").onsubmit = e => {
+        e.preventDefault();
+        if (!name.value.trim()) return name.focus();
+        const page = this.book.page;
+        this.book.change({ ...page, info: { ...page.info, name: name.value.trim() } }, order.selectedIndex);
+        dialog.close();
+        this.refresh();
+      };
+      button("copy-scene").onclick = () => {
+        dialog.close();
+        this.sceneAction(() => this.book.add("copy", this.selection));
+      };
+      button("delete-scene").onclick = () => {
+        if (!confirm(`删除「${this.book.page.info.name}」及其中的全部对象？`)) return;
+        dialog.close();
+        this.sceneAction(() => this.book.remove());
+      };
+      dialog.showModal();
+      name.select();
+    };
     this.fit(this.items);
     let previous = this.middle();
     new ResizeObserver(() => {
@@ -87,7 +117,40 @@ export class Board {
     }).observe(this.canvas);
   }
 
-  png(limit: number) { return this.painter.png(this.items, limit, this.background); }
+  png(limit: number) { return this.painter.png(this.book.pages, limit, this.background); }
+
+  private sceneAction(action: () => void) {
+    this.cancel();
+    const id = this.book.page.info.id;
+    this.views.set(id, { offset: { ...this.offset }, zoom: this.zoom });
+    action();
+    this.selection.clear();
+    if (id !== this.book.page.info.id) {
+      const view = this.views.get(this.book.page.info.id);
+      if (view) { this.offset = { ...view.offset }; this.zoom = view.zoom; }
+      else this.fit(this.items);
+    }
+    this.activate("select");
+    this.refresh();
+  }
+
+  private renderTabs() {
+    const tabs = get("scene-tabs");
+    const current = tabs.querySelector<HTMLElement>('[aria-current="page"]');
+    if (tabs.children.length === this.book.pages.length && current?.dataset.id === this.book.page.info.id &&
+      current.textContent === this.book.page.info.name && tabs.children[this.book.active] === current) return;
+    tabs.replaceChildren(...this.book.pages.map(({ info }, index) => {
+      const tab = document.createElement("button");
+      tab.textContent = tab.title = info.name;
+      tab.dataset.id = info.id;
+      if (index === this.book.active) tab.setAttribute("aria-current", "page");
+      tab.onclick = () => this.sceneAction(() => this.book.switchTo(index));
+      tab.ondblclick = () => button("manage-scene").click();
+      return tab;
+    }));
+    const tab = tabs.children[this.book.active] as HTMLElement;
+    tabs.scrollLeft = tab.offsetLeft - tabs.clientWidth / 2 + tab.offsetWidth / 2;
+  }
 
   private middle() { return { x: this.canvas.clientWidth / 2, y: this.canvas.clientHeight / 2 + 12 }; }
   private screen(e: MouseEvent) {
@@ -131,8 +194,9 @@ export class Board {
   }
 
   refresh() {
-    button("undo").disabled = !this.history.canUndo;
-    button("redo").disabled = !this.history.canRedo;
+    this.renderTabs();
+    button("undo").disabled = !this.book.history.canUndo;
+    button("redo").disabled = !this.book.history.canRedo;
     get("actions").hidden = !this.selection.size;
     button("group").hidden = this.selection.size < 2;
     button("ungroup").hidden = !this.items.some(i => this.selection.has(idOf(i)) && i.designer.groups?.length);
@@ -149,7 +213,7 @@ export class Board {
     this.refresh();
   }
   private commit(next: Item[], selection = this.selection) {
-    this.history.commit(next);
+    if (next !== this.items) this.book.change({ ...this.book.page, items: next });
     this.selection = selection;
     this.refresh();
   }
@@ -175,9 +239,7 @@ export class Board {
     return { x: b.x + b.width + 48, y: b.y + 40 };
   }
   private step(redo: boolean) {
-    this.history.step(redo);
-    this.selection.clear();
-    this.refresh();
+    this.sceneAction(() => this.book.history.step(redo));
   }
   private remove() {
     if (this.selection.size) this.commit(removeItems(this.items, this.selection), new Set());

@@ -24,6 +24,12 @@
     </header>
     <p id="error" role="alert" hidden></p>
     <main id="workspace" hidden>
+      <nav class="studio scene-bar" aria-label="设计场景">
+        <strong data-icon="board">场景</strong>
+        <div id="scene-tabs"></div>
+        <button id="new-scene" data-icon="plus" aria-label="新建场景" title="新建场景"></button>
+        <button id="manage-scene" data-icon="settings" title="管理当前场景">管理</button>
+      </nav>
       <section class="editor studio" aria-label="草图编辑器">
         <canvas id="board" tabindex="0" aria-label="设计画布"></canvas>
         <div class="dock tools" role="group" aria-label="绘图工具">
@@ -53,6 +59,7 @@
           <button id="back" data-icon="back" title="置底" aria-label="置底"></button>
           <button id="front" data-icon="front" title="置顶" aria-label="置顶"></button>
           <button id="duplicate" data-icon="copy" title="创建副本 (Ctrl+D)" aria-label="创建副本"></button>
+          <button id="split-scene" data-icon="split" title="将选中对象移到新场景" aria-label="移到新场景"></button>
           <button id="remove" data-icon="remove" title="删除 (Delete)" aria-label="删除"></button>
         </div>
         <div class="dock help"><button id="help" data-icon="help" title="操作帮助 (?)" aria-label="操作帮助"></button></div>
@@ -76,7 +83,7 @@
       </section>
       <aside class="studio">
         <section>
-          <h2 data-icon="notes">设计说明</h2>
+          <h2 data-icon="notes">项目设计说明</h2>
           <textarea id="notes" aria-label="设计说明" rows="5" placeholder="描述玩家目标、核心操作、胜负条件和美术方向…"></textarea>
         </section>
         <section id="inspector" hidden>
@@ -124,6 +131,18 @@
         </section>
       </aside>
     </main>
+    <dialog class="studio" id="scene-settings" aria-label="管理当前场景">
+      <form method="dialog"><h2>管理当前场景</h2><button aria-label="关闭" data-icon="close"></button></form>
+      <form id="scene-form">
+        <label>场景名称<input id="scene-name" maxlength="80" required pattern=".*\S.*"></label>
+        <label>排列顺序<select id="scene-order"></select></label>
+        <div class="row">
+          <button type="button" id="copy-scene" data-icon="copy">复制场景</button>
+          <button type="button" id="delete-scene" data-icon="remove">删除</button>
+          <button class="primary">确定</button>
+        </div>
+      </form>
+    </dialog>
     <dialog class="studio" id="frames" aria-label="添加游戏画框">
       <form method="dialog"><h2>添加游戏画框</h2><button aria-label="关闭" data-icon="close"></button></form>
       <div class="row">

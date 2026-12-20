@@ -3,14 +3,58 @@ import test from "node:test";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { editable, markdown } from "@game-studio-lite/designer/document";
 import {
-  History, duplicate, groupItems, groupMembers, hit, idOf, loadItems, reconnect, removeItems, translate, visualBox,
+  History, SceneBook, duplicate, groupItems, groupMembers, hit, idOf, loadItems, reconnect, removeItems, savePages, translate, visualBox,
 } from "@game-studio-lite/designer/model";
 import route from "../examples/route-map/design/brief.json" with { type: "json" };
 import sprout from "../examples/sprout/design/brief.json" with { type: "json" };
+import flow from "../examples/scene-flow/design/brief.json" with { type: "json" };
 
 const sketch = items => ({ formatVersion: 2, items });
 const ids = (...values) => new Set(values);
 const port = { kind: "rect", x: -100, y: 0, width: 80, height: 40, name: "起点" };
+
+test("场景独立编辑、重排、复制、删除与空场景往返，切换不产生历史", () => {
+  const book = new SceneBook(flow.sketch);
+  const initial = book.pages;
+  book.switchTo(1);
+  assert.equal(book.history.canUndo, false);
+  assert.equal(initial, book.pages);
+  assert.equal(book.page.items[1].name, "左灯");
+  book.add("copy", ids());
+  assert.notEqual(idOf(book.page.items[0]), "game");
+  assert.equal(book.page.items[1].designer.frameId, idOf(book.page.items[0]));
+  book.change({ ...book.page, info: { ...book.page.info, name: "试练", extra: true } }, 0);
+  book.add("empty", ids());
+  const saved = savePages(flow.sketch, book.pages);
+  assertSketch(saved);
+  const restored = new SceneBook(JSON.parse(JSON.stringify(saved)));
+  assert.equal(restored.page.info.extra, true);
+  assert.equal(restored.pages.at(-1).items.length, 0);
+  assert.deepEqual(savePages(saved, restored.pages), saved);
+  assert.match(markdown({ ...flow, name: "灯塔", sketch: saved }), /### 试练[\s\S]*### 开始页[\s\S]*### 信号挑战/);
+  book.remove();
+  assert.equal(book.pages.length, 3);
+  book.history.step(false);
+  assert.equal(book.pages.length, 4);
+  assert.throws(() => new SceneBook({ ...saved, designerScenes: [] }), /场景/);
+  assert.throws(() => new SceneBook({ ...saved, designerScenes: saved.designerScenes.slice(1) }), /场景/);
+});
+
+test("旧单页拆分选区时携带子对象，解除跨页绑定，并能一起撤销", () => {
+  const book = new SceneBook(route.sketch);
+  const original = book.pages;
+  book.remove();
+  assert.equal(book.pages, original);
+  book.add("split", ids("origin"));
+  assert.equal(book.page.items.length, 1);
+  assert.equal(book.page.items[0].designer.frameId, undefined);
+  assert.equal(book.pages[0].items.find(i => idOf(i) === "departure").designer.start, "");
+  book.history.step(false);
+  assert.equal(book.pages, original);
+  book.add("split", ids("map"));
+  assert.equal(book.pages[0].items.length, 0);
+  assert.equal(book.page.items.length, original[0].items.length);
+});
 
 test("空画布与两种题材都能直接编辑并重开，不生成旧白板数据", () => {
   for (const original of [undefined, route.sketch, sprout.sketch]) {

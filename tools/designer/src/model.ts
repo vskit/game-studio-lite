@@ -4,6 +4,7 @@ import { bounds, moveItem } from "./document.js";
 /** 通用几何只存一份。编辑器特有的关系用稳定 ID 表示，不依赖数组顺序。 */
 interface Details {
   id: string;
+  sceneId?: string;
   groups?: string[];
   angle?: number;
   caption?: string;
@@ -38,7 +39,7 @@ function readItem(item: SketchItem): Item {
   if ("designer" in item) {
     const d = record(item.designer);
     if (typeof d.id !== "string" || !d.id ||
-      ["caption", "start", "end", "parent", "frameId", "fill"].some(k => k in d && typeof d[k] !== "string") ||
+      ["caption", "start", "end", "parent", "frameId", "fill", "sceneId"].some(k => k in d && typeof d[k] !== "string") ||
       ["angle", "weight", "fontSize"].some(k => k in d && !Number.isFinite(d[k])) ||
       ("groups" in d && (!Array.isArray(d.groups) || d.groups.some(g => typeof g !== "string")))) {
       throw new Error("对象编辑信息无效，已停止打开以保护原稿");
@@ -187,7 +188,7 @@ export function removeItems(items: Item[], ids: Ids) {
   });
 }
 
-export function duplicate(items: Item[], ids: Ids) {
+export function duplicate(items: Item[], ids: Ids, offset = 24) {
   const all = descendants(items, ids), keys = new Map<string, string>();
   const remap = (id: string) => {
     if (!keys.has(id)) keys.set(id, crypto.randomUUID());
@@ -203,17 +204,17 @@ export function duplicate(items: Item[], ids: Ids) {
     return { ...item, designer: d };
   });
   const selection = new Set([...ids].map(remap));
-  return { items: translate([...items, ...copies], selection, 24, 24), selection };
+  return { items: offset ? translate([...items, ...copies], selection, offset, offset) : copies, selection };
 }
 
 /** 拖动预览不入栈；一次提交保存一个不可变快照，图片和未编辑的对象共享引用。 */
-export class History {
-  private past: Item[][] = [];
-  private future: Item[][] = [];
-  constructor(public items: Item[]) {}
+export class History<T = Item[]> {
+  private past: T[] = [];
+  private future: T[] = [];
+  constructor(public items: T) {}
   get canUndo() { return !!this.past.length; }
   get canRedo() { return !!this.future.length; }
-  commit(next: Item[]) {
+  commit(next: T) {
     if (next === this.items) return;
     this.past.push(this.items);
     if (this.past.length > 100) this.past.shift();
@@ -222,8 +223,84 @@ export class History {
   }
   step(redo: boolean) {
     const next = (redo ? this.future : this.past).pop();
-    if (!next) return;
+    if (next === undefined) return;
     (redo ? this.past : this.future).push(this.items);
     this.items = next;
+  }
+}
+
+export interface Page {
+  info: { id: string; name: string };
+  items: Item[];
+}
+
+/** 在分场景之后才推断画框归属，防止不同画布上相同坐标的对象相互影响。 */
+export function loadPages(sketch: Sketch): Page[] {
+  const raw = sketch.designerScenes === undefined ? [{ id: "main", name: "场景 1" }] : sketch.designerScenes;
+  if (!Array.isArray(raw) || !raw.length) throw new Error("场景列表无效");
+  const buckets = new Map<string, SketchItem[]>();
+  for (const info of raw) {
+    if (!info || typeof info.id !== "string" || !info.id || buckets.has(info.id) ||
+      typeof info.name !== "string" || !info.name.trim()) throw new Error("场景名称或 ID 无效");
+    buckets.set(info.id, []);
+  }
+  for (const item of sketch.items) {
+    const id = record(item.designer).sceneId ?? raw[0].id;
+    const bucket = buckets.get(id);
+    if (!bucket) throw new Error("对象所属场景不存在");
+    bucket.push(item);
+  }
+  const pages = raw.map((info): Page => ({ info, items: loadItems({ formatVersion: 2, items: buckets.get(info.id)! }) }));
+  if (new Set(pages.flatMap(p => p.items.map(idOf))).size !== sketch.items.length) throw new Error("跨场景对象 ID 重复");
+  return pages;
+}
+
+export function savePages(sketch: Sketch, pages: Page[]): Sketch {
+  return { ...sketch, designerScenes: pages.map(p => p.info),
+    items: pages.flatMap(p => p.items.map(item => detail(item, { sceneId: p.info.id }))) };
+}
+
+/** 场景切换不产生历史。跨页移动、复制或删除和普通绘制一样，一次撤销恢复整个项目。 */
+export class SceneBook {
+  readonly history: History<{ pages: Page[]; active: number }>;
+  constructor(sketch: Sketch) {
+    this.history = new History({ pages: loadPages(sketch), active: 0 });
+  }
+  get pages() { return this.history.items.pages; }
+  get active() { return this.history.items.active; }
+  get page() { return this.pages[this.active]!; }
+  switchTo(active: number) {
+    if (this.pages[active]) this.history.items = { pages: this.pages, active };
+  }
+  change(page: Page, position = this.active) {
+    const pages = [...this.pages];
+    pages.splice(this.active, 1);
+    pages.splice(position, 0, page);
+    this.history.commit({ pages, active: position });
+  }
+  add(mode: "empty" | "copy" | "split", selection: Ids) {
+    const pages = [...this.pages], current = this.page;
+    const info = { id: crypto.randomUUID(), name: mode === "copy" ? `${current.info.name} 副本` : `场景 ${pages.length + 1}` };
+    let items: Item[] = [];
+    if (mode === "copy") items = duplicate(current.items, new Set(current.items.map(idOf)), 0).items;
+    if (mode === "split") {
+      const all = descendants(current.items, selection);
+      if (!all.size) return;
+      pages[this.active] = { ...current, items: removeItems(current.items, all) };
+      items = current.items.filter(i => all.has(idOf(i))).map(i => {
+        const d = { ...i.designer };
+        for (const key of ["start", "end", "frameId", "parent"] as const) {
+          if (d[key] && !all.has(d[key])) delete d[key];
+        }
+        return { ...i, designer: d };
+      });
+    }
+    pages.push({ info, items });
+    this.history.commit({ pages, active: pages.length - 1 });
+  }
+  remove() {
+    if (this.pages.length < 2) return;
+    const pages = this.pages.filter(p => p !== this.page);
+    this.history.commit({ pages, active: Math.min(this.active, pages.length - 1) });
   }
 }

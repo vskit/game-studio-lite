@@ -2,7 +2,7 @@ import type { DesignResult } from "@game-studio-lite/ai";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { label, markdown, names, type DocumentState } from "./document.js";
 import { Board } from "./board.js";
-import { detail, idOf, type Item } from "./model.js";
+import { detail, idOf, savePages, type Page } from "./model.js";
 import { ink } from "./paint.js";
 import { icon } from "./icons.js";
 import "../style.css";
@@ -16,7 +16,7 @@ const endpoint = (id?: string) => `/api/design${id ? "/" + encodeURIComponent(id
 let board: Board;
 let project: DocumentState;
 let saving = false;
-let saved: { title: string; notes: string; items: Item[] };
+let saved: { title: string; notes: string; pages: Page[] };
 let ready = false;
 
 function report(reason: unknown) {
@@ -33,11 +33,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 function signature() {
-  return { title: title.value, notes: notes.value, items: board.items };
+  return { title: title.value, notes: notes.value, pages: board.book.pages };
 }
 
 function dirty() {
-  return ready && (saved.title !== title.value || saved.notes !== notes.value || saved.items !== board.items);
+  return ready && (saved.title !== title.value || saved.notes !== notes.value || saved.pages !== board.book.pages);
 }
 
 function status() {
@@ -101,7 +101,7 @@ function boot() {
 }
 
 function snapshot() {
-  const sketch = { ...project.sketch, items: board.items };
+  const sketch = savePages(project.sketch, board.book.pages);
   assertSketch(sketch);
   return { name: title.value, notes: notes.value, sketch };
 }
@@ -311,7 +311,7 @@ try {
   get("connection").textContent = enabled ? "OpenAI" : "离线";
   button("review").disabled = button("visual").disabled = !enabled;
   get("notice").textContent = enabled
-    ? "点击生成会向 OpenAI 发送完整画布截图、设计说明、对象语义和本次要求，可能产生费用。"
+    ? "点击生成会向 OpenAI 发送全部场景截图、设计说明、对象语义和本次要求，可能产生费用。"
     : "启动前设置 OPENAI_API_KEY 可启用生成。也可以导出设计，交给外部 AI。";
 } catch (reason) {
   title.value = "无法打开项目";

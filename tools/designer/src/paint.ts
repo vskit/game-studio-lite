@@ -1,6 +1,6 @@
 import type { Box, Point } from "@game-studio-lite/protocol";
 import { bounds, extent } from "./document.js";
-import { center, idOf, rotate, visualBox, type Ids, type Item } from "./model.js";
+import { center, idOf, rotate, visualBox, type Ids, type Item, type Page } from "./model.js";
 
 export const ink = "#354562";
 const accent = "#6151df";
@@ -98,18 +98,22 @@ export class Painter {
   private images = new Map<string, HTMLImageElement>();
   constructor(private repaint: () => void, private report: (error: unknown) => void) {}
 
+  private image(src: string) {
+    if (!this.images.has(src)) {
+      const img = new Image();
+      this.images.set(src, img);
+      img.onload = this.repaint;
+      img.onerror = () => this.report("参考图无法解码，请检查原图");
+      img.src = src;
+    }
+    return this.images.get(src)!;
+  }
+
   private paint(ctx: Context, items: Item[]) {
     for (const item of items) if (item.kind === "frame") draw(ctx, item);
     for (const item of items) {
       if (item.kind === "frame") continue;
-      if (item.kind === "image" && !this.images.has(item.src)) {
-        const img = new Image();
-        this.images.set(item.src, img);
-        img.onload = this.repaint;
-        img.onerror = () => this.report("参考图无法解码，请检查原图");
-        img.src = item.src;
-      }
-      draw(ctx, item, item.kind === "image" ? this.images.get(item.src) : undefined);
+      draw(ctx, item, item.kind === "image" ? this.image(item.src) : undefined);
     }
   }
 
@@ -144,24 +148,34 @@ export class Painter {
     }
   }
 
-  async png(items: Item[], limit: number, background: string) {
-    if (!items.length) return undefined;
-    const box = area(items);
-    const scale = Math.min(2, limit / Math.max(box.width, box.height));
+  async png(pages: Page[], limit: number, background: string) {
+    const rows = pages.filter(p => p.items.length).map(p => ({ ...p, box: area(p.items) }));
+    if (!rows.length) return undefined;
+    const header = pages.length > 1 ? 44 : 0;
+    const width = rows.reduce((w, r) => Math.max(w, r.box.width), header ? 320 : 0);
+    const height = rows.reduce((h, r) => h + header + r.box.height, 0);
+    const scale = Math.min(2, limit / Math.max(width, height));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(box.width * scale));
-    canvas.height = Math.max(1, Math.round(box.height * scale));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.scale(scale, scale);
-    ctx.translate(-box.x, -box.y);
-    for (const item of items) if (item.kind === "image") {
-      const image = this.images.get(item.src);
-      if (!image) throw new Error("请等待参考图载入");
-      await image.decode();
+    for (const { info, items, box } of rows) {
+      for (const item of items) if (item.kind === "image") await this.image(item.src).decode();
+      if (header) {
+        ctx.fillStyle = "#edeafa";
+        ctx.fillRect(0, 0, width, header);
+        ctx.fillStyle = ink;
+        write(ctx, info.name, { x: 16, y: 8, width: width - 32, height: 28 }, 20);
+      }
+      ctx.save();
+      ctx.translate((width - box.width) / 2 - box.x, header - box.y);
+      this.paint(ctx, items);
+      ctx.restore();
+      ctx.translate(0, header + box.height);
     }
-    this.paint(ctx, items);
     return canvas.toDataURL("image/png");
   }
 }

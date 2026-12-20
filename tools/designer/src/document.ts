@@ -83,6 +83,11 @@ export function markdown({ name, notes, assets, sketch }: Draft & { assets: stri
   if (sketch.items.length) lines.push("## 画布", "", "![设计草图](sketch.png)", "",
     "以下为画布世界坐标，向右为 X 正方向，向下为 Y 正方向。连线表示设计意图，不是执行规则。", "",
     "## 对象与交互（从底层到顶层）", "");
+  const scenes = Array.isArray(sketch.designerScenes) ? sketch.designerScenes : [];
+  const sceneNames = new Map<string, string>();
+  for (const s of scenes) if (typeof s?.name === "string") sceneNames.set(s.id, literal(s.name));
+  if (sceneNames.size) lines.push(`场景顺序：${[...sceneNames.values()].join("、")}。各场景坐标独立。`, "");
+  let previousScene: unknown;
   const references = new Map<string, string>();
   sketch.items.forEach((item, index) => {
     const d = item.designer;
@@ -91,6 +96,10 @@ export function markdown({ name, notes, assets, sketch }: Draft & { assets: stri
     }
   });
   sketch.items.forEach((item, index) => {
+    const meta = item.designer;
+    const scene = meta && typeof meta === "object" && "sceneId" in meta ? meta.sceneId : scenes[0]?.id;
+    if (scene !== previousScene && sceneNames.has(scene)) lines.push("", `### ${sceneNames.get(scene)}`, "");
+    previousScene = scene;
     const b = bounds(item);
     const location = item.kind === "arrow" ? `${pos(item.from)} → ${pos(item.to)}`
       : `${pos(b)}，${Math.round(b.width)} × ${Math.round(b.height)}`;

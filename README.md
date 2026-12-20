@@ -38,6 +38,8 @@ npm run check
 
 要编辑已有项目，用 `npm run designer -- "项目目录"` 指定含 `game.json` 的目录。此时仅打开该项目，保存写回该项目的设计概要。可用 `npm run designer -- examples/route-map` 查看[航线调度草图](examples/route-map/design/brief.json)，它没有运行时代码。`npm run dev` 仍单独启动游戏示例。
 
+场景栏用 `+` 新建独立画布，「管理」可改名、排序、复制和删除。选中对象后点「移到新场景」即可拆分旧稿。设计说明由所有场景共用，导出和 AI 助手包含全部场景。运行 `npm run designer -- examples/scene-flow` 可查看[多场景示例](examples/scene-flow/design/brief.json)。
+
 旧版 Designer 保存的 Excalidraw 草图可以打开，原始扩展会保留；手绘风格、特殊字体和多段箭头采用近似显示。新编辑以通用几何和 `designer` 扩展为准，不建议再用旧版 Designer 回写同一份草稿。
 
 ### 可选：AI 设计助手

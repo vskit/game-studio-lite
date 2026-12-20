@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "notes": "观察灯塔闪烁的次序，再依次点亮相同的灯。失误时可以重试。",
+  "assets": [],
+  "sketch": {
+    "formatVersion": 2,
+    "designerScenes": [
+      { "id": "home", "name": "开始页" },
+      { "id": "play", "name": "信号挑战" }
+    ],
+    "items": [
+      { "kind": "frame", "name": "开始页", "x": 0, "y": 0, "width": 640, "height": 360, "designer": { "id": "menu", "sceneId": "home" } },
+      { "kind": "text", "x": 280, "y": 100, "width": 100, "height": 30, "text": "灯塔信号", "designer": { "id": "title", "sceneId": "home", "frameId": "menu" } },
+      { "kind": "rect", "name": "开始挑战", "behavior": "切换到信号挑战。", "x": 240, "y": 200, "width": 160, "height": 54, "color": "#6554df", "designer": { "id": "start", "sceneId": "home", "frameId": "menu" } },
+      { "kind": "frame", "name": "信号挑战", "x": 0, "y": 0, "width": 640, "height": 360, "designer": { "id": "game", "sceneId": "play" } },
+      { "kind": "ellipse", "name": "左灯", "x": 108, "y": 128, "width": 104, "height": 104, "color": "#178573", "designer": { "id": "left", "sceneId": "play", "frameId": "game" } },
+      { "kind": "ellipse", "name": "中灯", "x": 268, "y": 128, "width": 104, "height": 104, "color": "#6554df", "designer": { "id": "middle", "sceneId": "play", "frameId": "game" } },
+      { "kind": "ellipse", "name": "右灯", "x": 428, "y": 128, "width": 104, "height": 104, "color": "#c94a64", "designer": { "id": "right", "sceneId": "play", "frameId": "game" } }
+    ]
+  }
+}
