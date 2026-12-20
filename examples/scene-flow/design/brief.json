@@ -10,6 +10,7 @@
     ],
     "items": [
       { "kind": "frame", "name": "开始页", "x": 0, "y": 0, "width": 640, "height": 360, "designer": { "id": "menu", "sceneId": "home" } },
+      { "kind": "rect", "x": 300, "y": 46, "width": 40, "height": 38, "color": "#d08814", "designer": { "id": "badge", "sceneId": "home", "frameId": "menu", "shape": "star" } },
       { "kind": "text", "x": 280, "y": 100, "width": 100, "height": 30, "text": "灯塔信号", "designer": { "id": "title", "sceneId": "home", "frameId": "menu" } },
       { "kind": "rect", "name": "开始挑战", "behavior": "切换到信号挑战。", "x": 240, "y": 200, "width": 160, "height": 54, "color": "#6554df", "designer": { "id": "start", "sceneId": "home", "frameId": "menu" } },
       { "kind": "frame", "name": "信号挑战", "x": 0, "y": 0, "width": 640, "height": 360, "designer": { "id": "game", "sceneId": "play" } },

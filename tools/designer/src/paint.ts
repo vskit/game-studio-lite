@@ -1,6 +1,6 @@
 import type { Box, Point } from "@game-studio-lite/protocol";
 import { bounds, extent } from "./document.js";
-import { center, idOf, rotate, visualBox, type Ids, type Item, type Page } from "./model.js";
+import { center, idOf, polygon, rotate, visualBox, type Ids, type Item, type Page } from "./model.js";
 
 export const ink = "#354562";
 const accent = "#6151df";
@@ -40,6 +40,8 @@ function draw(ctx: Context, item: Item, image?: HTMLImageElement) {
   ctx.strokeStyle = ctx.fillStyle = color;
   ctx.lineWidth = d.weight ?? 2.5;
   ctx.lineCap = ctx.lineJoin = "round";
+  if (d.brush === "marker") ctx.globalAlpha = .38;
+  if (d.brush === "dashed") ctx.setLineDash([ctx.lineWidth * 3, ctx.lineWidth * 2.5]);
   ctx.beginPath();
   switch (item.kind) {
     case "frame":
@@ -54,10 +56,12 @@ function draw(ctx: Context, item: Item, image?: HTMLImageElement) {
       ctx.fillStyle = item.color ?? "#5c6580";
       write(ctx, item.name || "游戏画框", { x, y: y - 30, width: w, height: 26 }, 16);
       break;
-    case "rect": case "ellipse":
+    case "rect": case "ellipse": {
+      const path = polygon(item);
       if (item.kind === "ellipse") ctx.ellipse(c.x, c.y, w / 2, h / 2, 0, 0, Math.PI * 2);
-      else if (d.diamond) {
-        ctx.moveTo(c.x, y); ctx.lineTo(x + w, c.y); ctx.lineTo(c.x, y + h); ctx.lineTo(x, c.y); ctx.closePath();
+      else if (path) {
+        for (const point of path) ctx.lineTo(point.x, point.y);
+        ctx.closePath();
       } else ctx.roundRect(x, y, w, h, Math.min(10, w / 6, h / 6));
       ctx.fillStyle = d.fill ?? `${color}10`;
       ctx.fill();
@@ -65,6 +69,7 @@ function draw(ctx: Context, item: Item, image?: HTMLImageElement) {
       ctx.fillStyle = color;
       write(ctx, d.caption ?? item.name ?? "", box, 18, true);
       break;
+    }
     case "text":
       write(ctx, item.text, box, d.fontSize ?? 20);
       break;
@@ -77,6 +82,7 @@ function draw(ctx: Context, item: Item, image?: HTMLImageElement) {
       const { from, to } = item;
       ctx.moveTo(from.x, from.y);
       ctx.lineTo(to.x, to.y);
+      if (d.line) { ctx.stroke(); break; }
       const a = Math.atan2(to.y - from.y, to.x - from.x);
       const length = Math.min(16, Math.hypot(w, h) * .4);
       for (const angle of [a - .45, a + .45]) {

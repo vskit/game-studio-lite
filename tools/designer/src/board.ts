@@ -1,20 +1,21 @@
 import type { Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
-import { bounds } from "./document.js";
+import { bounds, shapes } from "./document.js";
 import {
-  SceneBook, attachFrame, center, create, detail, distance, duplicate, groupItems, groupMembers, hit, idOf,
-  inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Item,
+  SceneBook, attachFrame, center, create, detail, distance, duplicate, erase, groupItems, groupMembers, hit, idOf,
+  inside, reconnect, rectangle, removeItems, rotate, translate, visualBox, type Brush, type Shape, type Item,
 } from "./model.js";
 import { area, handles, Painter } from "./paint.js";
 
 const get = (id: string) => document.getElementById(id)!;
 const button = (id: string) => get(id) as HTMLButtonElement;
 const modal = (id: string) => get(id) as HTMLDialogElement;
-const keys: Record<string, string> = { v: "select", h: "pan", r: "rect", o: "ellipse", a: "arrow", p: "stroke", t: "text" };
-const isField = (el: EventTarget | null) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
+const keys: Record<string, string> = { v: "select", h: "pan", r: "rect", o: "ellipse", a: "arrow", p: "stroke", t: "text", l: "line", e: "erase" };
+const isField = (el: EventTarget | null) => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
 
 interface Gesture {
   pointer: number;
-  mode: "pan" | "move" | "resize" | "select" | "draw";
+  mode: "pan" | "move" | "resize" | "select" | "draw" | "erase";
+  last?: Point;
   start: Point;
   screen: Point;
   offset: Point;
@@ -49,6 +50,7 @@ export class Board {
     this.canvas.onpointerup = e => this.up(e);
     this.canvas.onpointercancel = () => this.cancel();
     this.canvas.ondblclick = e => {
+      if (this.tool !== "select") return;
       const p = this.world(this.screen(e));
       const item = this.pick(p);
       if (!item || ["rect", "ellipse", "text"].includes(item.kind)) this.editText(p, item);
@@ -65,6 +67,12 @@ export class Board {
     for (const el of document.querySelectorAll<HTMLButtonElement>("[data-tool]")) {
       el.onclick = () => this.activate(el.dataset.tool!);
     }
+    const brush = get("brush") as HTMLSelectElement, weight = get("weight") as HTMLInputElement;
+    weight.oninput = () => { get("weight-value").textContent = `${weight.value} px`; };
+    brush.onchange = () => {
+      weight.value = brush.value === "marker" ? "16" : "3";
+      get("weight-value").textContent = `${weight.value} px`;
+    };
     button("fit").onclick = () => this.fit(this.items);
     button("zoom-in").onclick = () => this.scale(1.25);
     button("zoom-out").onclick = () => this.scale(.8);
@@ -181,10 +189,16 @@ export class Board {
   }
   private cursor() {
     this.canvas.style.cursor = this.drag?.mode === "pan" ? "grabbing" : this.space || this.tool === "pan" ? "grab" :
-      this.tool === "select" ? "default" : this.tool === "text" ? "text" : "crosshair";
+      this.tool === "select" ? "default" : this.tool === "text" ? "text" : this.tool === "erase" ? "var(--eraser)" : "crosshair";
   }
   private activate(tool: string) {
+    if (this.drag) this.cancel();
     this.tool = tool;
+    get("brush-settings").hidden = tool !== "stroke";
+    if (tool !== "select" && this.selection.size) {
+      this.selection.clear();
+      this.refresh();
+    }
     for (const el of document.querySelectorAll<HTMLElement>("[data-tool]")) {
       el.setAttribute("aria-pressed", String(el.dataset.tool === tool));
     }
@@ -274,12 +288,24 @@ export class Board {
     this.canvas.setPointerCapture(e.pointerId);
     const g: Gesture = this.drag = { pointer: e.pointerId, mode: "pan", start, screen, offset: this.offset,
       handle: this.handle(start), selection: new Set(this.selection) };
-    if (!pan && this.tool !== "select") {
+    if (!pan && this.tool === "erase") {
+      g.mode = "erase";
+      g.preview = erase(this.items, start, start, 9 / this.zoom);
+      g.last = start;
+    } else if (!pan && this.tool !== "select") {
       g.mode = "draw";
       this.selection.clear();
-      if (this.tool === "arrow") g.draft = create({ kind: "arrow", from: start, to: start, color: "#6554df" });
-      else if (this.tool === "stroke") g.draft = create({ kind: "stroke", points: [start] });
-      else g.draft = create({ kind: this.tool === "rect" ? "rect" : "ellipse", ...start, width: 1, height: 1 });
+      if (this.tool === "arrow" || this.tool === "line") {
+        g.draft = detail(create({ kind: "arrow", from: start, to: start, color: "#6554df" }), { line: this.tool === "line" });
+      } else if (this.tool === "stroke") {
+        g.draft = detail(create({ kind: "stroke", points: [start] }), {
+          brush: (get("brush") as HTMLSelectElement).value as Brush,
+          weight: Number((get("weight") as HTMLInputElement).value),
+        });
+      } else {
+        g.draft = create({ kind: this.tool === "ellipse" ? "ellipse" : "rect", ...start, width: 1, height: 1 });
+        if (Object.hasOwn(shapes, this.tool)) g.draft = detail(g.draft, { shape: this.tool as Shape });
+      }
     } else if (!pan && g.handle >= 0) g.mode = "resize";
     else if (!pan) {
       const item = this.pick(start);
@@ -331,6 +357,9 @@ export class Board {
     if (g.pointer !== e.pointerId) return;
     if (g.mode === "pan") {
       this.offset = { x: g.offset.x + screen.x - g.screen.x, y: g.offset.y + screen.y - g.screen.y };
+    } else if (g.mode === "erase") {
+      if (g.last && distance(g.last, p) > 0) g.preview = erase(g.preview ?? this.items, g.last, p, 9 / this.zoom);
+      g.last = p;
     } else if (g.mode === "select") {
       const box = rectangle(g.start, p);
       this.selection = e.shiftKey ? new Set(g.selection) : new Set();

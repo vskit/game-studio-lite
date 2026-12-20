@@ -3,7 +3,7 @@ import test from "node:test";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { editable, markdown } from "@game-studio-lite/designer/document";
 import {
-  History, SceneBook, duplicate, groupItems, groupMembers, hit, idOf, loadItems, reconnect, removeItems, savePages, translate, visualBox,
+  History, SceneBook, duplicate, erase, groupItems, groupMembers, hit, idOf, loadItems, polygon, reconnect, removeItems, savePages, translate, visualBox,
 } from "@game-studio-lite/designer/model";
 import route from "../examples/route-map/design/brief.json" with { type: "json" };
 import sprout from "../examples/sprout/design/brief.json" with { type: "json" };
@@ -12,6 +12,37 @@ import flow from "../examples/scene-flow/design/brief.json" with { type: "json" 
 const sketch = items => ({ formatVersion: 2, items });
 const ids = (...values) => new Set(values);
 const port = { kind: "rect", x: -100, y: 0, width: 80, height: 40, name: "起点" };
+
+test("多边形显示、命中与连线使用同一边界，无向线在交接时不变成箭头", () => {
+  for (const [shape, vertices] of [["triangle", 3], ["diamond", 4], ["hexagon", 6], ["star", 10]]) {
+    const items = loadItems(sketch([{ ...port, designer: { id: "p", shape } },
+      { kind: "arrow", from: { x: -60, y: 20 }, to: { x: 100, y: 20 }, designer: { id: "l", start: "p", line: true } }]));
+    assert.equal(polygon(items[0]).length, vertices);
+    assert.ok(hit(items[0], { x: -60, y: 20 }, 0));
+    assert.ok(!hit(items[0], { x: -100, y: 0 }, 0));
+    const linked = reconnect(items, ids("p"));
+    assert.ok(hit(items[0], linked[1].from, 0));
+    if (shape === "triangle") assert.equal(linked[1].from.x, -40);
+    const text = markdown({ name: "几何", notes: "", assets: [], sketch: sketch(linked) });
+    assert.match(text, /直线/);
+    assert.doesNotMatch(text, /→/);
+  }
+});
+
+test("快速扫过擦除整笔和图形，保护画框且一次撤销恢复笔刷参数", () => {
+  const original = loadItems(sketch([
+    { kind: "frame", x: -120, y: -10, width: 240, height: 100 },
+    port, { kind: "stroke", points: [{ x: 40, y: 10 }, { x: 40, y: 50 }],
+      designer: { id: "s", brush: "marker", weight: 16 } },
+  ]));
+  const h = new History(original);
+  assert.ok(hit(original[2], { x: 47, y: 30 }, 0));
+  h.commit(erase(original, { x: -180, y: 22 }, { x: 180, y: 22 }, 8));
+  assert.deepEqual(h.items.map(i => i.kind), ["frame"]);
+  h.step(false);
+  assert.equal(h.items, original);
+  assert.equal(h.items[2].designer.brush, "marker");
+});
 
 test("场景独立编辑、重排、复制、删除与空场景往返，切换不产生历史", () => {
   const book = new SceneBook(flow.sketch);

@@ -1,6 +1,6 @@
 import type { DesignResult } from "@game-studio-lite/ai";
 import { assertSketch } from "@game-studio-lite/protocol";
-import { label, markdown, names, type DocumentState } from "./document.js";
+import { kindName, label, markdown, type DocumentState } from "./document.js";
 import { Board } from "./board.js";
 import { detail, idOf, savePages, type Page } from "./model.js";
 import { ink } from "./paint.js";
@@ -59,7 +59,7 @@ function renderLayers() {
     const row = document.createElement("button");
     const caption = document.createElement("span");
     caption.textContent = label(el);
-    const glyph = icon(el.kind);
+    const glyph = icon(el.designer.shape ?? (el.designer.line ? "line" : el.kind));
     glyph.style.color = el.color ?? ink;
     row.append(glyph, caption);
     row.setAttribute("aria-pressed", String(board.selection.has(idOf(el))));
@@ -76,7 +76,7 @@ function onChange() {
   const selected = board.selected;
   get("inspector").hidden = !selected;
   if (selected) {
-    get("kind").textContent = names[selected.kind];
+    get("kind").textContent = kindName(selected);
     const box = selected.kind !== "arrow" && selected.kind !== "stroke" ? selected : undefined;
     get("dimensions").hidden = !box;
     get("angle-field").hidden = !box || box.kind === "frame";

@@ -1,5 +1,8 @@
 import type { Box, Point, Sketch, SketchItem } from "@game-studio-lite/protocol";
-import { bounds, moveItem } from "./document.js";
+import { bounds, moveItem, shapes } from "./document.js";
+
+export type Shape = keyof typeof shapes;
+export type Brush = "pen" | "marker" | "dashed";
 
 /** 通用几何只存一份。编辑器特有的关系用稳定 ID 表示，不依赖数组顺序。 */
 interface Details {
@@ -16,6 +19,9 @@ interface Details {
   weight?: number;
   fontSize?: number;
   diamond?: boolean;
+  shape?: Shape;
+  line?: boolean;
+  brush?: Brush;
 }
 export type Item = SketchItem & { designer: Details };
 export type Ids = ReadonlySet<string>;
@@ -39,6 +45,9 @@ function readItem(item: SketchItem): Item {
   if ("designer" in item) {
     const d = record(item.designer);
     if (typeof d.id !== "string" || !d.id ||
+      ("shape" in d && (typeof d.shape !== "string" || !Object.hasOwn(shapes, d.shape))) ||
+      ("brush" in d && (typeof d.brush !== "string" || !["pen", "marker", "dashed"].includes(d.brush))) ||
+      ("line" in d && typeof d.line !== "boolean") ||
       ["caption", "start", "end", "parent", "frameId", "fill", "sceneId"].some(k => k in d && typeof d[k] !== "string") ||
       ["angle", "weight", "fontSize"].some(k => k in d && !Number.isFinite(d[k])) ||
       ("groups" in d && (!Array.isArray(d.groups) || d.groups.some(g => typeof g !== "string")))) {
@@ -96,21 +105,48 @@ export function visualBox(item: Item): Box {
   return { x: b.x + (b.width - width) / 2, y: b.y + (b.height - height) / 2, width, height };
 }
 
-function nearSegment(p: Point, a: Point, b: Point, pad: number) {
+export function nearSegment(p: Point, a: Point, b: Point, pad: number) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
   return distance(p, { x: a.x + dx * t, y: a.y + dy * t }) <= pad;
+}
+
+/** 同一套顶点用于显示、点击命中和连线求交，包含凹多边形。 */
+export function polygon(item: Item): Point[] | undefined {
+  const shape = item.designer.shape ?? (item.designer.diamond ? "diamond" : undefined);
+  if (!shape || item.kind !== "rect") return;
+  const vertices: number[][] = shape === "triangle" ? [[.5, 0], [1, 1], [0, 1]] :
+    shape === "diamond" ? [[.5, 0], [1, .5], [.5, 1], [0, .5]] :
+    shape === "hexagon" ? [[.25, 0], [.75, 0], [1, .5], [.75, 1], [.25, 1], [0, .5]] :
+    [[.5, 0], [.65, .34], [1, .38], [.74, .64], [.81, 1], [.5, .82], [.19, 1], [.26, .64], [0, .38], [.35, .34]];
+  return vertices.map(([x, y]) => ({ x: item.x + x! * item.width, y: item.y + y! * item.height }));
+}
+
+function rayScale(path: Point[], c: Point, dx: number, dy: number) {
+  let scale = Infinity;
+  for (const [i, a] of path.entries()) {
+    const b = path[(i + 1) % path.length]!, ex = b.x - a.x, ey = b.y - a.y;
+    const det = dx * ey - dy * ex;
+    if (!det) continue;
+    const t = ((a.x - c.x) * ey - (a.y - c.y) * ex) / det;
+    const u = ((a.x - c.x) * dy - (a.y - c.y) * dx) / det;
+    if (t >= 0 && u >= -1e-9 && u <= 1 + 1e-9) scale = Math.min(scale, t);
+  }
+  return scale;
 }
 
 export function hit(item: Item, point: Point, pad: number) {
   const b = bounds(item), c = center(b), p = rotate(point, c, -(item.designer.angle ?? 0));
   if (item.kind === "frame") return (inside(b, p, pad) && !inside(b, p, -pad)) ||
     inside({ ...b, y: b.y - 26, height: 26 }, p);
+  pad += (item.designer.weight ?? 2.5) / 2;
   if (!inside(b, p, pad)) return false;
   if (item.kind === "arrow") return nearSegment(p, item.from, item.to, pad);
   if (item.kind === "stroke") return item.points.some((v, i) => nearSegment(p, item.points[i - 1] ?? v, v, pad));
   const x = Math.abs(p.x - c.x) / (b.width / 2 + pad), y = Math.abs(p.y - c.y) / (b.height / 2 + pad);
-  if (item.designer.diamond) return x + y <= 1;
+  const path = polygon(item);
+  if (path) return rayScale(path, c, p.x - c.x, p.y - c.y) >= 1 ||
+    path.some((v, i) => nearSegment(p, v, path[(i + 1) % path.length]!, pad));
   return item.kind !== "ellipse" || x * x + y * y <= 1;
 }
 
@@ -140,7 +176,8 @@ function anchor(item: Item, toward: Point): Point {
   const b = bounds(item), c = center(b), angle = item.designer.angle ?? 0, p = rotate(toward, c, -angle);
   const dx = p.x - c.x, dy = p.y - c.y;
   const x = Math.abs(dx) * 2 / b.width, y = Math.abs(dy) * 2 / b.height;
-  const scale = (item.kind === "ellipse" ? Math.hypot(x, y) : item.designer.diamond ? x + y : Math.max(x, y)) || 1;
+  const path = polygon(item);
+  const scale = (item.kind === "ellipse" ? Math.hypot(x, y) : path ? 1 / rayScale(path, c, dx, dy) : Math.max(x, y)) || 1;
   return rotate({ x: c.x + dx / scale, y: c.y + dy / scale }, c, angle);
 }
 
@@ -186,6 +223,18 @@ export function removeItems(items: Item[], ids: Ids) {
     if (!all.has(start) && !all.has(end)) return i;
     return detail(i, { start: all.has(start) ? "" : start, end: all.has(end) ? "" : end });
   });
+}
+
+/** 沿指针经过的路径采样，快速划过细线也能命中。一次手势只在松开时入栈。 */
+export function erase(items: Item[], from: Point, to: Point, radius: number) {
+  const removed = new Set<string>();
+  const steps = Math.max(1, Math.ceil(distance(from, to) / radius));
+  for (let i = 0; i <= steps; i++) {
+    const p = { x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps };
+    const item = items.findLast(it => it.kind !== "frame" && hit(it, p, radius));
+    if (item) removed.add(item.designer.parent || idOf(item));
+  }
+  return removed.size ? removeItems(items, removed) : items;
 }
 
 export function duplicate(items: Item[], ids: Ids, offset = 24) {

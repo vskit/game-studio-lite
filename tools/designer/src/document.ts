@@ -19,6 +19,19 @@ export const names = {
   stroke: "画笔", text: "文字", image: "参考图",
 };
 
+export const shapes = { triangle: "三角形", diamond: "菱形", hexagon: "六边形", star: "五角星" };
+
+export function kindName(item: SketchItem) {
+  const d = item.designer;
+  if (d && typeof d === "object") {
+    if (item.kind === "arrow" && "line" in d && d.line) return "直线";
+    if (item.kind === "rect" && "shape" in d && typeof d.shape === "string" && Object.hasOwn(shapes, d.shape)) {
+      return shapes[d.shape as keyof typeof shapes];
+    }
+  }
+  return names[item.kind];
+}
+
 /** 只在打开时投影成可编辑的通用对象，不自动写回旧文件。 */
 export function editable(sketch?: Sketch | LegacySketch): Sketch {
   if (!sketch) return { formatVersion: 2, items: [] };
@@ -68,7 +81,7 @@ export function moveItem(item: SketchItem, dx: number, dy: number): SketchItem {
 }
 
 export function label(item: SketchItem) {
-  return item.name?.trim() || (item.kind === "text" && item.text.trim()) || names[item.kind];
+  return item.name?.trim() || (item.kind === "text" && item.text.trim()) || kindName(item);
 }
 
 function literal(text: string) {
@@ -101,9 +114,10 @@ export function markdown({ name, notes, assets, sketch }: Draft & { assets: stri
     if (scene !== previousScene && sceneNames.has(scene)) lines.push("", `### ${sceneNames.get(scene)}`, "");
     previousScene = scene;
     const b = bounds(item);
-    const location = item.kind === "arrow" ? `${pos(item.from)} → ${pos(item.to)}`
+    const kind = kindName(item);
+    const location = item.kind === "arrow" ? `${pos(item.from)} ${kind === "直线" ? "—" : "→"} ${pos(item.to)}`
       : `${pos(b)}，${Math.round(b.width)} × ${Math.round(b.height)}`;
-    lines.push(`${index + 1}. ${literal(label(item))}（${names[item.kind]}）：${location}`);
+    lines.push(`${index + 1}. ${literal(label(item))}（${kind}）：${location}`);
     const d = item.designer;
     if (d && typeof d === "object") {
       if ("caption" in d && typeof d.caption === "string" && d.caption && d.caption !== item.name) {
@@ -112,7 +126,7 @@ export function markdown({ name, notes, assets, sketch }: Draft & { assets: stri
       if (item.kind === "arrow") {
         const from = "start" in d && typeof d.start === "string" && references.get(d.start);
         const to = "end" in d && typeof d.end === "string" && references.get(d.end);
-        if (from || to) lines.push(`   - 连接：${from || pos(item.from)} → ${to || pos(item.to)}`);
+        if (from || to) lines.push(`   - 连接：${from || pos(item.from)} ${kind === "直线" ? "—" : "→"} ${to || pos(item.to)}`);
       }
     }
     if (item.kind === "text" && item.name) lines.push(`   - 文字：${literal(item.text)}`);

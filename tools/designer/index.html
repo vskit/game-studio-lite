@@ -38,12 +38,28 @@
           <i></i>
           <button data-tool="rect" data-icon="rect" aria-label="矩形" title="矩形 (R)"></button>
           <button data-tool="ellipse" data-icon="ellipse" aria-label="椭圆" title="椭圆 (O)"></button>
+          <button data-tool="triangle" data-icon="triangle" aria-label="三角形" title="三角形"></button>
+          <button data-tool="diamond" data-icon="diamond" aria-label="菱形" title="菱形"></button>
+          <button data-tool="hexagon" data-icon="hexagon" aria-label="六边形" title="六边形"></button>
+          <button data-tool="star" data-icon="star" aria-label="五角星" title="五角星"></button>
+          <i></i>
+          <button data-tool="line" data-icon="line" aria-label="直线" title="直线 (L)"></button>
           <button data-tool="arrow" data-icon="arrow" aria-label="箭头" title="箭头 (A) · 从对象拖到另一个对象进行绑定"></button>
           <button data-tool="stroke" data-icon="stroke" aria-label="画笔" title="画笔 (P)"></button>
+          <button data-tool="erase" data-icon="erase" aria-label="橡皮擦" title="橡皮擦 (E) · 擦除经过的对象，保留画框"></button>
           <button data-tool="text" data-icon="text" aria-label="文字" title="文字 (T)"></button>
           <i></i>
           <button id="image" data-icon="image" aria-label="插入参考图" title="插入参考图"></button>
           <button id="frame" data-icon="frame" aria-label="添加画框" title="添加游戏画框"></button>
+        </div>
+        <div id="brush-settings" class="dock" hidden>
+          <select id="brush" aria-label="画笔类型">
+            <option value="pen">签字笔</option>
+            <option value="marker">荧光笔</option>
+            <option value="dashed">虚线笔</option>
+          </select>
+          <input id="weight" aria-label="画笔粗细" type="range" min="1" max="32" value="3">
+          <output id="weight-value" for="weight">3 px</output>
         </div>
         <div class="dock view" role="group" aria-label="画布视图">
           <button id="zoom-out" data-icon="minus" aria-label="缩小" title="缩小"></button>
@@ -187,7 +203,7 @@
       <dl>
         <dt>选择 / 平移</dt><dd>V / H</dd>
         <dt>矩形 / 椭圆 / 箭头</dt><dd>R / O / A</dd>
-        <dt>画笔 / 文字</dt><dd>P / T</dd>
+        <dt>直线 / 画笔 / 橡皮擦 / 文字</dt><dd>L / P / E / T</dd>
         <dt>组合 / 取消组合</dt><dd>Ctrl+G / Ctrl+Shift+G</dd>
         <dt>创建副本 / 删除</dt><dd>Ctrl+D / Delete</dd>
         <dt>撤销 / 重做</dt><dd>Ctrl+Z / Ctrl+Shift+Z</dd>

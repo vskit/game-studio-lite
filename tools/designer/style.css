@@ -22,6 +22,7 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
 #scene-order { display: block; margin-top: 5px; width: 100%; }
 .editor { min-height: 0; position: relative; overflow: hidden; container-type: inline-size; }
 #board {
+  --eraser: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='9' fill='white' fill-opacity='.6' stroke='%23494e66' stroke-width='1.5'/%3E%3C/svg%3E") 11 11, crosshair;
   display: block; width: 100%; height: 100%; touch-action: none; outline: none;
   background: #f8f9fd radial-gradient(circle at 1px 1px, #cdd3e2 1px, transparent 1.2px);
 }
@@ -30,7 +31,10 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
   border: 1px solid var(--line); border-radius: 13px; background: #fff;
   box-shadow: 0 3px 12px #27335a0c, 0 1px 3px #27335a08;
 }
-.tools { top: 18px; left: 50%; transform: translateX(-50%); }
+.tools, #brush-settings { top: 18px; left: 50%; transform: translateX(-50%); width: max-content; }
+#brush-settings { top: 74px; gap: 10px; padding: 6px 12px; }
+#weight { width: min(120px, 28cqw); padding: 0; accent-color: var(--accent); }
+#weight-value { width: 42px; font-size: 13px; color: var(--muted); }
 .view { left: 18px; bottom: 18px; }
 .help { right: 18px; bottom: 18px; }
 .actions { right: 80px; bottom: 18px; }
@@ -40,12 +44,14 @@ body { margin: 0; display: flex; flex-direction: column; height: 100dvh; backgro
 .editor .tools button[aria-pressed=true] { background: #ebe8ff; color: #503ac7; }
 #fit { width: 56px; font-size: 13px; font-variant-numeric: tabular-nums; }
 #remove:hover { background: #fff0ed; color: #b23e32; }
-@container (max-width: 650px) {
+@container (max-width: 700px) {
   .actions { bottom: 68px; right: 10px; }
   .view { bottom: 10px; left: 10px; }
   .help { bottom: 10px; right: 10px; }
-  .tools { top: 10px; gap: 1px; }
-  .editor .tools button { width: min(36px, 9.6cqw); }
+  .tools { top: 10px; gap: 2px; display: grid; grid-template-columns: repeat(8, min(36px, 10.8cqw)); }
+  .tools i { display: none; }
+  .editor .tools button { width: 100%; }
+  #brush-settings { top: 102px; }
   .dock i { margin: 0 2px; }
 }
 #error { margin: 0; padding: 10px 22px; background: #fff0ed; color: #a2392f; overflow-wrap: anywhere; }

@@ -1,4 +1,10 @@
 const paths: Record<string, string> = {
+  line: "M4 20 20 4",
+  triangle: "M12 3 22 20H2Z",
+  diamond: "M12 2 22 12 12 22 2 12Z",
+  hexagon: "M7 4h10l5 8-5 8H7l-5-8Z",
+  star: "M12 2 15 9 22 9.6 17 14.8 18.3 22 12 18.4 5.7 22 7 14.8 2 9.6 9 9Z",
+  erase: "M3 14 14 3l7 7-11 11H9l-6-6ZM8 9l7 7M10 21h11",
   settings: "M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
   split: "M11 4H4v16h7M9 12h12m-5-5 5 5-5 5",
   select: "M4 3l16 8-7 2-3 8z",
