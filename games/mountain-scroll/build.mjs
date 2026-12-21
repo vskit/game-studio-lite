@@ -20,7 +20,7 @@ const html = page.source
   .replace(/<script [^>]*src="[^"]+"[^>]*><\/script>/, "")
   .replace(/<link [^>]*href="[^"]+\.css"[^>]*>/, () => `<style>${styles[0].source}</style>`)
   .replace("</body>", () => `<!-- 字体：Ma Shan Zheng 子集\n${license} -->\n<script type="module">${scripts[0].code}</script>\n</body>`);
-if (!html.includes("data:font/woff2") || !html.includes("data:image/webp") ||
+if (!html.includes("data:font/woff2") || (html.match(/data:image\/webp;base64,/g) ?? []).length < 2 ||
     /<(script|link) [^>]*(src|href)=/.test(html)) {
   throw new Error("存在未内联的资源。");
 }

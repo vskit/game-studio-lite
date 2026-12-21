@@ -1,13 +1,13 @@
 import { arc, flightTicks, landingTicks, last, peaks, rise, type State } from "./model.ts";
 import { dot, landscape, random, sheet } from "./landscape.ts";
-import { figure } from "./figure.ts";
+import { athlete, figure } from "./figure.ts";
 
 type Brush = CanvasRenderingContext2D;
 const bamboo = new Image();
 bamboo.src = new URL("../assets/ink-slip.webp", import.meta.url).href;
 
 export function loadArt() {
-  return Promise.all([bamboo.decode(), document.fonts.load("42px Brush", "泰山")]);
+  return Promise.all([athlete.decode(), bamboo.decode(), document.fonts.load("42px Brush", "泰山")]);
 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t);

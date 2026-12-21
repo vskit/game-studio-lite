@@ -14,6 +14,6 @@
 
 `src/route.ts` 定义按海拔排序的路线、简色、跳距和宽度。`src/model.ts` 按 60 Hz 处理输入和判定；`src/main.ts` 对接浏览器，`scene.ts`、`landscape.ts` 和 `figure.ts` 负责画面。海拔用于展示，画面高差与距离不按地理比例绘制。设计稿和源码不会自动同步。
 
-`assets/ink-slip.webp` 取自作者提供的水墨竹简图中的单片，绘制时保留上下编绳，只拉伸简身。女主由 `src/figure.ts` 用水墨剪影绘制，含站立、蓄力和腾空，不使用写实人物图。
+`assets/ink-slip.webp` 取自作者提供的水墨竹简图中的单片，绘制时保留上下编绳，只拉伸简身。`assets/athlete.webp` 沿用原瑜伽动作表的体型，只把人物改成墨色，发带保留朱红。更换动作表需同步核对 `src/figure.ts` 的取图范围与脚底位置。
 
 题字使用 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 的本地字形子集，授权见 `assets/OFL.txt`。新增山名时需补充字形或使用系统字体。
