@@ -21,7 +21,7 @@
 ## 不在清单中声明的内容
 
 - 清单没有启动脚本、渲染器、目标平台等必填字段。能打开项目不代表有可执行的玩法。
-- `design/brief.json` 保存设计意图；[开发方案](development-plan.md)保存确认过的运行规则与用例。改名不会移动项目目录，但名称参与方案指纹，改名后要重新核对旧方案。
-- [测试报告](test-report.md)和发布 ZIP 是产物，不需要在清单里登记。`game.spec.json` 是源码游戏的验收规格，不是第二份项目清单。
+- `design/brief.json` 保存设计原稿和可选的[确认记录](alignment.md)。改名不会移动项目目录，也不影响设计确认。
+- [交付物](delivery.md)不需要在清单里登记。云芽跳跳的 `game.spec.json` 是自己的验收规格，不是第二份项目清单。
 
 验证入口：[清单测试](../../tests/manifest.test.mjs) · [项目读写测试](../../tests/project.test.mjs)。

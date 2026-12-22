@@ -10,9 +10,9 @@
 - [renderers/](../../packages/framework/renderers/) 与 [platforms/](../../packages/framework/platforms/)：画面后端和平台宿主。换后端应保留玩法，但仍须重新验证输入、资源与显示。
 - [acceptance/](../../packages/framework/acceptance/) 与 [build/](../../packages/framework/build/)：开发期的规格回放与构建分发，不随游戏交付。
 
-## 为什么不放进 Developer
+## 为什么是可选包
 
-Developer 把确认的设计做成游戏，Tester 也要能独立重放同一份玩法。若框架由 Developer 私有，游戏或测试工具就需要依赖生产工具才能使用这些能力。反过来，把整包都称为 Runtime 也会掩盖开发期代码的边界。
+云芽跳跳用同一份玩法模型完成实时运行和固定输入回放，其他项目可以按需选用这些能力，也可以选择完全不同的引擎。Studio 交接的是设计和构建产物，不检查项目使用哪个框架。
 
 因此保留一个框架包，内部按职责分层。玩家端只带使用到的 `runtime/` 逻辑、`renderers/` 后端和 `platforms/` 宿主；`acceptance/` 供开发期验收，`build/` 处理构建与分发。分层不改变 `game-framework-lite/web`、`/mini/host`、`/acceptance` 和 `/vite` 等公开路径，也不要求使用 Studio。
 
@@ -26,7 +26,7 @@ Developer 把确认的设计做成游戏，Tester 也要能独立重放同一份
 
 ## 为什么从安装包接入改为统一源码
 
-早期 Studio 使用固定版本的 `.tgz`，便于先验证游戏能否独立运行。但修改框架、设计回放用例和接入 Tester 时，开发者与编程助手需要在两个仓库之间切换，还要反复重新打包才能看到修改。因此将原仓库 `7fc3b57` 的运行时源码、测试和分发工具统一到 [packages/framework](../../packages/framework/)，原仓库保留历史，不再是 Studio 构建的前提。
+早期 Studio 使用固定版本的 `.tgz`，修改框架和设计回放用例时需要在两个仓库之间切换并反复打包。因此将原仓库 `7fc3b57` 的运行时源码、测试和分发工具统一到 [packages/framework](../../packages/framework/)，原仓库保留历史，不再是 Studio 构建的前提。
 
 统一维护不改变依赖边界。Studio 用 npm workspaces 解析包名，游戏仍按原有公开接口导入。外部游戏使用 `npm run pack:framework` 生成的独立安装包，不需要工作台或整个仓库。原仓库的游戏、项目管理 CLI 和脚手架没有一并迁入，避免和 Studio 的项目格式及工具重复。
 
@@ -50,17 +50,15 @@ Developer 把确认的设计做成游戏，Tester 也要能独立重放同一份
 
 根依赖和锁文件将 `game-framework-lite` 1.0.0 链接至本仓库工作区。Studio 示例使用 Canvas 和固定步长回放；[构建配置](../../examples/sprout/vite.config.mjs)在构建期用 `core` 校验素材。浏览器不加载 `core`、Designer、AI 服务或测试驱动。
 
-Developer 的 [v1 播放器](../../tools/developer/src/player.ts)和 [v2 播放器](../../tools/developer/src/motion-player.ts)都用 `FixedStep` 驱动自己的玩法模型。模型规则属于 Developer 支持的方案，并没有塞进通用 Runtime。Tester 用框架验收入口推进同一模型，不依赖渲染层。
-
-三套 Web 后端、Vite 渲染配置和小游戏宿主已随源码迁入；Workbench 尚未提供对应切换和真机发布入口。当前 [Publisher](../../tools/publisher/README.md) 只输出独立 Web ZIP。
+三套 Web 后端、Vite 渲染配置和小游戏宿主已随源码迁入。引擎和宿主由游戏项目选择；[Publisher](../../tools/publisher/README.md) 输出 Web ZIP 或预检已有的微信、抖音小游戏工程，不执行上传。
 
 ## 如何让 AI 写的游戏可以验收
 
-原框架把「说明规则」和「验证规则」分开。使用 Tester 时要区分以下文件，特别是两种同名清单：
+原框架把「说明规则」和「验证规则」分开。以云芽跳跳为例，需要区分以下文件：
 
 - **Studio 的 [game.json](../specifications/game-manifest.md)** 标识项目，必填 `formatVersion` 和 `name`。原框架项目命令里的 `game.json` 可以配置 `renderer`、`acceptance`；这不是 Studio 的必填约定，不能直接用旧模板覆盖项目清单。
 - **Studio 的 [design/brief.json](../specifications/design-brief.md)** 表达可编辑的设计意图。设计说明里的自然语言不会自动执行，画布坐标也不是物理参数。
-- **原框架的 `game.spec.json`** 描述目标、操作、规则及固定输入用例。原框架的 `brief` 和 `accept` 不是 Studio 根目录命令。[Tester](../../tools/tester/README.md) 通过 `game-framework-lite/acceptance` 使用相同的规格，读取云芽跳跳的 `game.spec.json` 或 Developer 确认方案内的 `spec`，只运行内置驱动。
+- **示例的 [game.spec.json](../../examples/sprout/game.spec.json)** 描述目标、操作、规则及固定输入用例。生产构建通过 `game-framework-lite/acceptance` 和[示例适配器](../../examples/sprout/src/acceptance.ts)验证真实模型，其他游戏不需要这份文件。
 
 测试先明确版本、种子、步长、逻辑指令和预期状态。`tick: 0` 是第一次推进前的输入，`at: 0` 是初始状态，`at: 1` 才是第一步完成后的状态。遇到差异，应保留原输入和首个不符的步骤、字段、期望值与实际值。测试适配器只做输入解码和状态提取，不复制规则，不用实际结果生成预期。
 
@@ -69,5 +67,5 @@ Developer 的 [v1 播放器](../../tools/developer/src/player.ts)和 [v2 播放�
 ## 修改前先判断归属
 
 - **具体游戏**：改规则、表现、关卡或专用脚本，在对应游戏内实现。Studio 只有云芽跳跳一个公开示例，跨题材回归使用[固定测试输入](../../tests/fixtures/README.md)。
-- **Studio**：项目管理、设计交接、测试报告和构建入口留在生产工具与公共包。不要把项目扫描、模型请求或编辑器依赖加入游戏。
+- **Studio**：项目管理、设计交接、试玩与交付留在生产工具与公共包。不要把项目扫描、模型请求或编辑器依赖加入游戏。
 - **Framework**：跨游戏的核心、渲染、宿主、验收与构建能力在 `packages/framework/` 维护。修改后执行 `npm run check` 和 `npm run verify:framework`，检查公开入口、外部消费、资源释放和包体，按改动范围验证对应宿主。1.x 的兼容对象是公开调用方式，不是内部路径、示例源码或第三方引擎版本。

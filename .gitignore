@@ -1,7 +1,7 @@
 node_modules/
 dist/
 coverage/
-**/reports/tester-*.json
+reports/
 *.tsbuildinfo
 *.log
 .env

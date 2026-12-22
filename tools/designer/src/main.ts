@@ -229,7 +229,7 @@ function showDirections() {
   const w = Math.round(width), h = Math.round(height);
   for (const option of directions) {
     const target = option.dataset.direction, current = target === direction(w, h);
-    // 优先保留自定义比例；旧稿或交换后超出 Developer 范围时，明确显示将采用的预设。
+    // 优先保留自定义比例；尺寸超出画框范围时，明确显示将采用的预设。
     let [x, y] = [w, h];
     if (!current || !validSize(w, h)) {
       if (target === direction(h, w) && validSize(h, w)) [x, y] = [h, w];

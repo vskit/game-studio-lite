@@ -6,7 +6,6 @@
   "exports": {
     "./server": "./dist/server.js",
     "./alignment": "./dist/alignment.js",
-    "./scene": "./dist/scene.js",
     "./model": "./dist/model.js",
     "./regularize": "./dist/regularize.js",
     "./document": "./dist/document.js"

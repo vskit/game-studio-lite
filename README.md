@@ -32,6 +32,6 @@ npm start
 
 ## 继续阅读
 
-[当前产品边界与路线图](docs/decisions/0003-creator-workspace.md) · [理解与确认协议](docs/specifications/alignment.md) · [多平台交付](docs/specifications/delivery.md)
+[文档导航](docs/README.md) · [产品边界](docs/decisions/0003-creator-workspace.md) · [路线图](docs/roadmap/README.md) · [理解与确认协议](docs/specifications/alignment.md) · [多平台交付](docs/specifications/delivery.md)
 
-参与开发前请读 [AGENTS.md](AGENTS.md)。根目录执行 `npm run check` 验证类型、测试和生产构建。[Framework](packages/framework/README.md) 是可选包。旧文档中的 Developer、Tester、分支模板和四阶段流水线仅供旧工程维护参考。
+参与开发前请读 [AGENTS.md](AGENTS.md)。根目录执行 `npm run check` 验证类型、测试和生产构建。[Framework](packages/framework/README.md) 是云芽跳跳使用的独立包，其他游戏可自行选择引擎。

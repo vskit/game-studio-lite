@@ -9,8 +9,7 @@ if errorlevel 1 (
 )
 set "install="
 if not exist "node_modules\@game-studio-lite\workbench\package.json" set "install=1"
-if not exist "node_modules\@game-studio-lite\developer\package.json" set "install=1"
-if not exist "node_modules\@game-studio-lite\tester\package.json" set "install=1"
+if not exist "node_modules\@game-studio-lite\designer\package.json" set "install=1"
 if not exist "node_modules\@game-studio-lite\publisher\package.json" set "install=1"
 if not exist "node_modules\fflate\package.json" set "install=1"
 if not exist "node_modules\game-framework-lite\runtime\index.ts" set "install=1"

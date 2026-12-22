@@ -2,13 +2,13 @@
 
 状态：已采用。
 
-Designer 和 Tester 都需要打开同一个项目，但应能独立使用。游戏运行时不应携带编辑器、测试器或 AI 客户端的依赖。
+Designer 和 Publisher 可以独立打开同一个项目。游戏运行时不应携带编辑器、发布工具或 AI 客户端的依赖。
 
 ## 决定
 
 采用一个 npm workspaces 仓库。`tools/*` 放可独立运行的生产工具，`packages/*` 放可复用的基础能力。Studio 指整个产品，不创建 `tools/studio`。`tools/workbench` 是图形入口，不是其他工具的运行前提。
 
-框架以 `game-framework-lite` 包名独立提供公开入口。制作、验收和游戏运行都会使用框架，因此不把它放在 Developer 下。游戏项目不必注册成 npm 工作区。
+框架以 `game-framework-lite` 包名独立提供公开入口，只有选择使用它的游戏才需要接入。游戏项目不必注册成 npm 工作区。
 
 ## 维护成本
 

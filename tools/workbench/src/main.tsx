@@ -22,7 +22,7 @@ function Icon({ name }: { name: keyof typeof paths }) {
   </svg>;
 }
 
-const tools = { designer: "Designer", play: "试玩", preview: "试玩", site: "试玩" };
+const tools = { designer: "Designer", play: "试玩", site: "试玩" };
 const filters = ["全部项目", "我的项目", "示例项目"];
 const projectId = new URLSearchParams(location.search).get("project");
 const projectUrl = (id: string) => `/?project=${encodeURIComponent(id)}`;

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createAssistant } from "@game-studio-lite/ai";
 import { createDesignerServer } from "@game-studio-lite/designer/server";
-import { exportScene, importScene } from "@game-studio-lite/designer/scene";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { markdown } from "@game-studio-lite/designer/document";
 
@@ -76,30 +75,17 @@ test("模型错误不会把上游原文发回客户端，失败后可重试", as
   }
 });
 
-test("Excalidraw 场景往返保留分组、旋转、文字、图片、箭头绑定及游戏语义", () => {
+test("交给 AI 的画布文字保留交互、箭头和文字，不内嵌参考图数据", () => {
   const sketch = { formatVersion: 2, extra: true, items: [
     { kind: "rect", x: -80, y: 90, width: 128, height: 60, name: "港口", behavior: "长按出航", extra: 1 },
     { kind: "image", x: 180, y: 20, width: 200, height: 90, src: image },
     { kind: "arrow", from: { x: 0, y: 80 }, to: { x: 220, y: 30 } },
     { kind: "text", x: 10, y: 30, width: 180, height: 30, text: "起点" },
   ] };
-  const { elements, files, originals } = importScene(sketch);
-  Object.assign(elements[0], { groupIds: ["route"], angle: 0.25, x: 35 });
-  elements[2].startBinding = { elementId: elements[0].id, focus: 0, gap: 1 };
-  elements[0].customData.gslBehavior = "点击出航";
-  const next = exportScene(sketch, elements, files, originals);
-  assertSketch(next);
-  assert.equal(next.extra, true);
-  assert.equal(next.items[0].extra, 1);
-  assert.equal(next.items[0].x, 35);
-  assert.equal(next.items[0].behavior, "点击出航");
-  assert.equal(next.items[1].src, image);
-  const restored = importScene(JSON.parse(JSON.stringify(next)));
-  assert.deepEqual(restored.elements[0].groupIds, ["route"]);
-  assert.equal(restored.elements[0].angle, .25);
-  assert.equal(restored.elements[2].startBinding.elementId, restored.elements[0].id);
-  assert.equal(restored.files[restored.elements[1].fileId].dataURL, image);
-  const text = markdown({ name: "航线", notes: brief, sketch: next, assets: [] }, false);
-  assert.match(text, /点击出航/);
+  assertSketch(sketch);
+  const text = markdown({ name: "航线", notes: brief, sketch, assets: [] }, false);
+  assert.match(text, /长按出航/);
+  assert.match(text, /箭头/);
+  assert.match(text, /起点/);
   assert.doesNotMatch(text, /base64|给 AI 的任务/);
 });

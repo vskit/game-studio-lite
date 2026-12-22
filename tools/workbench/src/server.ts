@@ -29,10 +29,9 @@ export interface Project {
 
 export interface Service {
   id: string;
-  tool: "designer" | "play" | "preview" | "site";
+  tool: "designer" | "play" | "site";
   project: string;
   url: string;
-  output?: string;
 }
 
 export interface State {
@@ -89,16 +88,15 @@ async function start(root: string, tool: Service["tool"], project: string, workb
     };
   }
 
-  // Vite 会修改 NODE_ENV。分开运行，避免先启动的服务决定后续构建模式。
-  const production = tool !== "play";
+  // 只有仓库内置示例可启动 Vite，独立于发布构建的生产环境。
   const worker = new Worker(new URL("./game.js", import.meta.url), {
-    workerData: { root: join(root, project), production },
-    env: { ...process.env, NODE_ENV: production ? "production" : "development" },
+    workerData: { root: join(root, project) },
+    env: { ...process.env, NODE_ENV: "development" },
   });
   const [started] = await once(worker, "message");
   worker.on("error", console.error);
   return {
-    ...started as Pick<Service, "url" | "output">,
+    ...started as Pick<Service, "url">,
     async close() {
       if (worker.threadId === -1) return;
       worker.postMessage("stop");
@@ -206,8 +204,8 @@ export function createWorkbenchServer(root = resolve(".")) {
       }
       if (method === "POST" && pathname === "/api/launch") {
         const tool = searchParams.get("tool");
-        if (tool !== "designer" && tool !== "play" && tool !== "preview" && tool !== "site") return send(400, "未知工具");
-        if ((tool === "play" || tool === "preview") && project !== game) return send(400, "该项目没有接入游戏运行入口");
+        if (tool !== "designer" && tool !== "play" && tool !== "site") return send(400, "未知工具");
+        if (tool === "play" && project !== game) return send(400, "该项目没有接入游戏运行入口");
         const item = project ? await known() : undefined;
         if (project && !item) {
           return send(404, "项目不存在或无法打开，请刷新项目库");

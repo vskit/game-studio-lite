@@ -202,25 +202,19 @@ test("只允许同源操作、已发现的目录及固定工具，不以项目�
   await post("stop", { id });
 });
 
-test("试玩与构建预览使用独立服务，构建失败后可重试，停止后释放端口", async t => {
+test("内置示例只有一个试玩入口，复用同一服务并在停止后释放端口", async t => {
   const { state, post, add } = await workbench(t);
   const project = "examples/sprout";
   const directory = await add(project, "测试游戏");
   const launch = tool => post("launch", { project, tool });
-  assert.equal((await launch("preview")).status, 500);
+  assert.equal((await launch("preview")).status, 400);
   assert.deepEqual((await state()).services, []);
   await writeFile(join(directory, "index.html"), "<!doctype html><title>测试游戏</title>生产模式：%PROD%");
   const dev = await (await launch("play")).json();
-  const built = await (await launch("preview")).json();
-  assert.notEqual(dev.url, built.url);
+  assert.deepEqual(await (await launch("play")).json(), dev);
   const development = await (await fetch(dev.url)).text();
   assert.match(development, /@vite\/client/);
   assert.match(development, /生产模式：false/);
-  const html = await (await fetch(built.url)).text();
-  assert.match(html, /生产模式：true/);
-  assert.doesNotMatch(html, /@vite\/client/);
-  for (const { id, url } of [dev, built]) {
-    assert.ok((await post("stop", { id })).ok);
-    await assert.rejects(fetch(url));
-  }
+  assert.ok((await post("stop", { id: dev.id })).ok);
+  await assert.rejects(fetch(dev.url));
 });

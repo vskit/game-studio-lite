@@ -6,10 +6,10 @@ import { join } from "node:path";
 import test from "node:test";
 import { zipSync } from "fflate";
 
-// 在独立测试进程内模拟未安装旧工具链的环境，覆盖导入 Publisher 本身和后续动态加载。
+// 静态发布不需要示例的框架和构建工具，包括延迟加载的模块。
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    if (/^(?:@game-studio-lite\/(?:developer|tester)|game-framework-lite|vite)(?:\/|$)/.test(specifier)) {
+    if (/^(?:game-framework-lite|vite)(?:\/|$)/.test(specifier)) {
       throw Error(`静态发布不应加载 ${specifier}`);
     }
     return next(specifier, context);
@@ -144,7 +144,7 @@ test("本地站点与独立 ZIP 使用相同文件限制，拒绝混入工程文
   const { root, site } = await fixture(t);
   const zip = join(root, "bad.zip");
   for (const name of [".env.js", "app.js.map", "game.json", "package.json", "vite.config.mjs", "design/brief.json",
-    "src/main.js", "reports/tester-a.json", "node_modules/module/main.js", "assets/.private/data.json", "deploy.cmd"]) {
+    "src/main.js", "reports/result.json", "node_modules/module/main.js", "assets/.private/data.json", "deploy.cmd"]) {
     const file = join(site, name);
     await mkdir(join(file, ".."), { recursive: true });
     await writeFile(file, "不属于站点");

@@ -134,7 +134,7 @@ export function Workflow({ project, refresh, offline }: Props) {
         </> : <>
         <p>{builtin ? "云芽跳跳使用内置源码。打包会重新运行示例测试并构建游戏。"
           : project.playable ? "已找到可试玩的 Web 版本。每次试玩都会读取最新产物。"
-          : "让 Agent 将游戏构建为独立静态站点，再刷新项目。无需指定引擎或导入开发方案。"}</p>
+          : "让 Agent 将游戏构建为独立静态站点，再刷新项目。"}</p>
         {!builtin && <code className="entry">dist/site/index.html</code>}
         <p className="meta">发布只打包游戏文件，不包含设计稿，也不会自动上传。</p>
         <button disabled={disabled || !project.playable} onClick={publish}>{archive ? "重新打包" : "生成 Web 发布包"}</button>
