@@ -1,99 +1,27 @@
-.workflow, .workflow + .services { max-width: 960px; margin-inline: auto; overflow-wrap: anywhere; }
-.workflow .crumb { border: none; background: transparent; padding: 0; min-height: 28px; color: var(--muted); }
-.workflow .crumb:hover { color: var(--accent); }
-.workflow-head, .workflow-row, .report-picker, .trace {
-  display: flex; align-items: center; gap: 10px;
+.project-home .back { padding: 0; margin-bottom: 12px; min-height: 28px; background: none; border: 0; color: var(--accent); }
+.project-home h1, .project-home code { overflow-wrap: anywhere; }
+.project-home .directory { font-size: 14px; color: var(--muted); margin: 8px 0 26px; }
+.project-home .activity { margin-bottom: 18px; color: var(--accent); font-size: 14px; }
+.project-home textarea { width: 100%; border: 1px solid var(--border); padding: 14px; margin-bottom: 16px; border-radius: 10px; }
+.project-content { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); align-items: start; gap: 24px; }
+.project-content section {
+  background: white; padding: clamp(20px, 3vw, 32px); border-radius: 16px; border: 1px solid var(--border);
+  box-shadow: 0 3px 6px #22284a06;
 }
-.workflow-head { padding: 10px 0 28px; justify-content: space-between; }
-.workflow-head button { padding-inline: 22px; min-height: 42px; font-size: 16px; }
-.workflow-head details summary { margin-top: 4px; font-size: 13px; color: var(--muted); }
-.workflow .player { width: min(1180px, 97vw); height: 94dvh; max-width: 98vw; max-height: 98dvh; padding: 0; }
-.player[open] { display: flex; flex-direction: column; }
-.player .workflow-row { padding: 10px 16px; }
-.player h3 { min-width: 0; flex: 1; }
-.player iframe { flex: 1; width: 100%; border: 0; }
-.workflow-head p, .workflow .location { color: var(--muted); font: 13px/1.6 Consolas, monospace; }
-.pipeline { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4%; margin-bottom: 24px; }
-.pipeline button {
-  position: relative; gap: 16px; padding: 16px 0; border-radius: 14px; font-size: 17px; text-align: left;
-  font-weight: 600; color: #4c536a;
-}
-.pipeline button:not(:first-child)::before {
-  content: ""; position: absolute; width: 18.2%; height: 2px; right: 100%; background: #cdd1e4; z-index: -1;
-}
-.pipeline button[aria-pressed=true] {
-  color: var(--accent); background: #f0eeff; box-shadow: inset 0 0 0 1px var(--accent); border-color: var(--accent);
-}
-.pipeline small { display: block; font-weight: 400; margin-top: 2px; }
-.pipeline button[aria-pressed=true] small { color: inherit; }
-.workflow-body {
-  padding: 28px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
-  font-size: 15px; border: 1px solid var(--border); border-radius: 16px; background: white; box-shadow: 0 4px 14px #22284a06;
-}
-.design-brief { display: grid; gap: 10px; background: #f7f8fc; border-radius: 10px; padding: 20px; }
-.design-brief p { line-height: 1.8; white-space: pre-wrap; max-height: 35vh; overflow: auto; color: #414861; }
-.design-brief div { color: var(--muted); font-size: 14px; }
-.end > span { margin-right: auto; }
-.workflow-row { flex-wrap: wrap; }
-.workflow-row h3 { margin-right: auto; }
-.workflow .muted, .workflow small { font-size: 13px; color: var(--muted); }
-.workflow .good { color: #107255; }
-.workflow .bad { color: #ad3627; }
-.rules, .workflow .progress, .workflow .warning, .test-summary { border-radius: 10px; padding: 13px 16px; }
-.rules { background: #f6f7fb; line-height: 1.7; }
-.rules p { color: #586077; margin-top: 4px; }
-.rules ul { padding-left: 20px; margin: 10px 0; }
-.layout-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.layout-review .workflow-row { justify-content: space-between; }
-.layout-review label { display: flex; gap: 6px; align-items: center; white-space: nowrap; cursor: pointer; }
-.layout-review input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
-.layout-review input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.layout-review canvas { max-height: 30dvh; max-width: 100%; justify-self: center; border: 1px solid var(--border); border-radius: 10px; }
-.bindings {
-  display: grid; gap: 6px; margin-block: 10px; max-height: 154px; overflow: auto;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); padding: 3px;
-}
-.bindings button { justify-content: space-between; min-width: 0; padding-inline: 10px; }
-.bindings span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bindings small { flex: none; }
-.bindings button[aria-pressed=true] { background: #f0efff; border-color: var(--accent); }
-.workflow .progress { background: #f0efff; color: #4639ac; }
-.workflow .warning, .test-summary.fail { background: #fff2ea; color: #943c20; }
-.workflow-row.end { justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--border); }
-.workflow a.primary { background: var(--accent); color: white; border-color: transparent; }
-.workflow a.primary:hover { background: #5140cb; }
-.workflow .plan-json, .workflow pre, .report-picker select {
-  background: #fafbfe; border: 1px solid var(--border); color: inherit; border-radius: 8px; width: 100%; min-width: 0;
-}
-.workflow .plan-json, .workflow pre { font: 13px/1.6 Consolas, monospace; padding: 12px; tab-size: 2; }
-.workflow .plan-json { resize: vertical; min-height: 190px; }
-.workflow pre { white-space: pre-wrap; overflow-y: auto; max-height: 210px; margin-bottom: 0; }
-.report-picker select { font: inherit; padding: 8px; }
-.workflow :is(select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.workflow summary { color: var(--accent); cursor: pointer; }
-.test-results { display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.test-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.test-summary.pass { color: #0b7152; background: #e7f8f0; }
-.test-summary strong { font-size: 16px; }
-.test-results details { border: 1px solid var(--border); border-radius: 9px; padding: 0 14px; }
-.test-results summary { padding-block: 14px; color: inherit; }
-.test-results summary span { font-weight: 600; margin-right: 10px; }
-.test-results small { float: right; margin-left: 6px; }
-.test-results .bad:not(span) { padding-bottom: 12px; }
-.trace { border-top: 1px solid var(--border); padding-block: 10px; font-size: 13px; }
-.trace span, .report-picker label { flex: none; }
-.trace code { text-align: right; }
-.report-picker { margin-top: 4px; }
-@media (max-width: 640px) {
-  .workflow-body, .design-brief { padding: 16px; }
-  .workflow-head button { padding-inline: 14px; }
-  .pipeline { gap: 2.5%; margin-bottom: 16px; }
-  .pipeline button { flex-direction: column; text-align: center; gap: 5px; font-size: 15px; padding: 12px 0; border-radius: 10px; }
-  .pipeline button:not(:first-child)::before { width: 11%; }
-  .pipeline button small { font-size: 12px; }
-  .actions-row button { flex: auto; }
-  .report-picker { flex-wrap: wrap; }
-  .report-picker select { flex: 1 1 70%; }
-  .report-picker button { flex: 1; }
-  .test-results small { float: none; }
+.project-content h2 span { background: #f0eefe; color: #5544c1; }
+.project-content p { color: #4c536b; line-height: 1.75; overflow-wrap: anywhere; margin-bottom: 18px; }
+.project-content .original { color: #292d45; max-height: 28vh; overflow: auto; white-space: pre-wrap; }
+.project-content .meta, .project-content small { color: var(--muted); font-size: 14px; }
+.project-content .entry { display: block; padding: 12px; background: #f5f6fb; border-radius: 8px; margin-bottom: 18px; color: #444964; }
+.project-content .collaboration, .project-content .archive { border-top: 1px solid var(--border); padding-top: 24px; margin-top: 26px; }
+.project-content .actions, .project-content .archive { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.project-content .archive a { color: var(--accent); }
+.player[open] { display: flex; flex-direction: column; width: min(1240px, 96vw); height: 92dvh; padding: 0; }
+.player div { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; gap: 14px; }
+.player strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player iframe { width: 100%; border: none; flex: 1; background: #181a2c; }
+@media (max-width: 760px) {
+  .project-content { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .project-home .heading { flex-wrap: wrap; gap: 10px; }
+  .project-home h1 { flex-basis: 100%; }
 }

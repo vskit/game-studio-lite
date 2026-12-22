@@ -22,7 +22,7 @@ function Icon({ name }: { name: keyof typeof paths }) {
   </svg>;
 }
 
-const tools = { designer: "Designer", play: "试玩", preview: "试玩", prototype: "试玩" };
+const tools = { designer: "Designer", play: "试玩", preview: "试玩", site: "试玩" };
 const filters = ["全部项目", "我的项目", "示例项目"];
 const projectId = new URLSearchParams(location.search).get("project");
 const projectUrl = (id: string) => `/?project=${encodeURIComponent(id)}`;
@@ -140,8 +140,7 @@ function App() {
         <button aria-label="关闭提示" onClick={() => setMessage("")}><Icon name="close" /></button>
       </div>}
       {projectId ? <>
-        {selected && !selected.error ? <Workflow project={selected} refresh={refresh} offline={offline}
-          service={services.find(s => s.tool === (selected.playable ? "play" : "prototype"))} />
+        {selected && !selected.error ? <Workflow project={selected} refresh={refresh} offline={offline} />
           : <div className="empty">{!state ? "正在读取项目…" : selected?.error ?? "找不到项目，可能已移动或删除。"} <a href="/">返回项目库</a></div>}
       </> : <>
       <div className="heading">

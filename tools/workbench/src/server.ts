@@ -5,12 +5,10 @@ import { createServer, type IncomingMessage } from "node:http";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
-import { createAssistant } from "@game-studio-lite/ai";
 import { createProject, openProject } from "@game-studio-lite/core";
-import { createDesignerServer } from "@game-studio-lite/designer/server";
-import { confirmPlan, inspectPlan, suggest } from "@game-studio-lite/developer";
-import { downloadRelease, latestRelease, PublishError, publishProject } from "@game-studio-lite/publisher";
-import { latestCheck, listReports, replayProjectReport, testProject } from "@game-studio-lite/tester";
+import { createDesignerServer, snapshot } from "@game-studio-lite/designer/server";
+import { handoff, phase, reviewPrompt } from "@game-studio-lite/designer/alignment";
+import { downloadRelease, hasStaticSite, latestRelease, previewSite, PublishError, publishProject } from "@game-studio-lite/publisher";
 
 const host = "127.0.0.1";
 const game = "examples/sprout";
@@ -23,54 +21,23 @@ export interface Project {
   notes?: string;
   objects?: number;
   assets?: number;
-  ready?: boolean;
-  problem?: string;
-  version?: string;
-  check?: Awaited<ReturnType<typeof latestCheck>>;
-  release?: string;
+  alignment?: ReturnType<typeof phase>;
+  decisions?: number;
   archive?: Awaited<ReturnType<typeof latestRelease>>;
   error?: string;
 }
 
 export interface Service {
   id: string;
-  tool: "designer" | "play" | "preview" | "prototype";
+  tool: "designer" | "play" | "preview" | "site";
   project: string;
   url: string;
   output?: string;
 }
 
-export type Review = Awaited<ReturnType<typeof inspectPlan>> & { online: boolean };
-export type History = Awaited<ReturnType<typeof listReports>>;
-export interface TestRun {
-  name: string;
-  result: Awaited<ReturnType<typeof testProject>>["result"];
-  reproduced?: boolean;
-}
-
 export interface State {
   projects: Project[];
   services: Service[];
-}
-
-async function progress(directory: string, project: Project) {
-  project.ready = project.playable;
-  if (!project.playable && project.designed) {
-    try {
-      const review = await inspectPlan(directory);
-      project.ready = !!review.text && !review.problem;
-      project.problem = review.problem;
-      project.version = `${review.revision}:${review.etag}`;
-    } catch (error) {
-      project.problem = error instanceof Error ? error.message : "无法读取开发方案";
-    }
-  }
-  if (!project.ready) return;
-  // 历史文件损坏时仍允许打开项目并重新运行测试。
-  project.check = await latestCheck(directory).catch(() => undefined);
-  if (!project.check?.ok) return;
-  project.archive = await latestRelease(directory, project.check).catch(() => undefined);
-  if (project.archive) project.release = project.archive.output;
 }
 
 async function projectsIn(root: string, folder: string, only?: string) {
@@ -86,11 +53,13 @@ async function projectsIn(root: string, folder: string, only?: string) {
     if (folder === "examples" && id !== game) continue;
     if (only && only !== id) continue;
     try {
-      const { manifest, design } = await openProject(join(root, id));
-      const item: Project = { id, name: manifest.name, playable: id === game,
-        notes: design?.notes ?? "", objects: design?.sketch?.items.length ?? 0, assets: design?.assets.length ?? 0,
-        designed: !!(design?.notes.trim() || design?.sketch?.items.length) };
-      await progress(join(root, id), item);
+      const directory = join(root, id);
+      const doc = snapshot(await openProject(directory));
+      const item: Project = { id, name: doc.name, playable: id === game || await hasStaticSite(directory),
+        notes: doc.notes, objects: doc.sketch.items.length, assets: doc.assets.length,
+        alignment: phase(doc), decisions: doc.alignment?.items.length ?? 0,
+        designed: !!(doc.notes.trim() || doc.sketch.items.length) };
+      if (item.playable) item.archive = await latestRelease(directory).catch(() => undefined);
       projects.push(item);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
@@ -108,6 +77,7 @@ function address(server: { address(): string | { port: number } | null }) {
 }
 
 async function start(root: string, tool: Service["tool"], project: string, workbench: string) {
+  if (tool === "site") return previewSite(join(root, project));
   if (tool === "designer") {
     const server = createDesignerServer(project ? join(root, project) : undefined, join(root, "games"),
       undefined, undefined, project ? `${workbench}?project=${encodeURIComponent(project)}` : workbench);
@@ -122,7 +92,7 @@ async function start(root: string, tool: Service["tool"], project: string, workb
   // Vite 会修改 NODE_ENV。分开运行，避免先启动的服务决定后续构建模式。
   const production = tool !== "play";
   const worker = new Worker(new URL("./game.js", import.meta.url), {
-    workerData: { root: join(root, project), production, prototype: tool === "prototype" },
+    workerData: { root: join(root, project), production },
     env: { ...process.env, NODE_ENV: production ? "production" : "development" },
   });
   const [started] = await once(worker, "message");
@@ -148,17 +118,8 @@ async function body(request: IncomingMessage) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-async function confirmation(request: IncomingMessage) {
-  const value = await body(request);
-  if (typeof value?.text !== "string" || !(value.etag === null || typeof value.etag === "string")) {
-    throw Error("请提供待确认的方案与原版本");
-  }
-  return { text: value.text as string, etag: value.etag as string | null };
-}
-
-export function createWorkbenchServer(root = resolve("."), assistant = createAssistant()) {
+export function createWorkbenchServer(root = resolve(".")) {
   const running = new Map<string, Promise<Service & { close(): Promise<void> }>>();
-  const versions = new Map<string, string>();
   const saving = new Set<string>();
   const projects = async (only?: string) => [
     ...await projectsIn(root, "games", only),
@@ -169,7 +130,6 @@ export function createWorkbenchServer(root = resolve("."), assistant = createAss
     const pending = running.get(id);
     if (!pending) return;
     running.delete(id);
-    versions.delete(id);
     const service = await pending;
     await service.close();
   }
@@ -209,75 +169,49 @@ export function createWorkbenchServer(root = resolve("."), assistant = createAss
       const known = async () => (await projects(project)).find(p => p.id === project && !p.error);
       if (method === "GET" && pathname === "/api/download") {
         const item = await known();
-        if (!item?.release || item.release !== searchParams.get("file")) return send(404, "未找到当前发布包");
-        const data = await downloadRelease(join(root, project), item.release);
+        const output = item?.archive?.output;
+        if (!output || output !== searchParams.get("file")) return send(404, "未找到当前发布包");
+        const data = await downloadRelease(join(root, project), output);
         if (!data) return send(404, "发布包已变更，请刷新项目");
         response.writeHead(200, { "Content-Type": "application/zip",
-          "Content-Disposition": `attachment; filename="${basename(item.release)}"` });
+          "Content-Disposition": `attachment; filename="${basename(output)}"` });
         return response.end(data);
       }
-      if (method === "POST" && ["/api/plan", "/api/suggest", "/api/confirm",
-        "/api/history", "/api/test", "/api/replay", "/api/publish"].includes(pathname)) {
+      if (method === "POST" && ["/api/handoff", "/api/review", "/api/publish"].includes(pathname)) {
         const item = await known();
         if (!item) return send(404, "项目不存在或无法打开，请刷新项目库");
         const directory = join(root, project);
-        if (pathname === "/api/publish") {
-          if (!item.ready) return send(400, "请先确认当前设计的开发方案");
-          if (saving.has(project)) return send(409, "正在更新项目，请稍后重试");
-          saving.add(project);
-          try {
-            return send(200, await publishProject(directory));
-          } catch (error) {
-            if (error instanceof PublishError) return send(error.reason === "failed" ? 400 : 409, error.message);
-            throw error;
-          } finally {
-            saving.delete(project);
-          }
+        if (pathname !== "/api/publish") {
+          if (!item.designed) return send(400, "请先填写说明或绘制草图");
+          const doc = snapshot(await openProject(directory));
+          if (pathname === "/api/handoff" && phase(doc) !== "confirmed") return send(409, "请先确认当前版本的设计理解");
+          const text = pathname === "/api/review" ? reviewPrompt(doc) : handoff(doc);
+          return send(200, `项目目录：${project}\n\n` + text.replace("![设计草图](sketch.png)", "参考图见 design/brief.json 的 sketch 字段。"));
         }
-        if (pathname === "/api/history") return send(200, await listReports(directory));
-        if (pathname === "/api/test" || pathname === "/api/replay") {
-          if (pathname === "/api/test" && saving.has(project)) return send(409, "正在更新项目，请稍后重试");
-          const run = pathname === "/api/test" ? await testProject(directory)
-            : await replayProjectReport(directory, searchParams.get("report") ?? "");
-          return send(200, { name: basename(run.path), result: run.result,
-            ...("reproduced" in run ? { reproduced: run.reproduced } : {}) });
-        }
-        if (item.playable || !item.designed) return send(400, "请选择有设计内容的原型项目");
-        if (pathname === "/api/plan") {
-          return send(200, { ...await inspectPlan(directory), online: !!assistant } satisfies Review);
-        }
-        if (pathname === "/api/suggest") {
-          if (!assistant) return send(400, "尚未配置模型，请使用离线交接");
-          const { text } = await suggest(directory, assistant, searchParams.get("revision") ?? "");
-          return send(200, text);
-        }
-        const { text, etag } = await confirmation(request);
-        if (saving.has(project)) return send(409, "另一窗口正在确认方案，请稍后刷新");
+        if (!item.playable) return send(400, "请先提供完整的 dist/site/index.html 和静态资源");
+        if (saving.has(project)) return send(409, "正在打包，请稍后重试");
         saving.add(project);
         try {
-          const review = await confirmPlan(directory, text, etag);
-          await stop(`prototype:${project}`);
-          return send(200, { ...review, online: !!assistant } satisfies Review);
+          return send(200, await publishProject(directory));
+        } catch (error) {
+          if (error instanceof PublishError) return send(error.reason === "failed" ? 400 : 409, error.message);
+          throw error;
         } finally {
           saving.delete(project);
         }
       }
       if (method === "POST" && pathname === "/api/launch") {
         const tool = searchParams.get("tool");
-        if (tool !== "designer" && tool !== "play" && tool !== "preview" && tool !== "prototype") return send(400, "未知工具");
+        if (tool !== "designer" && tool !== "play" && tool !== "preview" && tool !== "site") return send(400, "未知工具");
         if ((tool === "play" || tool === "preview") && project !== game) return send(400, "该项目没有接入游戏运行入口");
         const item = project ? await known() : undefined;
         if (project && !item) {
           return send(404, "项目不存在或无法打开，请刷新项目库");
         }
-        if (tool === "prototype" && (!item?.designed || item.playable)) return send(400, "请选择有设计内容的原型项目");
-        if (tool === "prototype" && saving.has(project)) return send(409, "方案正在更新，请稍后重试");
+        if (tool === "site" && (!item?.playable || project === game)) return send(400, "请先提供独立静态站点");
         const id = `${tool}:${project}`;
-        if (tool === "prototype") {
-          if (!item?.ready) return send(400, item?.problem || "请先确认开发方案");
-          if (running.has(id) && versions.get(id) !== item.version) await stop(id);
-          if (item.version) versions.set(id, item.version);
-        }
+        // 静态站使用内存快照，重新试玩时加载 Agent 刚刚构建的版本。
+        if (tool === "site" && running.has(id)) await stop(id);
         let pending = running.get(id);
         if (!pending) {
           // 在监听端口前登记，避免多标签页同时启动同一个服务。
