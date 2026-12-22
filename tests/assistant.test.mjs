@@ -54,6 +54,9 @@ test("模拟 Responses API：按需提交草图，返回可确认的策划文字
   assert.equal(calls.length, 0);
   assert.deepEqual(await (await send({ task: "review", brief })).json(), { text: "增加航线预览" });
   assert.deepEqual(calls[0].input[0].content, [{ type: "input_text", text: brief }]);
+  assert.equal(calls[0].text.format.type, "json_object");
+  assert.match(calls[0].instructions, /不实现游戏/);
+  assert.match(calls[0].instructions, /inference.*question.*suggestion/);
   assert.equal(calls[0].tools, undefined);
   assert.deepEqual(await (await send({ task: "visual", brief, image })).json(), { image });
   assert.equal(calls[1].input[0].content[1].image_url, image);

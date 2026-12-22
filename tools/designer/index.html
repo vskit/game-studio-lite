@@ -35,7 +35,8 @@
       </div>
       <span id="status" role="status"></span>
       <button id="save" class="border" disabled title="保存 (Ctrl/Cmd+S)" data-icon="save">保存</button>
-      <button id="export" class="primary" disabled data-icon="export">导出设计</button>
+      <button id="export" class="border" disabled data-icon="export">导出设计</button>
+      <button id="align" class="primary" disabled data-icon="assistant"><span id="align-label">核对理解</span></button>
     </header>
     <p id="error" role="alert" hidden></p>
     <main id="workspace" hidden>
@@ -166,19 +167,14 @@
           <div id="layers"></div>
         </section>
         <section id="assistant">
-          <h2 data-icon="assistant">AI 设计助手<span id="connection">检查配置…</span></h2>
-          <textarea id="instruction" aria-label="本次设计要求" rows="2" placeholder="本次要求，例如：保留布局，改成水彩风格"></textarea>
+          <h2 data-icon="assistant">视觉参考<span id="connection">检查配置…</span></h2>
+          <textarea id="instruction" aria-label="本次设计要求" rows="2" placeholder="保留布局，改成水彩风格…"></textarea>
           <div class="row">
-            <button id="review" class="border" disabled>完善策划</button>
-            <button id="visual" class="primary" disabled>生成视觉稿</button>
+            <button id="visual" class="border" disabled>生成视觉稿</button>
           </div>
           <div id="notice"></div>
           <div id="progress" role="status"></div>
           <button id="cancel" hidden>取消等待</button>
-          <div id="suggestion" hidden>
-            <pre id="answer"></pre>
-            <button id="accept" class="border">追加到设计说明</button>
-          </div>
           <div id="preview" hidden>
             <img id="result" alt="AI 生成的游戏视觉稿">
             <div class="row">
@@ -193,6 +189,37 @@
         </section>
       </aside>
     </main>
+    <dialog class="studio" id="alignment" aria-labelledby="review-title">
+      <form method="dialog">
+        <h2 id="review-title" data-icon="assistant">核对设计理解</h2>
+        <button id="review-close" aria-label="关闭" data-icon="close"></button>
+      </form>
+      <div class="review-body">
+        <p id="review-summary"></p>
+        <div id="review-source"></div>
+        <div class="row">
+          <button id="ask" class="primary" hidden>请 AI 复述</button>
+          <button id="ask-stop" hidden>停止等待</button>
+          <button id="ask-copy" class="border" data-icon="copy">复制提问</button>
+          <button id="paste-toggle" class="border">粘贴 AI 回复</button>
+          <button id="add-point">＋ 手动补充</button>
+        </div>
+        <p id="ask-notice"></p>
+        <div id="paste-feedback" hidden>
+          <textarea id="feedback" rows="4" aria-label="AI 回复" placeholder="粘贴外部 Agent 返回的整段 JSON，包括版本号"></textarea>
+          <button id="import-points" class="border">读取回复</button>
+        </div>
+        <div id="review-rows"></div>
+      </div>
+      <footer>
+        <div role="status" id="review-status"></div>
+        <div class="row">
+          <button class="border" id="review-save">暂存反馈</button>
+          <button class="primary" id="review-confirm">确认设计</button>
+          <button class="primary" id="handoff" data-icon="copy" hidden>复制实现任务</button>
+        </div>
+      </footer>
+    </dialog>
     <dialog class="studio" id="scene-settings" aria-label="管理当前场景">
       <form method="dialog"><h2>管理当前场景</h2><button aria-label="关闭" data-icon="close"></button></form>
       <form id="scene-form">
@@ -232,7 +259,7 @@
     </dialog>
     <dialog class="studio" id="outputs" aria-label="导出设计">
       <form method="dialog"><h2>导出设计</h2><button aria-label="关闭" data-icon="close"></button></form>
-      <p>将草图和说明一起交给 AI 生成设计稿。需要精确位置和可编辑对象时，再附上 JSON。</p>
+      <p id="export-note">把草图和说明一起交给 AI 核对理解。JSON 保留可编辑对象。</p>
       <a download="sketch.png" data-icon="image">sketch.png<span>完整草图</span></a>
       <a download="design.md" data-icon="notes">design.md<span>设计与交互说明</span></a>
       <a download="brief.json" data-icon="layers">brief.json<span>结构化数据</span></a>

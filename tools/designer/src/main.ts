@@ -1,6 +1,8 @@
 import type { DesignResult } from "@game-studio-lite/ai";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { kindName, label, markdown, type DocumentState } from "./document.js";
+import { handoff, phase, reviewPrompt, type ReviewState } from "./alignment.js";
+import { openReview } from "./review.js";
 import { Board } from "./board.js";
 import { detail, idOf, savePages, visualBox, type Page } from "./model.js";
 import { ink } from "./paint.js";
@@ -15,8 +17,9 @@ const title = field("title"), notes = field("notes");
 const files = get<HTMLDetailsElement>("files");
 const endpoint = (id?: string) => `/api/design${id ? "/" + encodeURIComponent(id) : ""}`;
 let board: Board;
-type Project = DocumentState & { workbenchUrl?: string };
+type Project = DocumentState & ReviewState & { workbenchUrl?: string };
 let project: Project;
+let online = false;
 let saving = false;
 let saved: { title: string; notes: string; pages: Page[] };
 let ready = false;
@@ -48,6 +51,9 @@ function status() {
   get("status").classList.toggle("dirty", changed);
   get("status").title = project.id ? `games/${project.id}` : "";
   button("save-project").disabled = button("save").disabled = saving || (!changed && project.id !== "");
+  button("align").disabled = saving || !ready;
+  get("align-label").textContent = !changed && phase(project) === "confirmed" ? "已确认 · 交接"
+    : project.alignment && (changed || phase(project) === "changed") ? "复核变更" : "核对理解";
   document.title = `${title.value.trim() || "未命名设计"} · Designer`;
 }
 
@@ -382,13 +388,58 @@ async function save() {
 }
 button("save").onclick = button("save-project").onclick = save;
 
+button("align").onclick = async () => {
+  board.finishEditing();
+  if (!notes.value.trim() && !board.book.pages.some(page => page.items.length)) {
+    notes.focus();
+    report("请先写下创意或绘制草图");
+    return;
+  }
+  if (dirty() || project.id === "") {
+    if (!confirm("核对需要绑定当前原稿，先保存项目吗？")) return;
+    await save();
+    if (dirty() || project.id === "") return;
+  }
+  report("");
+  openReview(project, online, {
+    current: () => request<Project>(endpoint(project.id)),
+    async ask(brief, signal) {
+      const image = await board.png(1536);
+      const result = await request<DesignResult>("/api/assistant", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task: "review", brief, image }), signal,
+      });
+      if (!("text" in result)) throw Error("未收到文字反馈");
+      return result.text;
+    },
+    async save(action, items) {
+      project = await request<Project>(endpoint(project.id), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, items, source: project.source, revision: project.revision }),
+      });
+      status();
+      return project;
+    },
+  });
+};
+
 button("export").onclick = button("export-project").onclick = async () => {
   board.finishEditing();
   button("export").disabled = button("export-project").disabled = true;
   try {
-    const { name, ...draft } = snapshot();
-    const md = markdown({ name, ...draft, assets: project.assets });
-    const json = JSON.stringify({ ...project.extensions, formatVersion: 1, assets: project.assets, ...draft }, null, 2);
+    const current = !dirty() && project.id !== "";
+    const { name, notes, sketch } = current ? project : snapshot();
+    const confirmed = current && phase(project) === "confirmed";
+    if (confirmed) {
+      const latest = await request<Project>(endpoint(project.id));
+      if (latest.revision !== project.revision || dirty()) throw Error("设计已变更，请核对最新版本后交接");
+    }
+    const md = confirmed ? handoff(project) : current ? reviewPrompt(project)
+      : markdown({ name, notes, sketch, assets: project.assets });
+    const json = JSON.stringify({ ...project.extensions, formatVersion: 1, assets: project.assets, notes, sketch,
+      ...(current && project.alignment && { studioAlignment: project.alignment }) }, null, 2);
+    get("export-note").textContent = confirmed ? "已确认的实现任务。交给 Agent 时请附上草图。"
+      : "仅供核对，不授权实现。请在「核对理解」中确认后再交接。";
     const image = await board.png(4096);
     const link = (name: string) => document.querySelector<HTMLAnchorElement>(`[download="${name}"]`)!;
     link("sketch.png").hidden = !image;
@@ -398,7 +449,7 @@ button("export").onclick = button("export-project").onclick = async () => {
     dialog("outputs").onclose = () => {
       for (const name of ["design.md", "brief.json"]) URL.revokeObjectURL(link(name).href);
     };
-    button("copy").replaceChildren(icon("copy"), "复制 AI 设计说明");
+    button("copy").replaceChildren(icon("copy"), confirmed ? "复制实现任务" : "复制设计说明");
     button("copy").onclick = async () => {
       try {
         await navigator.clipboard.writeText(md);
@@ -410,13 +461,13 @@ button("export").onclick = button("export-project").onclick = async () => {
   finally { button("export").disabled = button("export-project").disabled = false; }
 };
 
-async function generate(task: "review" | "visual") {
+async function generateVisual() {
   const progress = get("progress");
   const abort = new AbortController();
-  button("review").disabled = button("visual").disabled = true;
+  button("visual").disabled = true;
   button("cancel").hidden = false;
   button("cancel").onclick = () => abort.abort();
-  progress.textContent = task === "visual" ? "正在生成视觉稿…" : "正在分析设计…";
+  progress.textContent = "正在生成视觉稿…";
   try {
     const draft = snapshot();
     const extra = field("instruction").value.trim();
@@ -425,31 +476,21 @@ async function generate(task: "review" | "visual") {
     const image = await board.png(1536);
     const result = await request<DesignResult>("/api/assistant", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ task, brief, image }), signal: abort.signal,
+      body: JSON.stringify({ task: "visual", brief, image }), signal: abort.signal,
     });
-    if ("text" in result) {
-      get("answer").textContent = result.text;
-      get("suggestion").hidden = false;
-    } else {
-      get<HTMLImageElement>("result").src = result.image;
-      get<HTMLAnchorElement>("download").href = result.image;
-      get("preview").hidden = false;
-    }
-    progress.textContent = "生成完成。采纳或放入画布后，请保存项目。";
+    if (!("image" in result)) throw Error("未收到视觉参考");
+    get<HTMLImageElement>("result").src = result.image;
+    get<HTMLAnchorElement>("download").href = result.image;
+    get("preview").hidden = false;
+    progress.textContent = "生成完成。放入画布后，请保存项目。";
   } catch (err) {
     progress.textContent = abort.signal.aborted ? "已停止等待，已发送的请求仍可能计费。" : String(err);
   } finally {
     button("cancel").hidden = true;
-    button("review").disabled = button("visual").disabled = false;
+    button("visual").disabled = false;
   }
 }
-button("review").onclick = () => generate("review");
-button("visual").onclick = () => generate("visual");
-button("accept").onclick = () => {
-  notes.value = [notes.value, get("answer").textContent].filter(Boolean).join("\n\n");
-  get("suggestion").hidden = true;
-  status();
-};
+button("visual").onclick = generateVisual;
 button("insert").onclick = async () => {
   try {
     await placeImage(get<HTMLImageElement>("result").src, "AI 视觉稿");
@@ -487,7 +528,8 @@ try {
   boot();
   const { enabled } = await request<{ enabled: boolean }>("/api/assistant").catch(() => ({ enabled: false }));
   get("connection").textContent = enabled ? "OpenAI" : "离线";
-  button("review").disabled = button("visual").disabled = !enabled;
+  online = enabled;
+  button("visual").disabled = !enabled;
   get("notice").textContent = enabled
     ? "点击生成会向 OpenAI 发送全部场景截图、设计说明、对象语义和本次要求，可能产生费用。"
     : "启动前设置 OPENAI_API_KEY 可启用生成。也可以导出设计，交给外部 AI。";
