@@ -16,6 +16,7 @@
     "build:workbench": "npm run build:designer && tsc -b tools/workbench && vite build tools/workbench --outDir dist/web",
     "dev": "npm run build:framework && vite examples/sprout",
     "designer": "npm run build:designer && node tools/designer/dist/server.js",
+    "handoff": "tsc -b tools/designer && node tools/designer/dist/handoff.js",
     "build:designer": "tsc -b tools/designer && vite build tools/designer --outDir dist/web",
     "developer": "tsc -b tools/developer && node tools/developer/dist/cli.js",
     "tester": "tsc -b tools/tester && node tools/tester/dist/cli.js",

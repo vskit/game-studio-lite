@@ -8,11 +8,17 @@ import { createAssistant, type Assistant, type DesignInput } from "@game-studio-
 import { createProject, openProject, type GameProject } from "@game-studio-lite/core";
 import { assertSketch } from "@game-studio-lite/protocol";
 import { editable, type DocumentState } from "./document.js";
+import { blocker, points, readAlignment, type Alignment, type ReviewState } from "./alignment.js";
 
-function snapshot(project: GameProject): DocumentState {
+export function snapshot(project: GameProject): DocumentState & ReviewState {
   const { manifest, design } = project;
-  const { formatVersion, sketch, notes, assets, ...extensions } = design ?? {};
+  const { formatVersion, sketch, notes, assets, ...extra } = design ?? {};
+  const { studioAlignment, ...extensions } = extra as Record<string, unknown>;
+  // 不用文件修订号绑定确认：保存答复、改项目名称不应改变原稿版本。
+  const source = createHash("sha256").update(JSON.stringify([notes ?? "", sketch, assets ?? []])).digest("hex");
+  const alignment = readAlignment(studioAlignment, source, sketch?.items.length ?? 0);
   return {
+    source, ...(alignment && { alignment }),
     name: manifest.name,
     notes: notes ?? "",
     sketch: editable(sketch),
@@ -152,7 +158,7 @@ export function createDesignerServer(directory?: string, library = resolve("game
         return send(200, list);
       }
       const endpoint = /^\/api\/design(?:\/(draft-[a-f0-9-]{36}))?$/.exec(url ?? "");
-      if (endpoint && (method === "GET" || method === "PUT")) {
+      if (endpoint && (method === "GET" || method === "PUT" || method === "POST")) {
         let id = endpoint[1];
         if (id && (directory || !(await entries()).includes(id))) return send(404, "项目不存在");
         let root = directory ?? (id ? resolve(library, id) : undefined);
@@ -161,6 +167,35 @@ export function createDesignerServer(directory?: string, library = resolve("game
             id: "", name: "未命名设计", revision: "", notes: "", sketch: editable(), assets: [], warnings: [], workbenchUrl,
           });
           return send(200, { ...snapshot(await openProject(root)), id, workbenchUrl });
+        }
+        if (method === "POST") {
+          if (!root) return send(400, "请先保存设计");
+          const data = await readJSON(request);
+          if (!data || typeof data !== "object" || !("action" in data) ||
+            (data.action !== "review" && data.action !== "confirm") || !("items" in data)) {
+            return send(400, "请选择保存反馈或确认设计");
+          }
+          if (saving) return send(409, "正在保存，请稍后重试");
+          saving = true;
+          try {
+            const project = await openProject(root);
+            const doc = snapshot(project);
+            if (!("revision" in data) || data.revision !== doc.revision ||
+                !("source" in data) || data.source !== doc.source) {
+              return send(409, "设计或确认记录已变更，请刷新后重新核对");
+            }
+            if (!project.design || (!doc.notes.trim() && !doc.sketch.items.length)) return send(400, "请先描述创意或画出草图");
+            const items = points(data.items, doc.sketch.items.length);
+            const alignment: Alignment = { formatVersion: 1, source: doc.source, items };
+            if (data.action === "confirm") {
+              const reason = blocker(items);
+              if (reason) return send(400, reason);
+              alignment.confirmedAt = new Date().toISOString();
+            }
+            project.design.studioAlignment = alignment;
+            await project.save();
+            return send(200, { ...snapshot(project), id, workbenchUrl });
+          } finally { saving = false; }
         }
         const draft = await readDraft(request);
         if (saving) return send(409, "正在保存，请稍后重试");
