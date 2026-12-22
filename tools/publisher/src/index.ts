@@ -10,6 +10,7 @@ import { digest, inspectArchive, packFiles, readArchive } from "./web.js";
 
 export { previewPackage } from "./preview.js";
 export { hasStaticSite, previewSite } from "./site.js";
+export { inspectMini, type MiniPlatform } from "./mini.js";
 type Check = NonNullable<Awaited<ReturnType<typeof latestCheck>>>;
 
 export class PublishError extends Error {

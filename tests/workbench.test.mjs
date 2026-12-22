@@ -102,6 +102,37 @@ test("不限定引擎、无需方案或测试报告，独立站点可试玩、�
   await assert.rejects(fetch(latest.url));
 });
 
+for (const target of ["wechat", "douyin"]) {
+  test(`${target} 直接检查已有小游戏工程，不运行脚本、不需要 Web 站点`, async t => {
+    const { post, add } = await workbench(t);
+    const project = "games/货运";
+    const root = await add(project, "货运");
+    const folder = join(root, "dist", target);
+    const preflight = () => post("preflight", { project, target });
+    assert.equal((await preflight()).status, 400);
+    const wechat = target === "wechat";
+    const sub = wechat ? join(folder, "mini") : folder;
+    await mkdir(sub, { recursive: true });
+    const config = join(folder, "project.config.json");
+    await writeFile(config, JSON.stringify(wechat ? { appid: "wxtest", miniprogramRoot: "mini/", compileType: "game" }
+      : { appid: "tttest" }));
+    await writeFile(join(sub, "game.js"), 'throw Error("不应运行游戏")');
+    assert.match(await (await preflight()).json(), /game.json/);
+    await writeFile(join(sub, "game.json"), JSON.stringify({ deviceOrientation: "portrait" }));
+    const result = await (await preflight()).json();
+    assert.equal(result.files, 3);
+    assert.equal(result.folder, `dist/${target}`);
+    assert.deepEqual(result.warnings, []);
+    await writeFile(config, JSON.stringify({ appid: wechat ? "tttest" : "wxtest" }));
+    assert.match(await (await preflight()).json(), /AppID/);
+    if (wechat) {
+      await writeFile(config, '{"miniprogramRoot":"../"}');
+      assert.match(await (await preflight()).json(), /相对目录/);
+    }
+    assert.equal((await post("preflight", { project, target: "../" })).status, 400);
+  });
+}
+
 test("工作台不再提供生成、测试或方案确认 API，交接限当前项目和同源请求", async t => {
   const { post, add } = await workbench(t);
   const project = "games/航线";
@@ -110,7 +141,7 @@ test("工作台不再提供生成、测试或方案确认 API，交接限当前�
     assert.equal((await post(cmd, { project })).status, 404);
   }
   assert.equal((await post("launch", { tool: "prototype", project })).status, 400);
-  for (const cmd of ["handoff", "review", "publish"]) {
+  for (const cmd of ["handoff", "review", "publish", "preflight"]) {
     assert.equal((await post(cmd, { project }, "https://example.org")).status, 403);
     assert.equal((await post(cmd, { project: "games/../" + project })).status, 404);
   }

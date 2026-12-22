@@ -8,7 +8,7 @@ import { Worker } from "node:worker_threads";
 import { createProject, openProject } from "@game-studio-lite/core";
 import { createDesignerServer, snapshot } from "@game-studio-lite/designer/server";
 import { handoff, phase, reviewPrompt } from "@game-studio-lite/designer/alignment";
-import { downloadRelease, hasStaticSite, latestRelease, previewSite, PublishError, publishProject } from "@game-studio-lite/publisher";
+import { downloadRelease, hasStaticSite, inspectMini, latestRelease, previewSite, PublishError, publishProject } from "@game-studio-lite/publisher";
 
 const host = "127.0.0.1";
 const game = "examples/sprout";
@@ -177,10 +177,14 @@ export function createWorkbenchServer(root = resolve(".")) {
           "Content-Disposition": `attachment; filename="${basename(output)}"` });
         return response.end(data);
       }
-      if (method === "POST" && ["/api/handoff", "/api/review", "/api/publish"].includes(pathname)) {
+      if (method === "POST" && ["/api/handoff", "/api/review", "/api/publish", "/api/preflight"].includes(pathname)) {
         const item = await known();
         if (!item) return send(404, "项目不存在或无法打开，请刷新项目库");
         const directory = join(root, project);
+        if (pathname === "/api/preflight") {
+          try { return send(200, await inspectMini(directory, searchParams.get("target") ?? "")); }
+          catch (error) { return send(400, error instanceof Error ? error.message : "小游戏预检失败"); }
+        }
         if (pathname !== "/api/publish") {
           if (!item.designed) return send(400, "请先填写说明或绘制草图");
           const doc = snapshot(await openProject(directory));

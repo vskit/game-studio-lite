@@ -16,6 +16,11 @@
 .project-content .collaboration, .project-content .archive { border-top: 1px solid var(--border); padding-top: 24px; margin-top: 26px; }
 .project-content .actions, .project-content .archive { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .project-content .archive a { color: var(--accent); }
+.platforms { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 20px; background: #f3f4fa; padding: 4px; border-radius: 10px; }
+.platforms button { flex: 1; padding: 0 6px; min-height: 34px; color: #535c73; background: none; border-color: transparent; }
+.platforms button[aria-pressed=true] { color: var(--accent); background: white; box-shadow: 0 1px 4px #22284a18; }
+.mini-result { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 12px; }
+.mini-result p { font-size: 14px; margin: 4px 0; }
 .player[open] { display: flex; flex-direction: column; width: min(1240px, 96vw); height: 92dvh; padding: 0; }
 .player div { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; gap: 14px; }
 .player strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
