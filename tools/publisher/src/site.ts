@@ -25,8 +25,6 @@ export async function inputKind(root: string) {
   const dist = await entry(join(root, "dist"));
   if (dist && !dist.isDirectory()) throw Error("dist 必须是普通目录，不能使用链接");
   if (dist && await entry(join(root, "dist/site"))) return "site";
-  const development = await entry(join(root, "development"));
-  if (development?.isDirectory() && await entry(join(root, "development/plan.json"))) return "plan";
   return undefined;
 }
 

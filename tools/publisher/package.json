@@ -8,8 +8,6 @@
   },
   "dependencies": {
     "@game-studio-lite/core": "0.0.0",
-    "@game-studio-lite/developer": "0.0.0",
-    "@game-studio-lite/tester": "0.1.0",
     "fflate": "^0.8.2",
     "vite": "8.4.4"
   },

@@ -96,7 +96,7 @@ export async function readArchive(path: string) {
   if (!stat.isFile() || stat.size > limit) throw Error("发布包必须是不超过 64 MiB 的普通文件");
   const bytes = await readFile(path);
   const sha256 = digest(bytes);
-  // 新文件名附带内容摘要；此前 Workbench 的 20 位旧文件名没有摘要。
+  // 工作台命名的 ZIP 附带内容摘要。
   const expected = /^web-[a-f0-9]{20}([a-f0-9]{16})-\d{13}\.zip$/.exec(basename(path))?.[1];
   if (expected && !sha256.startsWith(expected)) throw Error("发布包摘要不一致，请重新打包");
   return { bytes, sha256 };

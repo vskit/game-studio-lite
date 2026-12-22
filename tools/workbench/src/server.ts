@@ -198,7 +198,7 @@ export function createWorkbenchServer(root = resolve(".")) {
         try {
           return send(200, await publishProject(directory));
         } catch (error) {
-          if (error instanceof PublishError) return send(error.reason === "failed" ? 400 : 409, error.message);
+          if (error instanceof PublishError) return send(409, error.message);
           throw error;
         } finally {
           saving.delete(project);

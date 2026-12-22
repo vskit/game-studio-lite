@@ -9,9 +9,7 @@
     "tsBuildInfoFile": "dist/publisher.tsbuildinfo"
   },
   "references": [
-    { "path": "../../packages/core" },
-    { "path": "../developer" },
-    { "path": "../tester" }
+    { "path": "../../packages/core" }
   ],
   "include": ["src"]
 }
